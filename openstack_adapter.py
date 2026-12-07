@@ -40,7 +40,7 @@ INSTANCE_RX = re.compile(r"\[instance: ([0-9a-f-]{36})\]")
 REQ_RX = re.compile(r"^(req-[0-9a-f-]{36})")
 LATENCY_RX = re.compile(r"time: ([\d.]+)")
 STATUS_RX = re.compile(r"status: (\d{3})")
-DURATION_RX = re.compile(r"Took ([\d.]+) seconds to ([a-z ]+?)(?: on the hypervisor| for instance)?\.")
+DURATION_RX = re.compile(r"Took ([\d.]+) seconds to (spawn|build|deallocate network|destroy)")
 UUID_RX = re.compile(r"^[0-9a-f-]{36}$")
 
 
@@ -120,7 +120,7 @@ def build(raw_dir: Path) -> pd.DataFrame:
     df["status_code"] = df["message"].str.extract(STATUS_RX)[0].astype("Int16")
     dur = df["message"].str.extract(DURATION_RX)
     df["duration_s"] = dur[0].astype(float)
-    df["duration_kind"] = dur[1].str.strip()  # spawn / build / destroy / deallocate network
+    df["duration_kind"] = dur[1].str.replace(" ", "_")  # spawn / build / destroy / deallocate_network (matches events.parquet)
 
     # labels
     abnormal = df["source_file"].eq("openstack_abnormal.log")

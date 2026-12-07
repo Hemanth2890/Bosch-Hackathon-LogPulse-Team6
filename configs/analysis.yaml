@@ -1,0 +1,19 @@
+# Log Analysis Agent settings. Window size per dataset is chosen on the FULL data (SCHEMA.md rule).
+defaults:
+  window: 5min
+  history_windows: 20        # past-only baseline for the robust z-score
+  z_threshold: 3.5
+  iforest_trees: 100         # lightweight Isolation Forest
+  iforest_max_samples: 256
+  iforest_contamination: 0.02
+  top_scopes: 8              # busiest services / racks get their own window rows
+  lookback_windows: 5        # early-signal look-back
+  incident_gap_windows: 1
+  duration_z_threshold: 5.0
+  gt_gap: 30min              # labelled events closer than this form one ground-truth incident
+datasets:
+  bgl:
+    window: 5min
+    rack_scope: true
+  openstack:
+    window: 5min
