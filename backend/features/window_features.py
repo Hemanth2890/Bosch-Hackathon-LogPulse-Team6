@@ -80,6 +80,22 @@ def _agg(d: pd.DataFrame, idx: pd.DatetimeIndex, window: str) -> pd.DataFrame:
     return out
 
 
+def coverage(ts: pd.Series, idx: pd.DatetimeIndex, window: str) -> pd.Series:
+    """Share of each window that lies inside an active stretch of the log (1.0 = full window).
+    The first / last window of a log file is only partly filled; its counts are not comparable."""
+    step = pd.Timedelta(window)
+    span = ts.iloc[-1] - ts.iloc[0]
+    seg = (ts.diff() > max(pd.Timedelta("1h"), span * 0.05)).cumsum()
+    cov = pd.Series(1.0, index=idx)
+    for _, g in ts.groupby(seg.values):
+        s, e = g.iloc[0], g.iloc[-1]
+        for w0 in {s.floor(window), e.floor(window)}:
+            if w0 in cov.index:
+                overlap = min(e, w0 + step) - max(s, w0)
+                cov[w0] = min(cov[w0], max(overlap / step, 0.0))
+    return cov
+
+
 def build_windows(df: pd.DataFrame, dataset: str, window: str, top: int = 8, rack_scope: bool = False) -> pd.DataFrame:
     """df from prepare(). Returns the windows table (schema columns + f_ features)."""
     idx = window_index(df["ts"], window)
@@ -89,6 +105,7 @@ def build_windows(df: pd.DataFrame, dataset: str, window: str, top: int = 8, rac
         for v in df[col].value_counts().head(top).index:
             frames.append(_agg(df[df[col] == v], idx, window).assign(scope=scope, scope_value=str(v)))
     out = pd.concat(frames, ignore_index=True)
+    out["f_coverage"] = out["window_start"].map(coverage(df["ts"], idx, window)).fillna(1.0)
     out["dataset"] = dataset
     return out
 

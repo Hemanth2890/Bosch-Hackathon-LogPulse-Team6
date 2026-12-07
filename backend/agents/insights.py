@@ -42,7 +42,10 @@ def summarize(dataset, events_file, df, win, incs, signals, evaluation, gt, out_
         "baselines": {"events_per_window_median": float(win["n_events"].median()), "error_rate_median": float(win["error_rate"].median()),
                       "latency_p50_ms": round(float(lat.median()), 1) if len(lat) else None,
                       "latency_p95_ms": round(float(lat.quantile(0.95)), 1) if len(lat) else None,
-                      "busiest_window": str(win.loc[win["n_events"].idxmax(), "window_start"])},
+                      "busiest_window": str(win.loc[win["n_events"].idxmax(), "window_start"]),
+                      "per_window_mean_std": {m: {"mean": round(float(win[m].mean()), 4), "std": round(float(win[m].std()), 4)}
+                                              for m in ("n_events", "n_error", "n_fatal", "n_warn", "error_rate", "latency_p95_ms")
+                                              if m in win and win[m].notna().any()}},
         "detection": {"windows": len(win), "flagged_windows": int(win["flag"].sum()), "incident_windows": int(win["incident"].sum()),
                       "anomalies": len(incs), "by_severity": dict(Counter(i["severity"] for i in incs)),
                       "ground_truth_incidents": int(len(gt))},
@@ -51,13 +54,29 @@ def summarize(dataset, events_file, df, win, incs, signals, evaluation, gt, out_
                            "reasons": i["reasons"][:4], "services": i["top_services"], "hosts": i["top_hosts"], "racks": i["top_racks"],
                            "evidence": [{"event_id": e, "line": raw.get(e, "")[:300]} for e in i["evidence_event_ids"]]} for i in top],
         "most_affected": {k: dict(v.most_common(5)) for k, v in affected.items()},
-        "early_signals": signals, "evaluation": evaluation,
+        "early_signals": signals, "evaluation": evaluation, "degradation": degradation(incs),
         "day2_handoff": {t: str(out_dir / f"{t}.parquet") for t in ("windows", "entities", "incidents", "anomalies")
                          if (out_dir / f"{t}.parquet").exists()},
     }
+    if evaluation.get("early_warnings"):
+        pd.DataFrame(evaluation["early_warnings"]).to_csv(out_dir / "early_warnings.csv", index=False)
     (out_dir / "summary.json").write_text(json.dumps(s, indent=2, default=str), encoding="utf-8")
     (out_dir / "summary.md").write_text(markdown(s), encoding="utf-8")
     return s
+
+
+def degradation(incs: list[dict]) -> dict | None:
+    """Entity anomalies over time (OpenStack slow VMs): when did the host start degrading?"""
+    ent = sorted((i for i in incs if i["kind"] == "entity"), key=lambda i: pd.Timestamp(i["start"]))
+    if len(ent) < 2:
+        return None
+    t0, t1 = pd.Timestamp(ent[0]["start"]), pd.Timestamp(ent[-1]["start"])
+    return {"first_slow_entity": str(t0), "last_slow_entity": str(t1), "slow_entities": len(ent),
+            "span_min": round((t1 - t0).total_seconds() / 60, 1),
+            "timeline": [{"start": str(i["start"]), "entity": i["scope_value"], "severity": i["severity"],
+                          "explanation": i["reasons"][0]} for i in ent],
+            "note": (f"First slow VM at {t0:%H:%M}; {len(ent) - 1} more over the next {(t1 - t0).total_seconds() / 60:.0f} min. "
+                     "The first one is the early sign that the host is degrading.")}
 
 
 def markdown(s: dict) -> str:
@@ -80,9 +99,21 @@ def markdown(s: dict) -> str:
               f"- why flagged: {'; '.join(a['reasons'])}", f"- why this severity: {'; '.join(a['why_severity'])}",
               f"- services {a['services']} · hosts {a['hosts']} · racks {a['racks']}"]
         L += [f"  - `{e['event_id']}` `{e['line'][:200]}`" for e in a["evidence"]]
+    ew = s["evaluation"].get("early_warnings") or []
+    if ew:
+        L += ["", f"## Early warnings ({len(ew)} incidents had an alert before they started)"]
+        L += [f"- {w['warning_anomaly_id']} ({w['severity']}, {w['signal']}) at {w['warning_start']} -> incident "
+              f"{w['incident_id']} ({w['label_type']}) at {w['incident_start']}: **{w['lead_min']} min early**"
+              for w in sorted(ew, key=lambda w: -w["lead_min"])[:10]]
+    dg = s.get("degradation")
+    if dg:
+        L += ["", "## Degradation timeline", f"- {dg['note']}"] + [f"  - {t['start']} {t['explanation']}" for t in dg["timeline"]]
     sig = s["early_signals"]
     L += ["", f"## Early signals ({sig['onset_source']}, {sig['onsets']} onsets, look-back {sig['lookback']})"]
-    L += [f"- {m['metric']}: {m['ratio']}x normal before failures" for m in sig["metric_precursors"] if m["elevated"]]
+    for m in [m for m in sig["metric_precursors"] if m["elevated"]]:
+        L.append(f"- {m['metric']}: {m['ratio']}x normal before failures")
+        L += [f"  - evidence: {e['events_before']} events before the failure at {e['failure_start']} "
+              f"(first {e['first_lead_min']} min early): {', '.join(e['event_ids'][:3])}" for e in m.get("evidence", [])[:2]]
     L += [f"- `{p['template'][:90]}` precedes {p['precedes_pct']}% of onsets (lift {p['lift']}x, lead {p['median_lead_s']}s)"
           for p in sig["template_precursors"] if not p["is_failure_template"]][:5]
     return "\n".join(L)

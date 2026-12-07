@@ -2,7 +2,8 @@
 defaults:
   window: 5min
   history_windows: 20        # past-only baseline for the robust z-score
-  z_threshold: 3.5
+  z_threshold: 3.5          # robust z (median / MAD)
+  z_std_threshold: 3.0      # standard z-score (mean / std): classic 3-sigma rule
   iforest_trees: 100         # lightweight Isolation Forest
   iforest_max_samples: 256
   iforest_contamination: 0.02

@@ -42,6 +42,15 @@ def test_robust_z_is_past_only_and_floored():
     assert z.iloc[-1] > 10 and z.iloc[29] == 0
 
 
+def test_standard_z_score_uses_past_mean_and_std():
+    x = pd.Series([10.0, 12.0] * 15 + [30.0])               # mean 11, std ~1.02, then a spike
+    z, mean, std = statistical_detector.standard_z(x, 20, 1.0)
+    assert abs(mean.iloc[-1] - 11) < 1e-9 and abs(std.iloc[-1] - x.iloc[10:30].std()) < 1e-9
+    assert abs(z.iloc[-1] - (30 - 11) / max(std.iloc[-1], 1.0)) < 1e-9 and z.iloc[-1] > 3
+    out = statistical_detector.detect(pd.DataFrame({"n_error": x}), 20, 3.5, 3.0)
+    assert out["stat_flag"].iloc[-1] and "std=" in out["stat_reasons"].iloc[-1][0]
+
+
 def test_severity_is_schema_enum_with_reasons():
     hi = classify({"max_severity": 4, "n_fatal": 50, "n_hosts": 30, "n_services": 3, "votes": 3})
     lo = classify({"max_severity": 0, "votes": 1})
@@ -63,3 +72,14 @@ def test_duration_detector_flags_slow_vm():
     schema.validate(ent, "entities")
     hits = duration_detector.detect(ent, df, 5.0)
     assert [h["entity_id"] for h in hits] == ["vm7"] and hits[0]["evidence_event_ids"]
+
+
+def test_partial_windows_at_file_edges_have_low_coverage():
+    from backend.features.window_features import coverage, window_index
+    t = pd.Timestamp("2017-05-16")
+    ts = pd.Series([t + pd.Timedelta(seconds=s) for s in range(0, 1800, 10)] + [t + pd.Timedelta(minutes=29, seconds=50)])
+    ts = pd.concat([ts, pd.Series([t + pd.Timedelta(hours=5, seconds=s) for s in range(0, 610, 10)])]).reset_index(drop=True)
+    idx = window_index(ts, "5min")
+    cov = coverage(ts, idx, "5min")
+    assert cov[t] == 1.0 and cov[t + pd.Timedelta(minutes=25)] > 0.8         # (almost) full: kept for detection
+    assert cov[t + pd.Timedelta(hours=5, minutes=10)] < 0.2                  # last window of a file: 10 s of 5 min

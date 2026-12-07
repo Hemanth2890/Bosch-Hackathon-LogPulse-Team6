@@ -1,0 +1,2362 @@
+{
+  "dataset": "bgl",
+  "window": "5min",
+  "overview": {
+    "events": 4747950,
+    "start": "2005-06-03 22:42:52.345000",
+    "end": "2006-01-04 16:00:05.233000",
+    "services": {
+      "KERNEL": 4324954,
+      "APP": 228536,
+      "DISCOVERY": 97172,
+      "MMCS": 88930,
+      "HARDWARE": 5148,
+      "MONITOR": 1681,
+      "LINKCARD": 1170,
+      "CMCS": 211,
+      "BGLMASTER": 145,
+      "SERV_NET": 3
+    },
+    "levels": {
+      "INFO": 3735810,
+      "FATAL": 857215,
+      "ERROR": 131568,
+      "WARN": 23357
+    },
+    "templates": 388,
+    "hosts": 69249,
+    "labelled_events": 4747950,
+    "anomalous_events": 348460
+  },
+  "baselines": {
+    "events_per_window_median": 0.0,
+    "error_rate_median": 0.0,
+    "latency_p50_ms": null,
+    "latency_p95_ms": null,
+    "busiest_window": "2005-09-20 19:05:00",
+    "per_window_mean_std": {
+      "n_events": {
+        "mean": 76.7767,
+        "std": 808.4249
+      },
+      "n_error": {
+        "mean": 15.9891,
+        "std": 374.2879
+      },
+      "n_fatal": {
+        "mean": 13.8616,
+        "std": 311.7621
+      },
+      "n_warn": {
+        "mean": 0.3777,
+        "std": 5.8224
+      },
+      "error_rate": {
+        "mean": 0.0272,
+        "std": 0.1525
+      }
+    }
+  },
+  "detection": {
+    "windows": 61841,
+    "flagged_windows": 6104,
+    "incident_windows": 2301,
+    "anomalies": 1488,
+    "by_severity": {
+      "High": 325,
+      "Medium": 660,
+      "Low": 503
+    },
+    "ground_truth_incidents": 614
+  },
+  "top_anomalies": [
+    {
+      "anomaly_id": "BGL-A00001",
+      "severity": "High",
+      "points": 10,
+      "why_severity": [
+        "+3 highest event level FATAL (554 fatal, 584 error events)",
+        "+1 554 fatal events",
+        "+2 wide blast radius (911 hosts/entities, 4 services)",
+        "+2 3 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 3 windows"
+      ],
+      "start": "2005-11-17 13:30:00",
+      "end": "2005-11-17 13:45:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+iforest+novelty",
+      "reasons": [
+        "error_rate spike: value=0.208, mean=0.246, std=0.404, z=-0.1 (robust z=10.4)",
+        "error_rate spike: value=0.379, mean=0.227, std=0.407, z=0.4 (robust z=19.0)",
+        "error_rate spike: value=1, mean=0.256, std=0.4, z=1.9 (robust z=50.0)",
+        "n_error spike: value=202, mean=53.9, std=98.8, z=1.5 (robust z=202.0)"
+      ],
+      "services": {
+        "KERNEL": 1347,
+        "APP": 504,
+        "DISCOVERY": 51
+      },
+      "hosts": {
+        "R50-M1-NC-I:J18-U11": 34,
+        "R36-M1-N5": 6,
+        "R36-M1-N7": 6,
+        "R36-M1-NE": 6,
+        "R36-M1-N6": 4
+      },
+      "racks": {
+        "R77": 164,
+        "R71": 164,
+        "R63": 163
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:4217609",
+          "line": "- 1132234897 2005.11.17 R73-M1-N5-C:J09-U11 2005-11-17-05.41.37.709424 R73-M1-N5-C:J09-U11 RAS KERNEL FATAL Target=ido://FF:F2:9F:16:D5:01:00:0D:60:E9:2A:FE/JTAG/0 Message=Invalid JtagId = ffffffff Run environmental monitor to diagnose possible hardware failure."
+        },
+        {
+          "event_id": "bgl:BGL:4215720",
+          "line": "KERNSERV 1132234367 2005.11.17 NULL 2005-11-17-05.32.47.259018 NULL RAS KERNEL FATAL Power Good signal deactivated: R73-M1-N5. A service action may be required."
+        },
+        {
+          "event_id": "bgl:BGL:4215983",
+          "line": "APPSEV 1132234404 2005.11.17 R77-M0-NC-I:J18-U11 2005-11-17-05.33.24.623263 R77-M0-NC-I:J18-U11 RAS APP FATAL ciod: Error reading message prefix on CioStream socket to 172.16.96.116:43572, Link has been severed"
+        },
+        {
+          "event_id": "bgl:BGL:4216239",
+          "line": "- 1132234444 2005.11.17 R36-M1-N6 2005-11-17-05.34.04.682670 R36-M1-N6 NULL DISCOVERY SEVERE Can not get assembly information for node card"
+        },
+        {
+          "event_id": "bgl:BGL:4216240",
+          "line": "- 1132234444 2005.11.17 R36-M1-N6 2005-11-17-05.34.04.712754 R36-M1-N6 NULL DISCOVERY ERROR Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is asserted. Temperature Mask is not active. No temperature error. Temperature "
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00002",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (17 fatal, 20320 error events)",
+        "+1 17 fatal events",
+        "+2 wide blast radius (17 hosts/entities, 3 services)",
+        "+1 2 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 8 windows"
+      ],
+      "start": "2005-08-03 22:30:00",
+      "end": "2005-08-03 23:20:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+novelty",
+      "reasons": [
+        "error_rate spike: value=1, mean=0.211, std=0.324, z=2.4 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.243, std=0.368, z=2.1 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.266, std=0.408, z=1.8 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.293, std=0.438, z=1.6 (robust z=50.0)"
+      ],
+      "services": {
+        "MMCS": 20286,
+        "KERNEL": 17,
+        "DISCOVERY": 17
+      },
+      "hosts": {
+        "R40-M0-N4-I:J18-U01": 1,
+        "R40-M0-N8-I:J18-U11": 1,
+        "R40-M0-N0-I:J18-U11": 1,
+        "R40-M0-N0-I:J18-U01": 1,
+        "R40-M0-NC-I:J18-U11": 1
+      },
+      "racks": {
+        "R40": 8,
+        "R00": 8,
+        "R02": 1
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:2935983",
+          "line": "- 1123110381 2005.08.03 R02-M0-N2-C:J09-U11 2005-08-03-16.06.21.232729 R02-M0-N2-C:J09-U11 RAS KERNEL FATAL Target=ido://FF:F2:9F:16:E6:04:00:0D:60:E9:19:FB/JTAG/0 Message=JtagId All all zeros, power good may be low"
+        },
+        {
+          "event_id": "bgl:BGL:2935875",
+          "line": "KERNMNT 1123108427 2005.08.03 R40-M0-N4-I:J18-U01 2005-08-03-15.33.47.263061 R40-M0-N4-I:J18-U01 RAS KERNEL FATAL Error: unable to mount filesystem"
+        },
+        {
+          "event_id": "bgl:BGL:2935883",
+          "line": "KERNMNTF 1123108534 2005.08.03 R00-M0-NC-I:J18-U11 2005-08-03-15.35.34.555500 R00-M0-NC-I:J18-U11 RAS KERNEL FATAL Lustre mount FAILED : bglio11 : block_id : location"
+        },
+        {
+          "event_id": "bgl:BGL:2935975",
+          "line": "- 1123109566 2005.08.03 UNKNOWN_LOCATION 2005-08-03-15.52.46.127336 UNKNOWN_LOCATION NULL DISCOVERY SEVERE While initializing service card iDo with LP of FF:F2:9F:15:1F:BC:00:0D:60:EA:E0:43 caught java.io.IOException: Could not contact iDo with LP=FF:F2:9F:15:1F:BC:00:0D:60:EA:E0:43 and IP=/10.4.0.2"
+        },
+        {
+          "event_id": "bgl:BGL:2935931",
+          "line": "- 1123109328 2005.08.03 NULL 2005-08-03-15.48.48.524459 NULL RAS MMCS ERROR Ido packet timeout"
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00003",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (3 fatal, 5879 error events)",
+        "+2 wide blast radius (96 hosts/entities, 4 services)",
+        "+2 3 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 3 windows"
+      ],
+      "start": "2005-08-03 00:55:00",
+      "end": "2005-08-03 01:10:00",
+      "signal": "error_events",
+      "detector": "robust_z+iforest+novelty",
+      "reasons": [
+        "error_rate spike: value=0.5, mean=0.132, std=0.182, z=2.0 (robust z=6.6)",
+        "n_error spike: value=1.14e+03, mean=41.6, std=71.5, z=15.3 (robust z=1136.0)",
+        "n_error spike: value=4.74e+03, mean=98.5, std=254, z=18.3 (robust z=1598.5)",
+        "n_events spike: value=2.27e+03, mean=124, std=210, z=10.2 (robust z=321.8)"
+      ],
+      "services": {
+        "DISCOVERY": 11619,
+        "HARDWARE": 10,
+        "BGLMASTER": 3
+      },
+      "hosts": {
+        "R00-M0-NB": 325,
+        "R00-M0-N8": 281,
+        "R00-M0-N4": 279,
+        "R00-M0-NC": 279,
+        "R00-M0-N0": 279
+      },
+      "racks": {
+        "R00": 6689,
+        "R10": 3529,
+        "R20": 1284
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:2925463",
+          "line": "- 1123031132 2005.08.02 NULL 2005-08-02-18.05.32.652047 NULL RAS BGLMASTER FAILURE idoproxy exited normally with exit code 0"
+        },
+        {
+          "event_id": "bgl:BGL:2925465",
+          "line": "MASNORM 1123031142 2005.08.02 NULL 2005-08-02-18.05.42.661358 NULL RAS BGLMASTER FAILURE mmcs_server exited normally with exit code 15"
+        },
+        {
+          "event_id": "bgl:BGL:2925467",
+          "line": "MASNORM 1123031147 2005.08.02 NULL 2005-08-02-18.05.47.668332 NULL RAS BGLMASTER FAILURE ciodb exited normally with exit code 15"
+        },
+        {
+          "event_id": "bgl:BGL:2915050",
+          "line": "- 1123030790 2005.08.02 R10-M0-NC 2005-08-02-17.59.50.088121 R10-M0-NC NULL HARDWARE SEVERE NodeCard is not fully functional"
+        },
+        {
+          "event_id": "bgl:BGL:2915017",
+          "line": "- 1123030768 2005.08.02 R10-M0-NC 2005-08-02-17.59.28.436459 R10-M0-NC NULL HARDWARE SEVERE NodeCard power module U70 is not accessible"
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00004",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (1574 fatal, 1634 error events)",
+        "+1 1574 fatal events",
+        "+2 wide blast radius (541 hosts/entities, 4 services)",
+        "+1 2 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 5 windows"
+      ],
+      "start": "2005-08-29 14:25:00",
+      "end": "2005-08-29 15:00:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+iforest+novelty",
+      "reasons": [
+        "error_rate spike: value=0.526, mean=0.164, std=0.346, z=1.0 (robust z=26.3)",
+        "error_rate spike: value=0.609, mean=0.0333, std=0.149, z=3.9 (robust z=30.4)",
+        "error_rate spike: value=0.667, mean=0, std=0, z=33.3 (robust z=33.3)",
+        "error_rate spike: value=0.998, mean=0.114, std=0.286, z=3.1 (robust z=49.9)"
+      ],
+      "services": {
+        "KERNEL": 1574,
+        "DISCOVERY": 98,
+        "HARDWARE": 24
+      },
+      "hosts": {
+        "R51-M1-N4": 11,
+        "R51-M1-NC": 11,
+        "R51-M1-N6": 7,
+        "R51-M1-ND": 7,
+        "R51-M1-N1": 7
+      },
+      "racks": {
+        "R51": 1696
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:3300106",
+          "line": "- 1125326980 2005.08.29 R51-M1-N5-C:J09-U11 2005-08-29-07.49.40.390362 R51-M1-N5-C:J09-U11 RAS KERNEL FATAL VALIDATE_LOAD_IMAGE_CRC_IN_DRAM"
+        },
+        {
+          "event_id": "bgl:BGL:3298543",
+          "line": "- 1125326676 2005.08.29 R51-M1-N0-I:J18-U11 2005-08-29-07.44.36.942545 R51-M1-N0-I:J18-U11 RAS KERNEL FATAL CHECK_INITIAL_GLOBAL_INTERRUPT_VALUES"
+        },
+        {
+          "event_id": "bgl:BGL:3298535",
+          "line": "KERNMICRO 1125326676 2005.08.29 R51-M1-N0-I:J18-U11 2005-08-29-07.44.36.269500 R51-M1-N0-I:J18-U11 RAS KERNEL FATAL Microloader Assertion"
+        },
+        {
+          "event_id": "bgl:BGL:3298487",
+          "line": "- 1125325795 2005.08.29 R51-M1-N6 2005-08-29-07.29.55.099465 R51-M1-N6 NULL DISCOVERY SEVERE Can not get assembly information for node card"
+        },
+        {
+          "event_id": "bgl:BGL:3298488",
+          "line": "- 1125325795 2005.08.29 R51-M1-N6 2005-08-29-07.29.55.121043 R51-M1-N6 NULL DISCOVERY ERROR Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is asserted. Temperature Mask is not active. No temperature error. Temperature "
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00005",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (2052 fatal, 2052 error events)",
+        "+1 2052 fatal events",
+        "+2 wide blast radius (1025 hosts/entities, 2 services)",
+        "+1 2 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 7 windows"
+      ],
+      "start": "2005-09-29 09:40:00",
+      "end": "2005-09-29 10:20:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+novelty",
+      "reasons": [
+        "error_rate spike: value=1, mean=0, std=0, z=50.0 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.05, std=0.224, z=4.2 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.1, std=0.308, z=2.9 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.15, std=0.366, z=2.3 (robust z=50.0)"
+      ],
+      "services": {
+        "APP": 2041,
+        "KERNEL": 11
+      },
+      "hosts": {
+        "R40-M1-N6-C:J10-U11": 11,
+        "R41-M0-N4-I:J18-U11": 2,
+        "R71-M0-NC-I:J18-U01": 2,
+        "R71-M0-N8-I:J18-U11": 2,
+        "R71-M0-N8-I:J18-U01": 2
+      },
+      "racks": {
+        "R40": 41,
+        "R41": 32,
+        "R71": 32
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:3519551",
+          "line": "KERNPROG 1127988222 2005.09.29 R40-M1-N6-C:J10-U11 2005-09-29-03.03.42.465842 R40-M1-N6-C:J10-U11 RAS KERNEL FATAL program interrupt"
+        },
+        {
+          "event_id": "bgl:BGL:3519552",
+          "line": "- 1127988222 2005.09.29 R40-M1-N6-C:J10-U11 2005-09-29-03.03.42.731603 R40-M1-N6-C:J10-U11 RAS KERNEL FATAL instruction address: 0x0000e2bc"
+        },
+        {
+          "event_id": "bgl:BGL:3519553",
+          "line": "- 1127988223 2005.09.29 R40-M1-N6-C:J10-U11 2005-09-29-03.03.43.036262 R40-M1-N6-C:J10-U11 RAS KERNEL FATAL exception syndrome register: 0x08000000"
+        },
+        {
+          "event_id": "bgl:BGL:3519554",
+          "line": "- 1127988223 2005.09.29 R40-M1-N6-C:J10-U11 2005-09-29-03.03.43.330235 R40-M1-N6-C:J10-U11 RAS KERNEL FATAL machine check: i-fetch......................0"
+        },
+        {
+          "event_id": "bgl:BGL:3519624",
+          "line": "- 1127988233 2005.09.29 R40-M1-N6-C:J10-U11 2005-09-29-03.03.53.046806 R40-M1-N6-C:J10-U11 RAS KERNEL FATAL floating point operation....................0"
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00006",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (2049 fatal, 2049 error events)",
+        "+1 2049 fatal events",
+        "+2 wide blast radius (1024 hosts/entities, 1 services)",
+        "+2 3 detectors agree",
+        "+1 never-seen-before message type"
+      ],
+      "start": "2005-10-28 19:55:00",
+      "end": "2005-10-28 20:05:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+iforest+novelty",
+      "reasons": [
+        "error_rate spike: value=1, mean=0, std=0, z=50.0 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.05, std=0.224, z=4.2 (robust z=50.0)",
+        "n_error spike: value=1.2e+03, mean=42.2, std=189, z=6.2 (robust z=1205.0)",
+        "n_error spike: value=844, mean=0, std=0, z=844.0 (robust z=844.0)"
+      ],
+      "services": {
+        "KERNEL": 2049
+      },
+      "hosts": {
+        "R63-M1-N7-C:J09-U11": 2,
+        "R63-M1-N7-C:J15-U11": 2,
+        "R63-M1-N7-C:J11-U11": 2,
+        "R63-M1-N7-C:J13-U11": 2,
+        "R63-M1-N7-C:J17-U11": 2
+      },
+      "racks": {
+        "R63": 1024,
+        "R62": 1024
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:3663696",
+          "line": "- 1130529874 2005.10.28 - 2005-10-28-13.04.34.333268 RAS KERNEL FATAL Kill job 47872 timed out. Block freed."
+        },
+        {
+          "event_id": "bgl:BGL:3661648",
+          "line": "KERNTERM 1130529570 2005.10.28 R63-M1-N7-C:J09-U11 2005-10-28-12.59.30.209158 R63-M1-N7-C:J09-U11 RAS KERNEL FATAL rts: kernel terminated for reason 1004"
+        },
+        {
+          "event_id": "bgl:BGL:3662672",
+          "line": "KERNREC 1130529607 2005.10.28 R63-M1-N7-C:J09-U11 2005-10-28-13.00.07.036731 R63-M1-N7-C:J09-U11 RAS KERNEL FATAL Error receiving packet on tree network, expecting type 57 instead of type 3 (softheader=0064588e 8aff0003 00000002 00000000) PSR0=00001f01 PSR1=00000000 PRXF=00000002 PIXF=00000007"
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00007",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (1729 fatal, 1757 error events)",
+        "+1 1729 fatal events",
+        "+2 wide blast radius (193 hosts/entities, 5 services)",
+        "+1 2 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 6 windows"
+      ],
+      "start": "2005-09-19 20:50:00",
+      "end": "2005-09-19 21:30:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+iforest+novelty",
+      "reasons": [
+        "error_rate spike: value=0.308, mean=0.381, std=0.475, z=-0.2 (robust z=15.4)",
+        "error_rate spike: value=0.333, mean=0.364, std=0.483, z=-0.1 (robust z=16.7)",
+        "error_rate spike: value=0.998, mean=0.177, std=0.364, z=2.3 (robust z=49.9)",
+        "error_rate spike: value=1, mean=0.226, std=0.405, z=1.9 (robust z=50.0)"
+      ],
+      "services": {
+        "APP": 1728,
+        "DISCOVERY": 90,
+        "HARDWARE": 4
+      },
+      "hosts": {
+        "R36-M0-N8-I:J18-U11": 13,
+        "R36-M0-N8-I:J18-U01": 13,
+        "R36-M0-NC-I:J18-U11": 13,
+        "R36-M0-NC-I:J18-U01": 13,
+        "R36-M0-N0-I:J18-U11": 13
+      },
+      "racks": {
+        "R36": 208,
+        "R32": 208,
+        "R50": 208
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:3393474",
+          "line": "MONPOW 1127164520 2005.09.19 R73-M0-ND 2005-09-19-14.15.20.338022 R73-M0-ND NULL MONITOR FAILURE power module status fault detected on node card. status registers are: 0/0/1/1"
+        },
+        {
+          "event_id": "bgl:BGL:3393122",
+          "line": "- 1127163810 2005.09.19 R04-M0-N0-I:J18-U11 2005-09-19-14.03.30.206350 R04-M0-N0-I:J18-U11 RAS APP FATAL ciod: Error loading /bgl/apps/SWL/functional/PAPI/papi2/papi-234-IBM/src/ftests/high-level: invalid or missing program image, No such file or directory"
+        },
+        {
+          "event_id": "bgl:BGL:3391746",
+          "line": "- 1127163008 2005.09.19 R03-M0-N4-I:J18-U11 2005-09-19-13.50.08.728799 R03-M0-N4-I:J18-U11 RAS APP FATAL ciod: LOGIN chdir(/home/yates/SWL_tests/BGL64k_SWL_tests_develop/MPI-VAL/MPITs_v050902/rundir) failed: No such file or directory"
+        },
+        {
+          "event_id": "bgl:BGL:3393483",
+          "line": "- 1127165162 2005.09.19 R73-M0-N4 2005-09-19-14.26.02.341858 R73-M0-N4 NULL DISCOVERY SEVERE Can not get assembly information for node card"
+        },
+        {
+          "event_id": "bgl:BGL:3393485",
+          "line": "- 1127165162 2005.09.19 R73-M0-N4 2005-09-19-14.26.02.373456 R73-M0-N4 NULL DISCOVERY ERROR Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is asserted. Temperature Mask is not active. No temperature error. Temperature "
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00008",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (632 fatal, 632 error events)",
+        "+1 632 fatal events",
+        "+2 wide blast radius (527 hosts/entities, 2 services)",
+        "+2 3 detectors agree",
+        "+1 never-seen-before message type"
+      ],
+      "start": "2005-11-24 14:05:00",
+      "end": "2005-11-24 14:15:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+iforest+novelty",
+      "reasons": [
+        "error_rate spike: value=0.406, mean=0, std=0, z=20.3 (robust z=20.3)",
+        "error_rate spike: value=0.741, mean=0.0203, std=0.0907, z=7.9 (robust z=37.1)",
+        "n_error spike: value=292, mean=17, std=76, z=3.6 (robust z=292.0)",
+        "n_error spike: value=340, mean=0, std=0, z=340.0 (robust z=340.0)"
+      ],
+      "services": {
+        "KERNEL": 720,
+        "APP": 512
+      },
+      "hosts": {
+        "R03-M1-NF-C:J07-U01": 120,
+        "R10-M0-N5-C:J08-U11": 34,
+        "R01-M1-ND-C:J15-U11": 15,
+        "R06-M1-N6-C:J15-U01": 5,
+        "R03-M0-N8-C:J16-U01": 4
+      },
+      "racks": {
+        "R03": 156,
+        "R10": 66,
+        "R01": 47
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:4273326",
+          "line": "KERNMC 1132841269 2005.11.24 R03-M1-NF-C:J07-U01 2005-11-24-06.07.49.446770 R03-M1-NF-C:J07-U01 RAS KERNEL FATAL machine check interrupt (bit=0x10): L2 dcache unit read return parity error"
+        },
+        {
+          "event_id": "bgl:BGL:4273327",
+          "line": "- 1132841269 2005.11.24 R03-M1-NF-C:J07-U01 2005-11-24-06.07.49.576129 R03-M1-NF-C:J07-U01 RAS KERNEL FATAL instruction address: 0x002a2560"
+        },
+        {
+          "event_id": "bgl:BGL:4273328",
+          "line": "- 1132841269 2005.11.24 R03-M1-NF-C:J07-U01 2005-11-24-06.07.49.784880 R03-M1-NF-C:J07-U01 RAS KERNEL FATAL Machine Check Status Register: 0xa0000000"
+        },
+        {
+          "event_id": "bgl:BGL:4273330",
+          "line": "- 1132841270 2005.11.24 R03-M1-NF-C:J07-U01 2005-11-24-06.07.50.063116 R03-M1-NF-C:J07-U01 RAS KERNEL FATAL instruction plb error.............0"
+        },
+        {
+          "event_id": "bgl:BGL:4273333",
+          "line": "- 1132841270 2005.11.24 R03-M1-NF-C:J07-U01 2005-11-24-06.07.50.493811 R03-M1-NF-C:J07-U01 RAS KERNEL FATAL tlb error.........................0"
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00009",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (326 fatal, 342 error events)",
+        "+1 326 fatal events",
+        "+2 wide blast radius (304 hosts/entities, 4 services)",
+        "+1 2 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 7 windows"
+      ],
+      "start": "2005-11-18 15:55:00",
+      "end": "2005-11-18 16:30:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+novelty",
+      "reasons": [
+        "error_rate spike: value=0.88, mean=0.00667, std=0.0298, z=29.3 (robust z=44.0)",
+        "error_rate spike: value=1, mean=0.0507, std=0.198, z=4.8 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.101, std=0.289, z=3.1 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.144, std=0.352, z=2.4 (robust z=50.0)"
+      ],
+      "services": {
+        "MONITOR": 342,
+        "KERNEL": 32,
+        "MMCS": 3
+      },
+      "hosts": {
+        "R01-M1-S": 12,
+        "R05-M1-S": 12,
+        "R02-M1-S": 12,
+        "R06-M1-S": 10,
+        "R07-M1-S": 10
+      },
+      "racks": {
+        "R02": 45,
+        "R01": 45,
+        "R05": 45
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:4226578",
+          "line": "MONILL 1132329481 2005.11.18 R03-M1-N7 2005-11-18-07.58.01.819883 R03-M1-N7 NULL MONITOR FAILURE monitor caught java.lang.IllegalStateException: while executing CONTROL Operation caught java.io.EOFException and is stopping"
+        },
+        {
+          "event_id": "bgl:BGL:4226837",
+          "line": "- 1132329485 2005.11.18 R01-M1-S 2005-11-18-07.58.05.831732 R01-M1-S NULL MONITOR FAILURE While setting fan speed caught java.lang.IllegalStateException: while executing I2C Operation caught java.lang.IllegalStateException: client not in a usable state because java.lang.IllegalStateException: client"
+        },
+        {
+          "event_id": "bgl:BGL:4226840",
+          "line": "- 1132329485 2005.11.18 R01-M1-S 2005-11-18-07.58.05.867814 R01-M1-S NULL MONITOR FAILURE While reading FanModule caught java.lang.IllegalStateException: while executing I2C Operation caught java.lang.IllegalStateException: client not in a usable state because java.lang.IllegalStateException: client"
+        },
+        {
+          "event_id": "bgl:BGL:4226753",
+          "line": "- 1132329484 2005.11.18 R06-M0-NA 2005-11-18-07.58.04.565028 R06-M0-NA NULL MONITOR FAILURE Hardware monitor caught java.lang.IllegalStateException: while executing I2C Operation caught java.net.SocketException: Broken pipe and is stopping"
+        },
+        {
+          "event_id": "bgl:BGL:4226827",
+          "line": "- 1132329485 2005.11.18 R01-M1-S 2005-11-18-07.58.05.675565 R01-M1-S NULL MONITOR FAILURE While setting fan speed caught java.lang.IllegalStateException: while executing I2C Operation caught java.lang.IllegalStateException: client not in a usable state because java.lang.IllegalStateException: client"
+        }
+      ]
+    },
+    {
+      "anomaly_id": "BGL-A00010",
+      "severity": "High",
+      "points": 9,
+      "why_severity": [
+        "+3 highest event level FATAL (356 fatal, 360 error events)",
+        "+1 356 fatal events",
+        "+2 wide blast radius (2 hosts/entities, 3 services)",
+        "+1 2 detectors agree",
+        "+1 never-seen-before message type",
+        "+1 sustained over 7 windows"
+      ],
+      "start": "2005-11-07 20:25:00",
+      "end": "2005-11-07 21:05:00",
+      "signal": "fatal_events",
+      "detector": "robust_z+novelty",
+      "reasons": [
+        "error_rate spike: value=1, mean=0.1, std=0.308, z=2.9 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.15, std=0.366, z=2.3 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.2, std=0.41, z=1.9 (robust z=50.0)",
+        "error_rate spike: value=1, mean=0.25, std=0.444, z=1.7 (robust z=50.0)"
+      ],
+      "services": {
+        "MONITOR": 356,
+        "HARDWARE": 3,
+        "MMCS": 1
+      },
+      "hosts": {
+        "R63-M0-L2": 356,
+        "R63-M0-L1": 3
+      },
+      "racks": {
+        "R63": 359
+      },
+      "evidence": [
+        {
+          "event_id": "bgl:BGL:4056664",
+          "line": "MONPOW 1131395287 2005.11.07 R63-M0-L2 2005-11-07-12.28.07.381935 R63-M0-L2 NULL MONITOR FAILURE No power module U58 found found on link card"
+        },
+        {
+          "event_id": "bgl:BGL:4056665",
+          "line": "- 1131395288 2005.11.07 R63-M0-L2 2005-11-07-12.28.08.702456 R63-M0-L2 NULL MONITOR FAILURE Temperature Over Limit on link card"
+        },
+        {
+          "event_id": "bgl:BGL:4056663",
+          "line": "- 1131395285 2005.11.07 R63-M0-L2 2005-11-07-12.28.05.800333 R63-M0-L2 NULL HARDWARE SEVERE LinkCard power module U58 is not accessible"
+        },
+        {
+          "event_id": "bgl:BGL:4057022",
+          "line": "- 1131397251 2005.11.07 NULL 2005-11-07-13.00.51.565061 NULL RAS MMCS ERROR idoproxydb hit ASSERT condition: ASSERT expression=pTargetMgr Source file=idoclientmgr.cpp Source line=353 Function=int IdoClientMgr::TargetClose(const char*)"
+        }
+      ]
+    }
+  ],
+  "most_affected": {
+    "services": {
+      "KERNEL": 722,
+      "APP": 354,
+      "DISCOVERY": 153,
+      "HARDWARE": 141,
+      "LINKCARD": 62
+    },
+    "hosts": {
+      "R06-M1-N6-C:J15-U01": 55,
+      "R30-M0-N7-C:J09-U01": 47,
+      "R55-M0-N9-C:J06-U11": 47,
+      "R77-M0-N0-I:J18-U11": 35,
+      "R63-M0-NC-I:J18-U11": 34
+    },
+    "racks": {
+      "R63": 113,
+      "R06": 78,
+      "R00": 69,
+      "R30": 67,
+      "R02": 63
+    }
+  },
+  "early_signals": {
+    "onset_source": "ground-truth incidents",
+    "onsets": 614,
+    "lookback": "0 days 00:25:00",
+    "template_precursors": [
+      {
+        "template_id": "BGL-26",
+        "template": "Kernel detected <*> integer alignment exceptions <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX> <*> iar <HEX>, dear <HEX>",
+        "service": "KERNEL",
+        "support": 3,
+        "onsets": 614,
+        "precedes_pct": 0.5,
+        "baseline_pct": 0.1,
+        "lift": 5.25,
+        "median_lead_s": 673.7,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:4603173"
+      },
+      {
+        "template_id": "BGL-150",
+        "template": "EndServiceAction <NUM> performed upon <*> by <*>",
+        "service": "HARDWARE",
+        "support": 27,
+        "onsets": 614,
+        "precedes_pct": 4.4,
+        "baseline_pct": 2.4,
+        "lift": 1.85,
+        "median_lead_s": 972.6,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1098630"
+      },
+      {
+        "template_id": "BGL-78",
+        "template": "ciod: <*> <*> <NUM> <*> <*> <*> <*> at line <NUM> of node map file <*>",
+        "service": "KERNEL",
+        "support": 6,
+        "onsets": 614,
+        "precedes_pct": 1.0,
+        "baseline_pct": 0.3,
+        "lift": 3.15,
+        "median_lead_s": 626.4,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:886581"
+      },
+      {
+        "template_id": "BGL-28",
+        "template": "Node card VPD check: <NUM> node in processor card slot <NUM> do not match. VPD ecid <HEX>, found <HEX>",
+        "service": "DISCOVERY",
+        "support": 31,
+        "onsets": 614,
+        "precedes_pct": 5.0,
+        "baseline_pct": 2.9,
+        "lift": 1.73,
+        "median_lead_s": 835.2,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1104891"
+      },
+      {
+        "template_id": "BGL-163",
+        "template": "ciod: In packet from node <NUM>.<NUM> <*> message code <NUM> is not <NUM> or <HEX> (softheader=<HEX> <HEX> <HEX> <HEX>)",
+        "service": "KERNEL",
+        "support": 8,
+        "onsets": 614,
+        "precedes_pct": 1.3,
+        "baseline_pct": 0.5,
+        "lift": 2.54,
+        "median_lead_s": 95.2,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:2735801"
+      },
+      {
+        "template_id": "BGL-35",
+        "template": "Can not get assembly information for node card",
+        "service": "DISCOVERY",
+        "support": 32,
+        "onsets": 614,
+        "precedes_pct": 5.2,
+        "baseline_pct": 3.3,
+        "lift": 1.57,
+        "median_lead_s": 898.8,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1098632"
+      },
+      {
+        "template_id": "BGL-36",
+        "template": "Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> OK. MPGOOD ERROR LATCH IS ACTIVE. The <NUM>.<NUM> volt rail is OK. The <NUM>.<NUM> volt rail is OK.",
+        "service": "DISCOVERY",
+        "support": 32,
+        "onsets": 614,
+        "precedes_pct": 5.2,
+        "baseline_pct": 3.3,
+        "lift": 1.57,
+        "median_lead_s": 898.8,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1098633"
+      },
+      {
+        "template_id": "BGL-34",
+        "template": "Node card is not fully functional",
+        "service": "DISCOVERY",
+        "support": 32,
+        "onsets": 614,
+        "precedes_pct": 5.2,
+        "baseline_pct": 3.4,
+        "lift": 1.55,
+        "median_lead_s": 898.9,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1098631"
+      },
+      {
+        "template_id": "BGL-126",
+        "template": "EndServiceAction is restarting the <*> in midplane <LOC> as part of Service Action <NUM>",
+        "service": "HARDWARE",
+        "support": 22,
+        "onsets": 614,
+        "precedes_pct": 3.6,
+        "baseline_pct": 2.1,
+        "lift": 1.72,
+        "median_lead_s": 898.5,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1098629"
+      },
+      {
+        "template_id": "BGL-67",
+        "template": "ciod: pollControlDescriptors: Detected the debugger died.",
+        "service": "KERNEL",
+        "support": 15,
+        "onsets": 614,
+        "precedes_pct": 2.4,
+        "baseline_pct": 1.5,
+        "lift": 1.64,
+        "median_lead_s": 62.1,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:123226"
+      }
+    ],
+    "metric_precursors": [
+      {
+        "metric": "n_fatal",
+        "pre_failure_mean": 37.1,
+        "normal_mean": 5.289,
+        "ratio": 7.01,
+        "elevated": true,
+        "evidence": [
+          {
+            "failure_start": "2005-06-14 18:16:17.058000",
+            "events_before": 84140,
+            "first_lead_min": 25.0,
+            "event_ids": [
+              "bgl:BGL:649350",
+              "bgl:BGL:649351",
+              "bgl:BGL:649352",
+              "bgl:BGL:649353",
+              "bgl:BGL:649354"
+            ]
+          },
+          {
+            "failure_start": "2005-08-13 06:48:41.890000",
+            "events_before": 14297,
+            "first_lead_min": 25.0,
+            "event_ids": [
+              "bgl:BGL:3019695",
+              "bgl:BGL:3019696",
+              "bgl:BGL:3019697",
+              "bgl:BGL:3019698",
+              "bgl:BGL:3019699"
+            ]
+          },
+          {
+            "failure_start": "2005-09-21 01:01:20.143000",
+            "events_before": 4811,
+            "first_lead_min": 6.3,
+            "event_ids": [
+              "bgl:BGL:3469798",
+              "bgl:BGL:3469799",
+              "bgl:BGL:3469800",
+              "bgl:BGL:3469801",
+              "bgl:BGL:3469802"
+            ]
+          }
+        ]
+      },
+      {
+        "metric": "n_error",
+        "pre_failure_mean": 46.367,
+        "normal_mean": 7.069,
+        "ratio": 6.56,
+        "elevated": true,
+        "evidence": [
+          {
+            "failure_start": "2005-06-14 18:16:17.058000",
+            "events_before": 84140,
+            "first_lead_min": 25.0,
+            "event_ids": [
+              "bgl:BGL:649350",
+              "bgl:BGL:649351",
+              "bgl:BGL:649352",
+              "bgl:BGL:649353",
+              "bgl:BGL:649354"
+            ]
+          },
+          {
+            "failure_start": "2005-08-13 06:48:41.890000",
+            "events_before": 14297,
+            "first_lead_min": 25.0,
+            "event_ids": [
+              "bgl:BGL:3019695",
+              "bgl:BGL:3019696",
+              "bgl:BGL:3019697",
+              "bgl:BGL:3019698",
+              "bgl:BGL:3019699"
+            ]
+          },
+          {
+            "failure_start": "2005-08-03 23:38:58.627000",
+            "events_before": 8089,
+            "first_lead_min": 24.9,
+            "event_ids": [
+              "bgl:BGL:2948107",
+              "bgl:BGL:2948108",
+              "bgl:BGL:2948109",
+              "bgl:BGL:2948110",
+              "bgl:BGL:2948111"
+            ]
+          }
+        ]
+      },
+      {
+        "metric": "f_n_timeout",
+        "pre_failure_mean": 0.342,
+        "normal_mean": 0.073,
+        "ratio": 4.66,
+        "elevated": true,
+        "evidence": [
+          {
+            "failure_start": "2005-08-03 23:38:58.627000",
+            "events_before": 388,
+            "first_lead_min": 24.9,
+            "event_ids": [
+              "bgl:BGL:2948747",
+              "bgl:BGL:2948748",
+              "bgl:BGL:2948749",
+              "bgl:BGL:2948750",
+              "bgl:BGL:2948751"
+            ]
+          },
+          {
+            "failure_start": "2005-11-29 00:33:46.054000",
+            "events_before": 64,
+            "first_lead_min": 11.0,
+            "event_ids": [
+              "bgl:BGL:4304303",
+              "bgl:BGL:4304304",
+              "bgl:BGL:4304305",
+              "bgl:BGL:4304306",
+              "bgl:BGL:4304307"
+            ]
+          },
+          {
+            "failure_start": "2005-07-13 00:15:33.769000",
+            "events_before": 2,
+            "first_lead_min": 5.1,
+            "event_ids": [
+              "bgl:BGL:2025169",
+              "bgl:BGL:2025170"
+            ]
+          }
+        ]
+      },
+      {
+        "metric": "f_n_restart",
+        "pre_failure_mean": 0.039,
+        "normal_mean": 0.009,
+        "ratio": 4.09,
+        "elevated": true,
+        "evidence": [
+          {
+            "failure_start": "2005-07-01 18:23:43.835000",
+            "events_before": 50,
+            "first_lead_min": 23.0,
+            "event_ids": [
+              "bgl:BGL:1289754",
+              "bgl:BGL:1289756",
+              "bgl:BGL:1289758",
+              "bgl:BGL:1289759",
+              "bgl:BGL:1289760"
+            ]
+          },
+          {
+            "failure_start": "2005-07-01 16:46:01.961000",
+            "events_before": 8,
+            "first_lead_min": 8.4,
+            "event_ids": [
+              "bgl:BGL:1288659",
+              "bgl:BGL:1288660",
+              "bgl:BGL:1288661",
+              "bgl:BGL:1288662",
+              "bgl:BGL:1288664"
+            ]
+          },
+          {
+            "failure_start": "2005-08-08 00:28:18.107000",
+            "events_before": 6,
+            "first_lead_min": 24.3,
+            "event_ids": [
+              "bgl:BGL:2984706",
+              "bgl:BGL:2984708",
+              "bgl:BGL:2984877",
+              "bgl:BGL:2984879",
+              "bgl:BGL:2984980"
+            ]
+          }
+        ]
+      },
+      {
+        "metric": "n_warn",
+        "pre_failure_mean": 0.711,
+        "normal_mean": 0.357,
+        "ratio": 1.99,
+        "elevated": true,
+        "evidence": [
+          {
+            "failure_start": "2005-07-01 18:23:43.835000",
+            "events_before": 845,
+            "first_lead_min": 23.0,
+            "event_ids": [
+              "bgl:BGL:1289754",
+              "bgl:BGL:1289755",
+              "bgl:BGL:1289756",
+              "bgl:BGL:1289757",
+              "bgl:BGL:1289758"
+            ]
+          },
+          {
+            "failure_start": "2005-06-28 16:16:28.078000",
+            "events_before": 164,
+            "first_lead_min": 20.0,
+            "event_ids": [
+              "bgl:BGL:1098627",
+              "bgl:BGL:1098628",
+              "bgl:BGL:1098629",
+              "bgl:BGL:1098630",
+              "bgl:BGL:1098631"
+            ]
+          },
+          {
+            "failure_start": "2005-07-11 23:28:29.675000",
+            "events_before": 159,
+            "first_lead_min": 16.2,
+            "event_ids": [
+              "bgl:BGL:1997351",
+              "bgl:BGL:1997352",
+              "bgl:BGL:1997372",
+              "bgl:BGL:1997373",
+              "bgl:BGL:1997374"
+            ]
+          }
+        ]
+      },
+      {
+        "metric": "n_new_templates",
+        "pre_failure_mean": 0.004,
+        "normal_mean": 0.002,
+        "ratio": 1.82,
+        "elevated": true
+      },
+      {
+        "metric": "n_events",
+        "pre_failure_mean": 94.486,
+        "normal_mean": 67.279,
+        "ratio": 1.4,
+        "elevated": true
+      },
+      {
+        "metric": "n_status_4xx",
+        "pre_failure_mean": 0.0,
+        "normal_mean": 0.0,
+        "ratio": 1.0,
+        "elevated": false
+      }
+    ]
+  },
+  "evaluation": {
+    "ground_truth": true,
+    "incident_level": {
+      "ground_truth": 614,
+      "detected_pct": 96.3,
+      "early_pct": 13.7,
+      "median_lead_min": 19.4,
+      "incidents": 1488,
+      "false_alarms": 738,
+      "false_alarms_per_day": 3.44,
+      "precision": 0.504
+    },
+    "early_warnings": [
+      {
+        "incident_id": "BGL-GT-0003",
+        "incident_start": "2005-06-05 07:08:13.410000",
+        "label_type": "KERNDTLB",
+        "warning_anomaly_id": "BGL-A00564",
+        "warning_start": "2005-06-05 06:50:00",
+        "lead_min": 18.2,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:17391"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0006",
+        "incident_start": "2005-06-05 12:13:35.501000",
+        "label_type": "KERNDTLB",
+        "warning_anomaly_id": "BGL-A00202",
+        "warning_start": "2005-06-05 12:05:00",
+        "lead_min": 8.6,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:35100",
+          "bgl:BGL:35311",
+          "bgl:BGL:35315"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0013",
+        "incident_start": "2005-06-08 17:45:18.043000",
+        "label_type": "KERNRTSP",
+        "warning_anomaly_id": "BGL-A01153",
+        "warning_start": "2005-06-08 17:25:00",
+        "lead_min": 20.3,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:192100",
+          "bgl:BGL:192102",
+          "bgl:BGL:192114"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0015",
+        "incident_start": "2005-06-09 03:21:20.145000",
+        "label_type": "APPREAD",
+        "warning_anomaly_id": "BGL-A01134",
+        "warning_start": "2005-06-09 02:55:00",
+        "lead_min": 26.3,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:193895",
+          "bgl:BGL:193886",
+          "bgl:BGL:193887"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0022",
+        "incident_start": "2005-06-13 17:34:24.145000",
+        "label_type": "APPREAD",
+        "warning_anomaly_id": "BGL-A00621",
+        "warning_start": "2005-06-13 16:50:00",
+        "lead_min": 44.4,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:379025"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0024",
+        "incident_start": "2005-06-14 00:36:20.973000",
+        "label_type": "KERNSTOR",
+        "warning_anomaly_id": "BGL-A00895",
+        "warning_start": "2005-06-14 00:10:00",
+        "lead_min": 26.3,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:382915"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0025",
+        "incident_start": "2005-06-14 16:05:23.409000",
+        "label_type": "KERNSTOR",
+        "warning_anomaly_id": "BGL-A00184",
+        "warning_start": "2005-06-14 15:45:00",
+        "lead_min": 20.4,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:428179",
+          "bgl:BGL:428250"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0034",
+        "incident_start": "2005-06-19 03:38:58.488000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00332",
+        "warning_start": "2005-06-19 03:25:00",
+        "lead_min": 14.0,
+        "severity": "Medium",
+        "signal": "error_rate",
+        "evidence_event_ids": [
+          "bgl:BGL:846289",
+          "bgl:BGL:844304",
+          "bgl:BGL:844803"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0037",
+        "incident_start": "2005-06-20 23:34:43.207000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00037",
+        "warning_start": "2005-06-20 23:20:00",
+        "lead_min": 14.7,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:870571",
+          "bgl:BGL:870572",
+          "bgl:BGL:870573"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0044",
+        "incident_start": "2005-06-28 16:16:28.078000",
+        "label_type": "KERNSOCK",
+        "warning_anomaly_id": "BGL-A00068",
+        "warning_start": "2005-06-28 15:00:00",
+        "lead_min": 76.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1098621",
+          "bgl:BGL:1098618",
+          "bgl:BGL:1098623"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0058",
+        "incident_start": "2005-07-01 16:46:01.961000",
+        "label_type": "LINKDISC",
+        "warning_anomaly_id": "BGL-A00696",
+        "warning_start": "2005-07-01 16:35:00",
+        "lead_min": 11.0,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1288671",
+          "bgl:BGL:1288673",
+          "bgl:BGL:1288663"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0059",
+        "incident_start": "2005-07-01 18:23:43.835000",
+        "label_type": "KERNNOETH",
+        "warning_anomaly_id": "BGL-A00440",
+        "warning_start": "2005-07-01 17:45:00",
+        "lead_min": 38.7,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1290212",
+          "bgl:BGL:1290205",
+          "bgl:BGL:1289487"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0071",
+        "incident_start": "2005-07-07 16:23:24.141000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A01190",
+        "warning_start": "2005-07-07 15:55:00",
+        "lead_min": 28.4,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:1524196",
+          "bgl:BGL:1524268",
+          "bgl:BGL:1524138"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0073",
+        "incident_start": "2005-07-08 19:13:35.157000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00911",
+        "warning_start": "2005-07-08 18:55:00",
+        "lead_min": 18.6,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1578547",
+          "bgl:BGL:1578521",
+          "bgl:BGL:1578522"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0075",
+        "incident_start": "2005-07-09 01:07:32.312000",
+        "label_type": "LINKPAP",
+        "warning_anomaly_id": "BGL-A00932",
+        "warning_start": "2005-07-09 00:50:00",
+        "lead_min": 17.5,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1579164",
+          "bgl:BGL:1579165",
+          "bgl:BGL:1579208"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0078",
+        "incident_start": "2005-07-09 12:16:25.037000",
+        "label_type": "KERNTERM",
+        "warning_anomaly_id": "BGL-A00400",
+        "warning_start": "2005-07-09 11:50:00",
+        "lead_min": 26.4,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1581831",
+          "bgl:BGL:1580867",
+          "bgl:BGL:1580799"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0083",
+        "incident_start": "2005-07-11 23:28:29.675000",
+        "label_type": "KERNTERM",
+        "warning_anomaly_id": "BGL-A00058",
+        "warning_start": "2005-07-11 23:10:00",
+        "lead_min": 18.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:1997843",
+          "bgl:BGL:1997672",
+          "bgl:BGL:1997845"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0087",
+        "incident_start": "2005-07-13 00:15:33.769000",
+        "label_type": "KERNSOCK",
+        "warning_anomaly_id": "BGL-A00838",
+        "warning_start": "2005-07-12 23:55:00",
+        "lead_min": 20.6,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2025147",
+          "bgl:BGL:2025163",
+          "bgl:BGL:2025164"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0092",
+        "incident_start": "2005-07-15 21:54:29.676000",
+        "label_type": "KERNTERM",
+        "warning_anomaly_id": "BGL-A00137",
+        "warning_start": "2005-07-15 21:45:00",
+        "lead_min": 9.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2242548",
+          "bgl:BGL:2242645",
+          "bgl:BGL:2242649"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0103",
+        "incident_start": "2005-07-19 18:16:23.927000",
+        "label_type": "APPCHILD",
+        "warning_anomaly_id": "BGL-A00323",
+        "warning_start": "2005-07-19 17:55:00",
+        "lead_min": 21.4,
+        "severity": "High",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:2413828",
+          "bgl:BGL:2413829",
+          "bgl:BGL:2413868"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0120",
+        "incident_start": "2005-07-26 22:20:20.316000",
+        "label_type": "MASABNORM",
+        "warning_anomaly_id": "BGL-A00463",
+        "warning_start": "2005-07-26 22:00:00",
+        "lead_min": 20.3,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2737251"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0127",
+        "incident_start": "2005-08-03 00:18:18.545000",
+        "label_type": "MASNORM",
+        "warning_anomaly_id": "BGL-A00047",
+        "warning_start": "2005-08-02 23:20:00",
+        "lead_min": 58.3,
+        "severity": "High",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2913003",
+          "bgl:BGL:2911552",
+          "bgl:BGL:2911538"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0128",
+        "incident_start": "2005-08-03 01:05:42.661000",
+        "label_type": "MASNORM",
+        "warning_anomaly_id": "BGL-A00003",
+        "warning_start": "2005-08-03 00:55:00",
+        "lead_min": 10.7,
+        "severity": "High",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2925463",
+          "bgl:BGL:2925465",
+          "bgl:BGL:2925467"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0131",
+        "incident_start": "2005-08-03 23:38:58.627000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00002",
+        "warning_start": "2005-08-03 22:30:00",
+        "lead_min": 69.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2935983",
+          "bgl:BGL:2935875",
+          "bgl:BGL:2935883"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0132",
+        "incident_start": "2005-08-04 00:16:54.581000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00470",
+        "warning_start": "2005-08-04 00:05:00",
+        "lead_min": 11.9,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2956512",
+          "bgl:BGL:2956513",
+          "bgl:BGL:2956514"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0133",
+        "incident_start": "2005-08-05 00:57:48.686000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00985",
+        "warning_start": "2005-08-05 00:35:00",
+        "lead_min": 22.8,
+        "severity": "Medium",
+        "signal": "new_template",
+        "evidence_event_ids": [
+          "bgl:BGL:2975547",
+          "bgl:BGL:2975545"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0136",
+        "incident_start": "2005-08-05 16:11:35.447000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A01244",
+        "warning_start": "2005-08-05 15:45:00",
+        "lead_min": 26.6,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:2978073",
+          "bgl:BGL:2978167",
+          "bgl:BGL:2978081"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0137",
+        "incident_start": "2005-08-05 20:07:01.454000",
+        "label_type": "KERNMNT",
+        "warning_anomaly_id": "BGL-A00045",
+        "warning_start": "2005-08-05 19:20:00",
+        "lead_min": 47.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2979455",
+          "bgl:BGL:2979111",
+          "bgl:BGL:2978806"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0142",
+        "incident_start": "2005-08-08 00:28:18.107000",
+        "label_type": "LINKPAP",
+        "warning_anomaly_id": "BGL-A00279",
+        "warning_start": "2005-08-07 23:50:00",
+        "lead_min": 38.3,
+        "severity": "High",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2985081",
+          "bgl:BGL:2984458",
+          "bgl:BGL:2984584"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0147",
+        "incident_start": "2005-08-08 20:41:07.529000",
+        "label_type": "LINKIAP",
+        "warning_anomaly_id": "BGL-A00301",
+        "warning_start": "2005-08-08 20:25:00",
+        "lead_min": 16.1,
+        "severity": "High",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2986535",
+          "bgl:BGL:2986441",
+          "bgl:BGL:2986442"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0149",
+        "incident_start": "2005-08-08 23:39:45.974000",
+        "label_type": "KERNNOETH",
+        "warning_anomaly_id": "BGL-A00545",
+        "warning_start": "2005-08-08 23:05:00",
+        "lead_min": 34.8,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:2987335",
+          "bgl:BGL:2987314",
+          "bgl:BGL:2986913"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0163",
+        "incident_start": "2005-08-10 22:52:30.704000",
+        "label_type": "KERNRTSP",
+        "warning_anomaly_id": "BGL-A00076",
+        "warning_start": "2005-08-10 22:45:00",
+        "lead_min": 7.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3008982",
+          "bgl:BGL:3008983",
+          "bgl:BGL:3008844"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0168",
+        "incident_start": "2005-08-12 17:33:31.472000",
+        "label_type": "MASABNORM",
+        "warning_anomaly_id": "BGL-A00578",
+        "warning_start": "2005-08-12 16:50:00",
+        "lead_min": 43.5,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3014286",
+          "bgl:BGL:3014293",
+          "bgl:BGL:3014294"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0173",
+        "incident_start": "2005-08-13 06:48:41.890000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00080",
+        "warning_start": "2005-08-13 06:20:00",
+        "lead_min": 28.7,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3034561",
+          "bgl:BGL:3017561"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0182",
+        "incident_start": "2005-08-15 17:45:33.273000",
+        "label_type": "KERNRTSP",
+        "warning_anomaly_id": "BGL-A00920",
+        "warning_start": "2005-08-15 17:30:00",
+        "lead_min": 15.6,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3048230",
+          "bgl:BGL:3048231",
+          "bgl:BGL:3048225"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0196",
+        "incident_start": "2005-08-17 19:49:01",
+        "label_type": "MASNORM",
+        "warning_anomaly_id": "BGL-A00092",
+        "warning_start": "2005-08-17 19:15:00",
+        "lead_min": 34.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3060044",
+          "bgl:BGL:3062092",
+          "bgl:BGL:3062094"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0223",
+        "incident_start": "2005-08-24 17:47:27.140000",
+        "label_type": "KERNSOCK",
+        "warning_anomaly_id": "BGL-A00318",
+        "warning_start": "2005-08-24 17:30:00",
+        "lead_min": 17.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3108490",
+          "bgl:BGL:3108438",
+          "bgl:BGL:3108439"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0232",
+        "incident_start": "2005-08-28 03:00:59.251000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00313",
+        "warning_start": "2005-08-28 02:55:00",
+        "lead_min": 6.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3207001",
+          "bgl:BGL:3207002",
+          "bgl:BGL:3207003"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0236",
+        "incident_start": "2005-08-29 14:44:36.269000",
+        "label_type": "KERNMICRO",
+        "warning_anomaly_id": "BGL-A00004",
+        "warning_start": "2005-08-29 14:25:00",
+        "lead_min": 19.6,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3300106",
+          "bgl:BGL:3298543",
+          "bgl:BGL:3298535"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0248",
+        "incident_start": "2005-09-01 17:19:46.445000",
+        "label_type": "LINKIAP",
+        "warning_anomaly_id": "BGL-A01043",
+        "warning_start": "2005-09-01 16:50:00",
+        "lead_min": 29.8,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:3314470",
+          "bgl:BGL:3314432",
+          "bgl:BGL:3314626"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0257",
+        "incident_start": "2005-09-02 19:39:01.763000",
+        "label_type": "KERNMNTF",
+        "warning_anomaly_id": "BGL-A01239",
+        "warning_start": "2005-09-02 19:10:00",
+        "lead_min": 29.0,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:3321029",
+          "bgl:BGL:3321030",
+          "bgl:BGL:3321031"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0259",
+        "incident_start": "2005-09-03 00:53:56.672000",
+        "label_type": "LINKIAP",
+        "warning_anomaly_id": "BGL-A00297",
+        "warning_start": "2005-09-03 00:45:00",
+        "lead_min": 8.9,
+        "severity": "High",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3326620",
+          "bgl:BGL:3326541",
+          "bgl:BGL:3326542"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0267",
+        "incident_start": "2005-09-04 17:52:21.875000",
+        "label_type": "KERNMNTF",
+        "warning_anomaly_id": "BGL-A00591",
+        "warning_start": "2005-09-04 17:45:00",
+        "lead_min": 7.4,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3334650",
+          "bgl:BGL:3334574",
+          "bgl:BGL:3334575"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0291",
+        "incident_start": "2005-09-08 22:43:30.859000",
+        "label_type": "KERNTERM",
+        "warning_anomaly_id": "BGL-A00100",
+        "warning_start": "2005-09-08 22:30:00",
+        "lead_min": 13.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3356802",
+          "bgl:BGL:3355778",
+          "bgl:BGL:3356290"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0328",
+        "incident_start": "2005-09-19 21:15:20.338000",
+        "label_type": "MONPOW",
+        "warning_anomaly_id": "BGL-A00007",
+        "warning_start": "2005-09-19 20:50:00",
+        "lead_min": 25.3,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3393474",
+          "bgl:BGL:3393122",
+          "bgl:BGL:3391746"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0334",
+        "incident_start": "2005-09-21 01:01:20.143000",
+        "label_type": "KERNTERM",
+        "warning_anomaly_id": "BGL-A00014",
+        "warning_start": "2005-09-21 00:55:00",
+        "lead_min": 6.3,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3478982",
+          "bgl:BGL:3493096",
+          "bgl:BGL:3493097"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0342",
+        "incident_start": "2005-09-23 22:57:36.206000",
+        "label_type": "KERNSOCK",
+        "warning_anomaly_id": "BGL-A00455",
+        "warning_start": "2005-09-23 22:50:00",
+        "lead_min": 7.6,
+        "severity": "Medium",
+        "signal": "error_rate",
+        "evidence_event_ids": [
+          "bgl:BGL:3500789",
+          "bgl:BGL:3500209",
+          "bgl:BGL:3500210"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0345",
+        "incident_start": "2005-09-24 13:09:21.936000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00057",
+        "warning_start": "2005-09-24 12:55:00",
+        "lead_min": 14.4,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3501997",
+          "bgl:BGL:3501998",
+          "bgl:BGL:3501999"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0362",
+        "incident_start": "2005-09-29 20:53:51.638000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00050",
+        "warning_start": "2005-09-29 20:15:00",
+        "lead_min": 38.9,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3523352",
+          "bgl:BGL:3522740",
+          "bgl:BGL:3523627"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0372",
+        "incident_start": "2005-10-03 16:58:30.300000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00035",
+        "warning_start": "2005-10-03 16:40:00",
+        "lead_min": 18.5,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3536635",
+          "bgl:BGL:3536636",
+          "bgl:BGL:3536637"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0374",
+        "incident_start": "2005-10-04 17:27:58.877000",
+        "label_type": "KERNCON",
+        "warning_anomaly_id": "BGL-A00918",
+        "warning_start": "2005-10-04 17:05:00",
+        "lead_min": 23.0,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3543202",
+          "bgl:BGL:3543203",
+          "bgl:BGL:3543199"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0384",
+        "incident_start": "2005-10-07 18:38:56.045000",
+        "label_type": "LINKPAP",
+        "warning_anomaly_id": "BGL-A00302",
+        "warning_start": "2005-10-07 18:25:00",
+        "lead_min": 13.9,
+        "severity": "High",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3559083",
+          "bgl:BGL:3559031",
+          "bgl:BGL:3559032"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0414",
+        "incident_start": "2005-10-19 16:18:41.095000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A01316",
+        "warning_start": "2005-10-19 16:00:00",
+        "lead_min": 18.7,
+        "severity": "Low",
+        "signal": "error_rate",
+        "evidence_event_ids": [
+          "bgl:BGL:3626012"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0418",
+        "incident_start": "2005-10-22 11:36:36.446000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00613",
+        "warning_start": "2005-10-22 11:05:00",
+        "lead_min": 31.6,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3638996"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0427",
+        "incident_start": "2005-10-24 23:55:36.076000",
+        "label_type": "KERNCON",
+        "warning_anomaly_id": "BGL-A00811",
+        "warning_start": "2005-10-24 23:30:00",
+        "lead_min": 25.6,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3650379",
+          "bgl:BGL:3650380",
+          "bgl:BGL:3650378"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0428",
+        "incident_start": "2005-10-25 03:58:22.187000",
+        "label_type": "KERNPROG",
+        "warning_anomaly_id": "BGL-A01141",
+        "warning_start": "2005-10-25 03:40:00",
+        "lead_min": 18.4,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:3650532",
+          "bgl:BGL:3650537",
+          "bgl:BGL:3650539"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0450",
+        "incident_start": "2005-11-03 12:36:23.003000",
+        "label_type": "KERNPAN",
+        "warning_anomaly_id": "BGL-A00374",
+        "warning_start": "2005-11-03 12:30:00",
+        "lead_min": 6.4,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:3694327",
+          "bgl:BGL:3693303",
+          "bgl:BGL:3694328"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0455",
+        "incident_start": "2005-11-05 16:06:41.481000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00168",
+        "warning_start": "2005-11-05 15:55:00",
+        "lead_min": 11.7,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4045431",
+          "bgl:BGL:4045432",
+          "bgl:BGL:4045433"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0461",
+        "incident_start": "2005-11-08 20:58:58.818000",
+        "label_type": "KERNREC",
+        "warning_anomaly_id": "BGL-A00020",
+        "warning_start": "2005-11-08 20:50:00",
+        "lead_min": 9.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4102455",
+          "bgl:BGL:4101431",
+          "bgl:BGL:4101943"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0467",
+        "incident_start": "2005-11-11 18:48:26.765000",
+        "label_type": "MONPOW",
+        "warning_anomaly_id": "BGL-A00573",
+        "warning_start": "2005-11-11 18:20:00",
+        "lead_min": 28.4,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4189344"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0475",
+        "incident_start": "2005-11-14 12:47:14.461000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A01208",
+        "warning_start": "2005-11-14 12:30:00",
+        "lead_min": 17.2,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:4195504",
+          "bgl:BGL:4195525",
+          "bgl:BGL:4195502"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0476",
+        "incident_start": "2005-11-15 01:37:59.145000",
+        "label_type": "APPTORUS",
+        "warning_anomaly_id": "BGL-A00581",
+        "warning_start": "2005-11-15 01:20:00",
+        "lead_min": 18.0,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4197687"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0477",
+        "incident_start": "2005-11-15 02:25:22.702000",
+        "label_type": "KERNREC",
+        "warning_anomaly_id": "BGL-A00765",
+        "warning_start": "2005-11-15 02:05:00",
+        "lead_min": 20.4,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4197835"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0481",
+        "incident_start": "2005-11-16 03:18:09.938000",
+        "label_type": "KERNREC",
+        "warning_anomaly_id": "BGL-A00015",
+        "warning_start": "2005-11-16 03:10:00",
+        "lead_min": 8.2,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4212466",
+          "bgl:BGL:4208338",
+          "bgl:BGL:4208370"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0483",
+        "incident_start": "2005-11-16 20:36:58.483000",
+        "label_type": "KERNREC",
+        "warning_anomaly_id": "BGL-A00614",
+        "warning_start": "2005-11-16 20:00:00",
+        "lead_min": 37.0,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4212992",
+          "bgl:BGL:4212968",
+          "bgl:BGL:4212984"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0487",
+        "incident_start": "2005-11-17 13:19:13.479000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00054",
+        "warning_start": "2005-11-17 13:00:00",
+        "lead_min": 19.2,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4215511",
+          "bgl:BGL:4215513",
+          "bgl:BGL:4215516"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0493",
+        "incident_start": "2005-11-18 13:34:57.893000",
+        "label_type": "APPRES",
+        "warning_anomaly_id": "BGL-A00038",
+        "warning_start": "2005-11-18 13:25:00",
+        "lead_min": 10.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4221885",
+          "bgl:BGL:4221886",
+          "bgl:BGL:4222615"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0494",
+        "incident_start": "2005-11-18 14:27:46.304000",
+        "label_type": "MONPOW",
+        "warning_anomaly_id": "BGL-A01088",
+        "warning_start": "2005-11-18 14:20:00",
+        "lead_min": 7.8,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:4222640",
+          "bgl:BGL:4222940",
+          "bgl:BGL:4222889"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0502",
+        "incident_start": "2005-11-21 12:10:23.707000",
+        "label_type": "KERNMNTF",
+        "warning_anomaly_id": "BGL-A00059",
+        "warning_start": "2005-11-21 12:05:00",
+        "lead_min": 5.4,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4235510",
+          "bgl:BGL:4235515",
+          "bgl:BGL:4235511"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0513",
+        "incident_start": "2005-11-22 22:52:43.442000",
+        "label_type": "KERNRTSP",
+        "warning_anomaly_id": "BGL-A01439",
+        "warning_start": "2005-11-22 22:30:00",
+        "lead_min": 22.7,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:4267235",
+          "bgl:BGL:4267236",
+          "bgl:BGL:4267242"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0517",
+        "incident_start": "2005-11-23 05:07:17.876000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00776",
+        "warning_start": "2005-11-23 04:35:00",
+        "lead_min": 32.3,
+        "severity": "Medium",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4270037",
+          "bgl:BGL:4270045"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0523",
+        "incident_start": "2005-11-24 17:36:26.369000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00132",
+        "warning_start": "2005-11-24 17:25:00",
+        "lead_min": 11.4,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4275280",
+          "bgl:BGL:4275281",
+          "bgl:BGL:4275282"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0535",
+        "incident_start": "2005-11-28 17:59:40.291000",
+        "label_type": "KERNDTLB",
+        "warning_anomaly_id": "BGL-A00109",
+        "warning_start": "2005-11-28 17:45:00",
+        "lead_min": 14.7,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4302216",
+          "bgl:BGL:4301990",
+          "bgl:BGL:4301991"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0538",
+        "incident_start": "2005-11-29 00:33:46.054000",
+        "label_type": "KERNSOCK",
+        "warning_anomaly_id": "BGL-A00295",
+        "warning_start": "2005-11-29 00:00:00",
+        "lead_min": 33.8,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4304209",
+          "bgl:BGL:4304464",
+          "bgl:BGL:4304245"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0540",
+        "incident_start": "2005-11-29 21:36:01.111000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00121",
+        "warning_start": "2005-11-29 21:30:00",
+        "lead_min": 6.0,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4305571",
+          "bgl:BGL:4305611",
+          "bgl:BGL:4305572"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0542",
+        "incident_start": "2005-11-30 01:33:50.736000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A01177",
+        "warning_start": "2005-11-30 01:05:00",
+        "lead_min": 28.8,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:4310347",
+          "bgl:BGL:4310288",
+          "bgl:BGL:4310114"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0544",
+        "incident_start": "2005-11-30 13:06:34.114000",
+        "label_type": "KERNSOCK",
+        "warning_anomaly_id": "BGL-A01106",
+        "warning_start": "2005-11-30 12:45:00",
+        "lead_min": 21.6,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:4315073",
+          "bgl:BGL:4315075",
+          "bgl:BGL:4315039"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0550",
+        "incident_start": "2005-12-02 03:30:18.349000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00126",
+        "warning_start": "2005-12-02 03:25:00",
+        "lead_min": 5.3,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4593725",
+          "bgl:BGL:4593737",
+          "bgl:BGL:4593726"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0553",
+        "incident_start": "2005-12-03 01:44:50.277000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00793",
+        "warning_start": "2005-12-03 01:20:00",
+        "lead_min": 24.8,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4597097",
+          "bgl:BGL:4597098",
+          "bgl:BGL:4597095"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0559",
+        "incident_start": "2005-12-04 02:36:45.683000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00690",
+        "warning_start": "2005-12-04 02:20:00",
+        "lead_min": 16.8,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4607696",
+          "bgl:BGL:4607701",
+          "bgl:BGL:4607685"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0560",
+        "incident_start": "2005-12-04 17:03:47.275000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A00024",
+        "warning_start": "2005-12-04 16:55:00",
+        "lead_min": 8.8,
+        "severity": "High",
+        "signal": "fatal_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4614534",
+          "bgl:BGL:4614547",
+          "bgl:BGL:4615156"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0563",
+        "incident_start": "2005-12-05 21:23:01.844000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A01231",
+        "warning_start": "2005-12-05 20:55:00",
+        "lead_min": 28.0,
+        "severity": "Low",
+        "signal": "volume",
+        "evidence_event_ids": [
+          "bgl:BGL:4618479",
+          "bgl:BGL:4618482",
+          "bgl:BGL:4618480"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0567",
+        "incident_start": "2005-12-06 13:33:12.948000",
+        "label_type": "KERNMC",
+        "warning_anomaly_id": "BGL-A00816",
+        "warning_start": "2005-12-06 13:10:00",
+        "lead_min": 23.2,
+        "severity": "Medium",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4624302",
+          "bgl:BGL:4624303",
+          "bgl:BGL:4624296"
+        ]
+      },
+      {
+        "incident_id": "BGL-GT-0573",
+        "incident_start": "2005-12-08 07:15:19.576000",
+        "label_type": "APPSEV",
+        "warning_anomaly_id": "BGL-A01405",
+        "warning_start": "2005-12-08 06:55:00",
+        "lead_min": 20.3,
+        "severity": "Low",
+        "signal": "error_events",
+        "evidence_event_ids": [
+          "bgl:BGL:4650742",
+          "bgl:BGL:4650743",
+          "bgl:BGL:4650741"
+        ]
+      }
+    ],
+    "incident_level_high": {
+      "ground_truth": 614,
+      "detected_pct": 43.2,
+      "early_pct": 6.8,
+      "median_lead_min": 14.1,
+      "incidents": 325,
+      "false_alarms": 45,
+      "false_alarms_per_day": 0.21,
+      "precision": 0.862
+    },
+    "precision_by_severity": {
+      "High": 0.862,
+      "Medium": 0.615,
+      "Low": 0.127
+    },
+    "window_level": {
+      "any_flag": {
+        "precision": 0.161,
+        "recall": 0.929,
+        "f1": 0.274,
+        "flagged": 6089,
+        "positives": 1054
+      },
+      "incident_gate": {
+        "precision": 0.409,
+        "recall": 0.893,
+        "f1": 0.561,
+        "flagged": 2301,
+        "positives": 1054
+      }
+    }
+  },
+  "degradation": null,
+  "day2_handoff": {
+    "windows": "C:\\Users\\hemsu\\Downloads\\LogPulse\\LogPulse\\data\\processed\\bgl\\windows.parquet",
+    "incidents": "C:\\Users\\hemsu\\Downloads\\LogPulse\\LogPulse\\data\\processed\\bgl\\incidents.parquet",
+    "anomalies": "C:\\Users\\hemsu\\Downloads\\LogPulse\\LogPulse\\data\\processed\\bgl\\anomalies.parquet"
+  }
+}

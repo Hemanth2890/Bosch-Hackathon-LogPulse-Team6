@@ -16,6 +16,11 @@ def robust_z(x: pd.Series) -> pd.Series:
     return (x - med) / (mad if mad and mad > 0 else (x.std() or 1.0))
 
 
+def standard_z(x: pd.Series) -> pd.Series:
+    """Classic z-score (x - mean) / std across all entities."""
+    return (x - x.mean()) / (x.std() or 1.0)
+
+
 def build_entities(df: pd.DataFrame, dataset: str, entity_type: str = "instance") -> pd.DataFrame:
     d = df[df["entity_id"].notna()].sort_values(["entity_id", "ts"], kind="stable")
     if d.empty:
@@ -42,7 +47,8 @@ def build_entities(df: pd.DataFrame, dataset: str, entity_type: str = "instance"
         ent["f_image_to_start_s"] = (b - a).dt.total_seconds()
     for c in [c for c in ent.columns if c.startswith("f_") and c.endswith("_s") and c != "f_lifetime_s"]:
         if ent[c].notna().sum() >= 20:
-            ent[c[:-2] + "_z"] = robust_z(ent[c])
+            ent[c[:-2] + "_z"] = robust_z(ent[c])          # robust: median / MAD (used to flag)
+            ent[c[:-2] + "_zstd"] = standard_z(ent[c])    # standard: mean / std (reported)
     ent = ent.reset_index()
     ent["dataset"], ent["entity_type"] = dataset, entity_type
     return ent

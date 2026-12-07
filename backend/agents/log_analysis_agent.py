@@ -38,11 +38,18 @@ class LogAnalysisAgent:
         win = windows[windows["scope"] == "all"].reset_index(drop=True)
         idx = pd.DatetimeIndex(win["window_start"])
 
-        w = pd.concat([win, statistical_detector.detect(win, s["history_windows"], s["z_threshold"]),
+        w = pd.concat([win, statistical_detector.detect(win, s["history_windows"], s["z_threshold"], s["z_std_threshold"]),
                        iforest_detector.detect(win, template_matrix(df, idx), s["iforest_trees"],
                                                s["iforest_max_samples"], s["iforest_contamination"]),
                        novelty(df, win)], axis=1)
+        partial = w["f_coverage"] < 0.8          # first/last window of a log file: counts not comparable
+        w.loc[partial, ["stat_flag", "stat_strong", "if_flag", "novelty_flag"]] = False
         w["incident"] = gate(w)
+        score_cols = [c for c in w.columns if c.startswith(("mean_", "std_", "z_", "zr_"))]
+        (w[["window_start", "n_events", "n_error", "n_fatal", "error_rate"] + score_cols
+           + ["stat_score", "if_score", "votes", "flag", "incident"]]
+         .assign(reasons=w["stat_reasons"].map("; ".join))
+         .to_parquet(out / "window_scores.parquet", index=False))   # every window: mean, std, z, robust z
 
         ents, hits = pd.DataFrame(), []
         if df["duration_s"].notna().any():
@@ -61,7 +68,7 @@ class LogAnalysisAgent:
         on, src = early_signals.onsets(df, gt, lookback)
         signals = {"onset_source": src, "onsets": int(len(on)), "lookback": str(lookback),
                    "template_precursors": early_signals.template_precursors(df, on, lookback),
-                   "metric_precursors": early_signals.metric_precursors(w, on, window, s["lookback_windows"], bool(df["_lab"].any()))}
+                   "metric_precursors": early_signals.metric_precursors(w, on, window, s["lookback_windows"], bool(df["_lab"].any()), df)}
         ev = evaluate.evaluate(df, w, incs, gt, ents, window, lookback)
         summary = insights.summarize(dataset, ep, df, w, incs, signals, ev, gt, out, window)
         summary["seconds"] = round(time.time() - t0, 1)

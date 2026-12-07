@@ -21,7 +21,10 @@ def onsets(df: pd.DataFrame, gt: pd.DataFrame, lookback: pd.Timedelta) -> tuple[
             "ERROR+ events after a quiet period (no ground truth)")
 
 
-def template_precursors(df: pd.DataFrame, on: pd.Series, lookback: pd.Timedelta, top: int = 10) -> list[dict]:
+def template_precursors(df: pd.DataFrame, on: pd.Series, lookback: pd.Timedelta, top: int = 10,
+                        min_lead_s: float = 60.0) -> list[dict]:
+    """Messages seen far more often before failures than at random. Messages that show up only
+    seconds before the failure are part of it, not a warning: median lead must be >= min_lead_s."""
     if on.empty:
         return []
     if len(on) > MAX_ONSETS:
@@ -48,7 +51,7 @@ def template_precursors(df: pd.DataFrame, on: pd.Series, lookback: pd.Timedelta,
     for code, leads in hits.items():
         b = float(base.get(code, 1e-9))
         lift = (len(leads) / n) / max(b, 1e-9)
-        if len(leads) < min_sup or lift <= 1.0:
+        if len(leads) < min_sup or lift <= 1.0 or np.median(leads) < min_lead_s:
             continue
         r = df.iloc[first_row[code]]
         rows.append({"template_id": str(uniq[code]), "template": str(r["template"]), "service": str(r["service"]),
@@ -60,7 +63,32 @@ def template_precursors(df: pd.DataFrame, on: pd.Series, lookback: pd.Timedelta,
     return rows[:top]
 
 
-def metric_precursors(win: pd.DataFrame, on: pd.Series, window: str, lookback_windows: int, labelled: bool) -> list[dict]:
+EVIDENCE_COL = {"n_fatal": "_fat", "n_error": "_err", "n_warn": "_warn", "f_n_timeout": "_timeout", "f_n_restart": "_restart"}
+
+
+def precursor_evidence(df: pd.DataFrame, on: pd.Series, col: str, lookback: pd.Timedelta,
+                       min_lead_s: float = 60.0, k: int = 3, ids: int = 5) -> list[dict]:
+    """For the k failures with the most `col` events in [onset - lookback, onset - min_lead_s],
+    list those earlier events: the proof behind 'FATAL is 7x higher before failures'."""
+    ts = df["ts"].to_numpy()
+    flag = df[col].to_numpy()
+    lb, ml = np.timedelta64(int(lookback.value), "ns"), np.timedelta64(int(min_lead_s * 1e9), "ns")
+    cands = []
+    for t0 in on.to_numpy():
+        a, b = np.searchsorted(ts, t0 - lb), np.searchsorted(ts, t0 - ml)
+        hits = np.flatnonzero(flag[a:b]) + a
+        if len(hits):
+            cands.append((len(hits), t0, hits))
+    out = []
+    for n, t0, hits in sorted(cands, key=lambda c: -c[0])[:k]:
+        out.append({"failure_start": str(pd.Timestamp(t0)), "events_before": int(n),
+                    "first_lead_min": round(float((t0 - ts[hits[0]]) / np.timedelta64(1, "s")) / 60, 1),
+                    "event_ids": df["event_id"].iloc[hits[:ids]].astype(str).tolist()})
+    return out
+
+
+def metric_precursors(win: pd.DataFrame, on: pd.Series, window: str, lookback_windows: int, labelled: bool,
+                      df: pd.DataFrame | None = None) -> list[dict]:
     if on.empty:
         return []
     ws = win["window_start"].to_numpy()
@@ -81,6 +109,9 @@ def metric_precursors(win: pd.DataFrame, on: pd.Series, window: str, lookback_wi
         if pd.isna(p) or pd.isna(b):
             continue
         ratio = p / b if b > 0 else (np.inf if p > 0 else 1.0)
-        out.append({"metric": m, "pre_failure_mean": round(float(p), 3), "normal_mean": round(float(b), 3),
-                    "ratio": None if np.isinf(ratio) else round(float(ratio), 2), "elevated": bool(ratio > 1.25)})
+        row = {"metric": m, "pre_failure_mean": round(float(p), 3), "normal_mean": round(float(b), 3),
+               "ratio": None if np.isinf(ratio) else round(float(ratio), 2), "elevated": bool(ratio > 1.25)}
+        if df is not None and row["elevated"] and m in EVIDENCE_COL:
+            row["evidence"] = precursor_evidence(df, on, EVIDENCE_COL[m], pd.Timedelta(window) * lookback_windows)
+        out.append(row)
     return sorted(out, key=lambda r: -(r["ratio"] or 1e9))
