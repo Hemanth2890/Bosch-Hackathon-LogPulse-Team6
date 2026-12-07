@@ -1,0 +1,87 @@
+# Generic operations knowledge for the severity classifier.
+# ------------------------------------------------------------------
+# These are NOT lines from the datasets: they are system-agnostic message patterns any
+# on-call engineer would grade the same way. They are added to the training set (system
+# "seed") so the classifier knows failure vocabulary that a 2k sample never shows,
+# e.g. "out of memory" or "disk full", and can grade a brand-new system on day one.
+# Edit freely; keep messages generic (no dataset-specific IDs).
+#
+# CRITICAL  service/node down, data loss, resource exhausted, security breach confirmed
+# ERROR     an operation failed but the system is still up
+# WARN      degraded / suspicious / retrying, no failure yet
+# INFO      normal operation
+
+CRITICAL:
+  - kernel panic not syncing
+  - Out of memory Killed process
+  - oom-killer invoked
+  - No space left on device
+  - disk full
+  - filesystem read-only remounted
+  - machine check exception
+  - hardware failure detected
+  - node is down
+  - node unreachable heartbeat lost
+  - service crashed and will not restart
+  - database connection pool exhausted
+  - data corruption detected checksum mismatch
+  - fatal error shutting down
+  - segmentation fault core dumped process terminated
+  - cluster lost quorum
+  - power supply failure
+  - memory uncorrectable ECC error
+  - RAID array degraded drive failed
+  - interrupt error unrecoverable
+  - authentication bypass root login from unknown host succeeded
+
+ERROR:
+  - Instance failed to spawn
+  - failed to connect to server
+  - connection refused
+  - request failed with status 500
+  - internal server error
+  - exception raised Traceback
+  - NullPointerException
+  - could not open file
+  - permission denied writing file
+  - failed to allocate resource
+  - task failed after retries
+  - write failed connection reset by peer
+  - unable to mount volume
+  - job aborted
+  - error while processing request
+  - timeout exceeded operation aborted
+  - corrected error count exceeded threshold
+  - service unavailable
+
+WARN:
+  - authentication failure for user
+  - Failed password for user
+  - invalid user login attempt
+  - retrying connection
+  - high memory usage
+  - disk usage above threshold
+  - response time slow
+  - request timed out retry
+  - deprecated configuration option
+  - connection closed unexpectedly
+  - certificate expires soon
+  - queue length growing
+  - temperature above normal
+  - status 404 not found
+  - packet loss detected
+  - correctable error corrected
+
+INFO:
+  - service started successfully
+  - connection established
+  - session opened for user
+  - session closed for user
+  - request completed status 200
+  - heartbeat ok
+  - configuration loaded
+  - job finished successfully
+  - user logged out
+  - cache refreshed
+  - scheduled task executed
+  - health check passed

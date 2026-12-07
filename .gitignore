@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# data and generated artefacts (re-create with: git clone loghub + python run_day1.py)
+data/raw/loghub/
+data/raw/full/
+data/processed/
+models/
+
+# local tooling
+.claude/
