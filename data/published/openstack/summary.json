@@ -8,7 +8,7 @@
   "n_templates": 37,
   "detection": {
     "windows": 357,
-    "anomalies": 10,
+    "anomalies": 11,
     "ground_truth_incidents": 4
   },
   "evaluation": {
@@ -17,21 +17,23 @@
       "ground_truth": 4,
       "detected_pct": 100.0,
       "early_pct": 0.0,
+      "early_chance_pct": 6.2,
       "median_lead_min": null,
-      "incidents": 10,
-      "false_alarms": 5,
-      "false_alarms_per_day": 1.86,
-      "precision": 0.5
+      "incidents": 11,
+      "false_alarms": 6,
+      "false_alarms_per_day": 2.24,
+      "precision": 0.455
     },
     "incident_level_high": {
       "ground_truth": 4,
       "detected_pct": 100.0,
       "early_pct": 0.0,
+      "early_chance_pct": 1.5,
       "median_lead_min": null,
-      "incidents": 3,
+      "incidents": 5,
       "false_alarms": 1,
       "false_alarms_per_day": 0.37,
-      "precision": 0.667
+      "precision": 0.8
     },
     "entity_level": {
       "precision": 0.8,
@@ -51,8 +53,8 @@
       "96c58299-fc8f-4be0-942e-8bcf09431769",
       "a445709b-6ad0-40ec-8860-bec60b6ca0c2",
       "544fd51c-4edc-4780-baae-ba1d80a0acfc",
-      "354c58d0-5bce-4d3b-a5cc-7ec86dd19ff8",
-      "40260cde-fb03-4cbf-a092-72c0567adab8"
+      "1643649d-2f42-4303-bfcd-7798baec19f9",
+      "ae651dff-c7ad-43d6-ac96-bbcd820ccca8"
     ],
     "racks": []
   },
@@ -64,224 +66,103 @@
       {
         "metric": "n_error",
         "pre_failure_mean": 0.0,
-        "normal_mean": 0.035,
+        "normal_mean": 0.036,
         "ratio": 0.0,
-        "elevated": false
+        "earlier_mean": 0.0,
+        "ramp": 1.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_fatal",
         "pre_failure_mean": 0.0,
         "normal_mean": 0.006,
         "ratio": 0.0,
-        "elevated": false
+        "earlier_mean": 0.0,
+        "ramp": 1.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_new_templates",
         "pre_failure_mean": 0.0,
-        "normal_mean": 0.108,
+        "normal_mean": 0.012,
         "ratio": 0.0,
-        "elevated": false
+        "earlier_mean": 2.538,
+        "ramp": 0.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_warn",
         "pre_failure_mean": 10.9,
-        "normal_mean": 8.672,
+        "normal_mean": 8.659,
         "ratio": 1.26,
-        "elevated": true,
-        "evidence": [
-          {
-            "failure_start": "2017-05-14 21:42:42.319000",
-            "events_before": 53,
-            "first_lead_min": 24.9,
-            "event_ids": [
-              "openstack:openstack_abnormal:13225",
-              "openstack:openstack_abnormal:13314",
-              "openstack:openstack_abnormal:13419",
-              "openstack:openstack_abnormal:13508",
-              "openstack:openstack_abnormal:13511"
-            ]
-          },
-          {
-            "failure_start": "2017-05-14 21:07:37.102000",
-            "events_before": 52,
-            "first_lead_min": 24.4,
-            "event_ids": [
-              "openstack:openstack_abnormal:8616",
-              "openstack:openstack_abnormal:8715",
-              "openstack:openstack_abnormal:8718",
-              "openstack:openstack_abnormal:8801",
-              "openstack:openstack_abnormal:8804"
-            ]
-          }
-        ]
+        "earlier_mean": 9.0,
+        "ramp": 1.21,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_status_4xx",
         "pre_failure_mean": 13.7,
-        "normal_mean": 11.026,
-        "ratio": 1.24,
-        "elevated": false
+        "normal_mean": 10.967,
+        "ratio": 1.25,
+        "earlier_mean": 12.538,
+        "ramp": 1.09,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_events",
         "pre_failure_mean": 677.8,
-        "normal_mean": 578.145,
-        "ratio": 1.17,
-        "elevated": false
+        "normal_mean": 576.163,
+        "ratio": 1.18,
+        "earlier_mean": 628.615,
+        "ramp": 1.08,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "latency_p95_ms",
         "pre_failure_mean": 376.5,
-        "normal_mean": 342.188,
+        "normal_mean": 340.833,
         "ratio": 1.1,
-        "elevated": false
+        "earlier_mean": 376.494,
+        "ramp": 1.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "f_n_timeout",
         "pre_failure_mean": 0.0,
         "normal_mean": 0.0,
         "ratio": 1.0,
-        "elevated": false
+        "earlier_mean": 0.0,
+        "ramp": 1.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "f_n_restart",
         "pre_failure_mean": 0.0,
         "normal_mean": 0.0,
         "ratio": 1.0,
-        "elevated": false
+        "earlier_mean": 0.0,
+        "ramp": 1.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       }
     ],
-    "template_precursors": [
-      {
-        "template_id": "OS-32",
-        "template": "While synchronizing instance power states, found <NUM> instances in the database and <NUM> instances on the hypervisor.",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 50.7,
-        "lift": 1.97,
-        "median_lead_s": 846.1,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:10976"
-      },
-      {
-        "template_id": "OS-31",
-        "template": "The instance sync for host 'cp-<NUM>.slowvm1.tcloud-pg0.utah.cloudlab.us' did not match. Re-created its InstanceList.",
-        "service": "nova-scheduler",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 80.8,
-        "lift": 1.24,
-        "median_lead_s": 813.4,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:11484"
-      },
-      {
-        "template_id": "OS-16",
-        "template": "[instance: <UUID>] <*> <*>",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1493.3,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8533"
-      },
-      {
-        "template_id": "OS-2",
-        "template": "[instance: <UUID>] VM <*> (Lifecycle Event)",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1491.5,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8538"
-      },
-      {
-        "template_id": "OS-3",
-        "template": "[instance: <UUID>] During sync_power_state the instance has a pending task <*> Skip.",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1478.7,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8563"
-      },
-      {
-        "template_id": "OS-7",
-        "template": "Creating event network-vif-plugged:<UUID> for instance <UUID>",
-        "service": "nova-api",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1471.7,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8577"
-      },
-      {
-        "template_id": "OS-8",
-        "template": "[instance: <UUID>] Instance <*> successfully.",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1471.7,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8580"
-      },
-      {
-        "template_id": "OS-9",
-        "template": "[instance: <UUID>] Took <NUM> seconds to <*> the instance on the hypervisor.",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1471.7,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8581"
-      },
-      {
-        "template_id": "OS-10",
-        "template": "[instance: <UUID>] Took <NUM> seconds to build instance.",
-        "service": "nova-compute",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1471.5,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8584"
-      },
-      {
-        "template_id": "OS-15",
-        "template": "<IP>,<IP> \"GET <*> HTTP<PATH>\" status: <NUM> len: <NUM> time: <NUM>",
-        "service": "nova-api",
-        "support": 2,
-        "onsets": 2,
-        "precedes_pct": 100.0,
-        "baseline_pct": 82.2,
-        "lift": 1.22,
-        "median_lead_s": 1465.4,
-        "is_failure_template": false,
-        "example_event_id": "openstack:openstack_abnormal:8593"
-      }
-    ]
+    "template_precursors": []
   }
 }

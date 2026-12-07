@@ -8,7 +8,7 @@ backend, no database and no copy of the full logs.
 |---|---|
 | Overview | Activity over the whole record, detection against the labels, severity, what is most often involved, latest anomalies |
 | Log explorer | Search and filter the published log lines; surrounding lines, related lines, which anomalies cite a line |
-| Anomalies | Every anomaly with its statistics, the baseline it broke (the Agent's own mean and mean + 3 std), severity points and evidence lines |
+| Anomalies | Every anomaly with its statistics, the baseline it broke (median of the previous windows, or the Agent's own mean and mean + 3 std when it publishes them), severity points and evidence lines |
 | Incidents | Labelled incidents (ground truth) and whether the Agent caught each one early, on time or not at all |
 | Investigation | One anomaly worked through: evidence, signals, what came before, severity, blast radius, ground truth, export to Markdown |
 

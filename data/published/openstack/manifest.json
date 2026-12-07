@@ -2,13 +2,12 @@
   "contract_version": "1.0",
   "dataset": "openstack",
   "agent": "Log Analysis Agent (backend.agents.log_analysis_agent)",
-  "published_at": "2026-12-07T11:23:32+00:00",
+  "published_at": "2026-12-07T12:02:19+00:00",
   "source_events_file": "events.parquet",
   "agent_settings": {
     "window": "5min",
     "history_windows": 20,
     "z_threshold": 3.5,
-    "z_std_threshold": 3.0,
     "iforest_trees": 100,
     "iforest_max_samples": 256,
     "iforest_contamination": 0.02,
@@ -16,14 +15,19 @@
     "lookback_windows": 5,
     "incident_gap_windows": 1,
     "duration_z_threshold": 5.0,
-    "gt_gap": "30min"
+    "gt_gap": "30min",
+    "min_coverage": 0.5,
+    "min_lead_s": 60,
+    "min_lift": 2.0,
+    "min_ratio": 1.5,
+    "early_warning_horizon": "60min"
   },
   "counts": {
-    "anomalies": 10,
+    "anomalies": 11,
     "windows": 357,
     "ground_truth_incidents": 4,
-    "events_published": 369,
-    "evidence_events": 30,
+    "events_published": 417,
+    "evidence_events": 35,
     "events_total": 207636
   },
   "events_note": "Evidence events plus 10 lines either side. Not the full log."
