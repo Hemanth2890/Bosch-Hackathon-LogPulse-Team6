@@ -94,6 +94,14 @@ with right:
     else:
         st.markdown("No labelled incident overlaps it. Treat it as unconfirmed: it may be a false alarm, "
                     "or a problem the labels do not cover.")
+    warned = data.early_warnings(ds)
+    warned = warned[warned["warning_anomaly_id"] == a["anomaly_id"]]
+    for w in warned.itertuples():
+        kind = ("while the system still looked healthy" if w.type == "precursor"
+                else "and is itself an earlier labelled failure")
+        st.markdown(f"Started **{w.lead_min:.0f} min before** labelled incident **{w.incident_id}** {kind}.")
+    if len(warned) and s.get("early_warnings", {}).get("verdict", "").startswith("precursor alerts are NOT"):
+        st.caption("In this dataset such alerts do not beat chance, so do not read this as a reliable warning.")
     # ------------------------------------------------------------ 8 open questions
     st.markdown("##### Not established")
     st.caption("The Agent does not determine root cause or recommend actions. Those need the correlation stage or "
@@ -101,7 +109,9 @@ with right:
 
     notes = [f"# {a['anomaly_id']} ({a['severity']})", "", a["explanation"], "",
              f"- Window: {ui.ts(a['start'], True)} to {ui.ts(a['end'], True)}",
-             f"- Detector: {a['detector']}", f"- Labelled incident: {a['gt_incident'] or 'none'}", "",
+             f"- Detector: {a['detector']}", f"- Labelled incident: {a['gt_incident'] or 'none'}",
+             *[f"- Came {w.lead_min:.0f} min before {w.incident_id} ({w.type.replace('_', ' ')})" for w in warned.itertuples()],
+             "",
              "## Signals", *[f"- {r}" for r in a["reasons"]], "", "## Severity", *[f"- {r}" for r in a["severity_breakdown"]],
              "", "## Evidence", *[f"- `{r.event_id}` {r.raw}" for r in ev.itertuples()]]
     st.download_button("Download as Markdown", "\n".join(notes), file_name=f"{a['anomaly_id']}.md",

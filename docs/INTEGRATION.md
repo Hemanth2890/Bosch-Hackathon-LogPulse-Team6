@@ -24,10 +24,12 @@ The Agent's code is not modified. The adapter reads its results by wrapping the 
 | File | Content |
 |---|---|
 | `manifest.json` | Contract version, Agent name, publish time, Agent settings, row counts |
-| `summary.json` | Dataset facts, detection counts, evaluation, most affected, early signals (`SUMMARY_KEYS`) |
+| `summary.json` | Dataset facts, detection counts, evaluation, most affected, early signals (`SUMMARY_KEYS`); optionally log levels and services, baselines, the detection funnel, precision per severity and per window, and the early-warning verdict (`SUMMARY_OPTIONAL`) |
 | `anomalies.parquet` | One row per anomaly (`ANOMALY_COLUMNS`); `score_pct` puts the Agent's score on 0 to 1 by rank |
 | `windows.parquet` | Per-window metrics for the whole system, plus the detector's baseline per metric when the Agent provides it (`mean_`, `std_`, `z_`, `zr_` columns; the current Agent does not) |
 | `ground_truth.parquet` | Labelled incidents, when the dataset has labels |
+| `early_warnings.parquet` | Optional. Each labelled incident an anomaly came before: lead time, and whether it was a precursor or an earlier failure |
+| `entities.parquet` | Optional. Per-entity lifecycles with phase durations and z-scores (OpenStack VMs) |
 | `events.parquet` | Every evidence line plus 10 lines either side (`is_evidence` marks the cited ones) |
 
 The full logs are not deployed. The Log explorer on the hosted app searches the published lines;
@@ -41,10 +43,11 @@ Parquet files under `data/published/` are stored as plain files, not Git LFS
 `tests/test_dashboard_integration.py`:
 
 - incomplete Agent output is rejected;
-- a made-up second Agent publishes and drives all five pages with no dashboard change;
+- a made-up second Agent, with none of the optional files, publishes and drives every page with no dashboard change;
 - every evidence id in the published anomalies is readable;
 - the Incidents page's early / detected / missed counts equal the Agent's own evaluation;
-- all five pages render on both datasets without an exception.
+- every early warning cites a published anomaly, and the counts equal the Agent's summary;
+- every page renders on both datasets without an exception, and shows its own title (not a fallback).
 
 ## Results with the current Agent (main at 63c7094, robust z-score version)
 

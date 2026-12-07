@@ -9,7 +9,52 @@
   "detection": {
     "windows": 357,
     "anomalies": 11,
-    "ground_truth_incidents": 4
+    "ground_truth_incidents": 4,
+    "flagged_windows": 20,
+    "incident_windows": 7,
+    "by_severity": {
+      "High": 5,
+      "Medium": 4,
+      "Low": 2
+    }
+  },
+  "overview": {
+    "levels": {
+      "INFO": 204506,
+      "WARN": 3118,
+      "ERROR": 10,
+      "FATAL": 2
+    },
+    "services": {
+      "nova-compute": 103902,
+      "nova-api": 102868,
+      "nova-scheduler": 866
+    },
+    "hosts": 0,
+    "labelled_events": 194106,
+    "anomalous_events": 100
+  },
+  "baselines": {
+    "events_per_window_median": 672.0,
+    "error_rate_median": 0.0,
+    "latency_p50_ms": 259.6,
+    "latency_p95_ms": 381.8,
+    "busiest_window": "2017-05-16 05:30:00"
+  },
+  "early_warnings": {
+    "horizon": "0 days 01:00:00",
+    "verdict": "no precursor alerts",
+    "chance_pct": 12.8,
+    "precursor_vs_chance": 0.0,
+    "incidents": 4,
+    "warned": 2,
+    "warned_pct": 50.0,
+    "precursor": 0,
+    "precursor_pct": 0.0,
+    "earlier_failure": 2,
+    "median_lead_min": 37.2,
+    "median_lead_min_precursor": null,
+    "high_severity_precursors": 0
   },
   "evaluation": {
     "available": true,
@@ -41,6 +86,27 @@
       "f1": 0.889,
       "flagged": 5,
       "positives": 4
+    },
+    "precision_by_severity": {
+      "High": 0.8,
+      "Medium": 0.25,
+      "Low": 0.0
+    },
+    "window_level": {
+      "any_flag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "flagged": 20,
+        "positives": 3
+      },
+      "incident_gate": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "flagged": 7,
+        "positives": 3
+      }
     }
   },
   "most_affected": {

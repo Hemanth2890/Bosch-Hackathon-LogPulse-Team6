@@ -17,6 +17,8 @@ from integration import publish  # noqa: E402
 from integration.contract import ANOMALY_COLUMNS, AgentRun, ContractError, validate  # noqa: E402
 
 PUBLISHED = ROOT / "data" / "published"
+# page file -> its title, so a page that silently falls back to the Overview fails the test
+TITLES = {"logs": "Log explorer", "anomalies": "Anomalies", "incidents": "Incidents", "investigate": "Investigation"}
 DATASETS = [d for d in ("bgl", "openstack") if (PUBLISHED / d / "manifest.json").exists()]
 
 
@@ -72,11 +74,13 @@ def test_another_agent_drives_the_dashboard_without_dashboard_changes(tmp_path, 
     import streamlit as st
     from streamlit.testing.v1 import AppTest
     st.cache_data.clear()  # the data dir differs between tests; production sets it once
-    for page in ("overview", "anomalies", "advisor", "incidents", "logs"):
+    for page in ("overview", "anomalies", "investigate", "incidents", "logs"):
         at = AppTest.from_file(str(ROOT / "dashboard" / "streamlit_app.py"), default_timeout=60)
         at.switch_page(f"views/{page}.py")
         at.run()
         assert not at.exception, (page, [e.value for e in at.exception])
+        if page in TITLES:
+            assert at.title and at.title[0].value == TITLES[page], (page, [t.value for t in at.title])
 
 
 # ---------------------------------------------------------------- the published data itself
@@ -112,9 +116,24 @@ def test_every_page_renders_on_published_data(ds, monkeypatch):
     import streamlit as st
     from streamlit.testing.v1 import AppTest
     st.cache_data.clear()  # the data dir differs between tests; production sets it once
-    for page in ("overview", "logs", "anomalies", "incidents", "advisor"):
+    for page in ("overview", "logs", "anomalies", "incidents", "investigate"):
         at = AppTest.from_file(str(ROOT / "dashboard" / "streamlit_app.py"), default_timeout=120)
         at.session_state["ds"] = ds
         at.switch_page(f"views/{page}.py")
         at.run()
         assert not at.exception, (ds, page, [e.value for e in at.exception])
+        if page in TITLES:
+            assert at.title and at.title[0].value == TITLES[page], (ds, page, [t.value for t in at.title])
+
+
+@pytest.mark.parametrize("ds", DATASETS)
+def test_early_warnings_match_agent_summary(ds):
+    """Every early warning cites a published anomaly, and the counts equal the Agent's own summary."""
+    p = PUBLISHED / ds / "early_warnings.parquet"
+    s = json.loads((PUBLISHED / ds / "summary.json").read_text(encoding="utf-8")).get("early_warnings", {})
+    if not p.exists():
+        pytest.skip("this Agent run published no early warnings")
+    w = pd.read_parquet(p)
+    a = pd.read_parquet(PUBLISHED / ds / "anomalies.parquet", columns=["anomaly_id"])
+    assert set(w["warning_anomaly_id"]) <= set(a["anomaly_id"])
+    assert len(w) == s["warned"] and int((w["type"] == "precursor").sum()) == s["precursor"]

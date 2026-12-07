@@ -1,8 +1,8 @@
 {
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "dataset": "openstack",
   "agent": "Log Analysis Agent (backend.agents.log_analysis_agent)",
-  "published_at": "2026-12-07T12:02:19+00:00",
+  "published_at": "2026-12-07T12:28:31+00:00",
   "source_events_file": "events.parquet",
   "agent_settings": {
     "window": "5min",
@@ -28,7 +28,9 @@
     "ground_truth_incidents": 4,
     "events_published": 417,
     "evidence_events": 35,
-    "events_total": 207636
+    "events_total": 207636,
+    "early_warnings": 2,
+    "entities": 2069
   },
   "events_note": "Evidence events plus 10 lines either side. Not the full log."
 }

@@ -14,7 +14,7 @@ import ui
 ds = ui.dataset()
 st.title("Incidents")
 try:
-    inc, an, s = data.incident_outcomes(ds), data.anomalies(ds), data.summary(ds)
+    inc, an, s, ew = data.incident_outcomes(ds), data.anomalies(ds), data.summary(ds), data.early_warnings(ds)
 except data.DataUnavailable as e:
     ui.unavailable(e)
     st.stop()
@@ -27,9 +27,47 @@ if inc.empty:
 counts = inc["outcome"].value_counts()
 ui.md(f'<p class="lp-sub">{len(inc):,} incidents built from ground-truth labels. For each one: whether an Agent '
       f'anomaly overlapped it or the {ui.dur(s["lookback_s"])} before it, and how early.</p>')
+il = s["evaluation"].get("incident_level", {})
 ui.stats([("caught early", ui.num(int(counts.get("early", 0)))), ("detected", ui.num(int(counts.get("detected", 0)))),
           ("missed", ui.num(int(counts.get("missed", 0)))),
-          ("median lead when early", ui.dur(inc["lead_s"].median()))])
+          ("median lead when early", ui.dur(inc["lead_s"].median())),
+          *([("early by chance", f"{il['early_chance_pct']:.0f}%")] if il.get("early_chance_pct") is not None else [])])
+if il.get("early_chance_pct") is not None:
+    st.caption(f"Early by chance: how often a random moment already has an anomaly in the window before it. "
+               f"Caught early ({il['early_pct']}%) means little unless it is clearly above this.")
+
+inc = inc.merge(ew[["incident_id", "warning_anomaly_id", "lead_min", "type"]], on="incident_id", how="left")     if not ew.empty else inc.assign(warning_anomaly_id=None, lead_min=None, type=None)
+esum = s.get("early_warnings", {})
+if esum.get("incidents"):
+    st.subheader("Early warnings")
+    ui.early_warning_verdict(esum)
+    sig = s["early_signals"]
+    mp = [m for m in sig.get("metric_precursors", []) if m.get("ratio") is not None]
+    tp = sig.get("template_precursors", [])
+    if mp or tp:
+        with st.expander("What tends to come before failures"):
+            st.caption(f"Measured by the Agent over {sig.get('onsets')} failure onsets, looking back "
+                       f"{ui.dur(pd.Timedelta(sig['lookback']).total_seconds()) if sig.get('lookback') else 'a few windows'}. "
+                       "Historical association, not a forecast.")
+            if mp:
+                st.markdown("##### Metrics before failures, against normal windows")
+                top = max(m["ratio"] for m in mp) or 1
+                ui.hbars([(ui.esc(m["metric"]), f'{m["ratio"]}x', m["ratio"] / top,
+                           ui.INK if m.get("elevated") else "#bcc5d3") for m in sorted(mp, key=lambda m: -m["ratio"])],
+                         label_w=150)
+                st.caption("Ratio of the mean in the look-back before a failure to the mean in quiet windows. Dark: the "
+                           "Agent counts it as a warning sign (high and still rising). A high ratio that is not "
+                           "rising was already high earlier, so it is background, not a warning.")
+            if tp:
+                t = pd.DataFrame(tp)
+                st.markdown("##### Message types seen before failures")
+                st.dataframe(pd.DataFrame({
+                    "Message type": t["template"].str.slice(0, 120), "Service": t["service"],
+                    "Before failures": t["precedes_pct"].astype(str) + "%", "Usually": t["baseline_pct"].astype(str) + "%",
+                    "Lift": t["lift"], "Median lead": t["median_lead_s"].map(ui.dur),
+                    "Is itself a failure line": t["is_failure_template"].map({True: "Yes", False: "No"}),
+                }), hide_index=True, width="stretch",
+                    column_config={"Message type": st.column_config.TextColumn(width="large")})
 
 f1, f2 = st.columns([2, 3])
 which = f1.segmented_control("Outcome", ["early", "detected", "missed"], selection_mode="multi",
@@ -49,11 +87,19 @@ table = pd.DataFrame({
     "Start": v["start"], "Outcome": v["outcome"].map(lambda o: ui.OUTCOME[o][2]),
     "Lead": v["lead_s"].map(ui.dur), "Lasted": [ui.dur((e - b).total_seconds()) for b, e in zip(v["start"], v["end"])],
     "Alert type": v["label_type"].fillna("—"), "Labelled lines": v["n_events"],
-    "Anomalies": v["anomaly_ids"].map(len), "Strongest": v["top_severity"].fillna("—"), "ID": v["incident_id"],
+    "Anomalies": v["anomaly_ids"].map(len), "Strongest": v["top_severity"].fillna("—"),
+    "Anomaly before it": [f"{ui.WARNING[t][2]}, {m:.0f} min" if isinstance(t, str) else "—"
+                          for t, m in zip(v["type"], v["lead_min"])],
+    "ID": v["incident_id"],
 })
 sel = st.dataframe(table, hide_index=True, width="stretch", height=min(380, 40 + 35 * len(table)),
                    on_select="rerun", selection_mode="single-row", key=f"itab_{ds}_{len(v)}",
                    column_config={"Start": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm")})
+
+st.caption("Lead: how far ahead of the incident the first matching anomaly started (look-back "
+           f"{ui.dur(s['lookback_s'])}). Anomaly before it: the Agent's early-warning check, which looks up to "
+           f"{ui.dur(pd.Timedelta(esum['horizon']).total_seconds()) if esum.get('horizon') else 'an hour'} ahead and "
+           "says whether that anomaly was a precursor or an earlier failure.")
 
 want = st.session_state.pop("incident_id", None)
 if sel.selection.rows:
@@ -67,9 +113,18 @@ else:
 st.divider()
 ui.md(f'{ui.outcome(g["outcome"])} <span class="lp-id">{g["incident_id"]}</span>')
 st.subheader(f"{g['label_type'] or 'Labelled'} incident, {ui.ts(g['start'])}")
-lead = f", first anomaly {ui.dur(g['lead_s'])} before it" if g["lead_s"] else ""
+lead = f", first anomaly {ui.dur(g['lead_s'])} before it" if g["lead_s"] and not pd.isna(g["lead_s"]) else ""
 ui.md(f'<p class="lp-sub">{g["n_events"]:,} labelled lines over {ui.dur((g["end"] - g["start"]).total_seconds())}'
       f'{lead}.</p>')
+
+if isinstance(g.get("type"), str):
+    note = ("came while the system still looked healthy" if g["type"] == "precursor"
+            else "is itself an earlier labelled failure on the same system")
+    c1, c2 = st.columns([6, 1.3], vertical_alignment="center")
+    c1.markdown(f"{ui.warning(g['type'])} Anomaly <span class='lp-id'>{g['warning_anomaly_id']}</span> started "
+                f"{g['lead_min']:.0f} min before this incident and {note}.", unsafe_allow_html=True)
+    if c2.button("Investigate", key=f"warn_{g['warning_anomaly_id']}", type="tertiary"):
+        ui.go("views/investigate.py", investigate_id=g["warning_anomaly_id"])
 
 m = an[an["anomaly_id"].isin(g["anomaly_ids"])].sort_values("start")
 lb = pd.Timedelta(seconds=s["lookback_s"])
@@ -105,7 +160,7 @@ with left:
         c1.markdown(f"{ui.sev(r.severity)} <span class='lp-id'>{r.anomaly_id}</span> "
                     f"<span class='lp-note'>{ui.ts(r.start)}</span><br>{ui.esc(r.explanation)}", unsafe_allow_html=True)
         if c2.button("Investigate", key=f"inv_{r.anomaly_id}", type="tertiary"):
-            ui.go("views/advisor.py", investigate_id=r.anomaly_id)
+            ui.go("views/investigate.py", investigate_id=r.anomaly_id)
 with right:
     st.markdown("##### Affected, from the labelled lines")
     ui.kv([("Services", ui.esc(", ".join(g["services"][:6]) or "—")),

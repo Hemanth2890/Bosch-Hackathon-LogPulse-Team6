@@ -9,7 +9,59 @@
   "detection": {
     "windows": 61841,
     "anomalies": 1481,
-    "ground_truth_incidents": 614
+    "ground_truth_incidents": 614,
+    "flagged_windows": 6089,
+    "incident_windows": 2288,
+    "by_severity": {
+      "High": 321,
+      "Medium": 666,
+      "Low": 494
+    }
+  },
+  "overview": {
+    "levels": {
+      "INFO": 3735810,
+      "FATAL": 857215,
+      "ERROR": 131568,
+      "WARN": 23357
+    },
+    "services": {
+      "KERNEL": 4324954,
+      "APP": 228536,
+      "DISCOVERY": 97172,
+      "MMCS": 88930,
+      "HARDWARE": 5148,
+      "MONITOR": 1681,
+      "LINKCARD": 1170,
+      "CMCS": 211,
+      "BGLMASTER": 145,
+      "SERV_NET": 3
+    },
+    "hosts": 69249,
+    "labelled_events": 4747950,
+    "anomalous_events": 348460
+  },
+  "baselines": {
+    "events_per_window_median": 0.0,
+    "error_rate_median": 0.0,
+    "latency_p50_ms": null,
+    "latency_p95_ms": null,
+    "busiest_window": "2005-09-20 19:05:00"
+  },
+  "early_warnings": {
+    "horizon": "0 days 01:00:00",
+    "verdict": "precursor alerts are NOT better than chance: do not present them as early warnings",
+    "chance_pct": 22.1,
+    "precursor_vs_chance": 0.64,
+    "incidents": 614,
+    "warned": 177,
+    "warned_pct": 28.8,
+    "precursor": 87,
+    "precursor_pct": 14.2,
+    "earlier_failure": 90,
+    "median_lead_min": 38.9,
+    "median_lead_min_precursor": 37.0,
+    "high_severity_precursors": 3
   },
   "evaluation": {
     "available": true,
@@ -34,6 +86,27 @@
       "false_alarms": 45,
       "false_alarms_per_day": 0.21,
       "precision": 0.86
+    },
+    "precision_by_severity": {
+      "High": 0.86,
+      "Medium": 0.619,
+      "Low": 0.128
+    },
+    "window_level": {
+      "any_flag": {
+        "precision": 0.161,
+        "recall": 0.93,
+        "f1": 0.275,
+        "flagged": 6077,
+        "positives": 1054
+      },
+      "incident_gate": {
+        "precision": 0.412,
+        "recall": 0.895,
+        "f1": 0.564,
+        "flagged": 2288,
+        "positives": 1054
+      }
     }
   },
   "most_affected": {
