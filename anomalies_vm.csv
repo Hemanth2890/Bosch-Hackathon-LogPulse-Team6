@@ -1,0 +1,6 @@
+entity_id,f_spawn_s,f_image_to_start_s,f_spawn_z,label,explanation
+1643649d-2f42-4303-bfcd-7798baec19f9,31.27,25.217,18.53243658180923,1,VM took 31.3s to spawn vs normal 19.7s (z=19); slow phase: image creation to VM start 25.2s
+544fd51c-4edc-4780-baae-ba1d80a0acfc,41.81,34.647,35.45894278391229,1,VM took 41.8s to spawn vs normal 19.7s (z=35); slow phase: image creation to VM start 34.6s
+a445709b-6ad0-40ec-8860-bec60b6ca0c2,50.72,44.454,49.767782467094285,1,VM took 50.7s to spawn vs normal 19.7s (z=50); slow phase: image creation to VM start 44.5s
+ae651dff-c7ad-43d6-ac96-bbcd820ccca8,29.46,22.444,15.62570259454106,1,VM took 29.5s to spawn vs normal 19.7s (z=16); slow phase: image creation to VM start 22.4s
+d7d68893-c44f-4e7c-8d4b-0e7801d62776,26.69,19.808,11.177275442754963,0,VM took 26.7s to spawn vs normal 19.7s (z=11); slow phase: image creation to VM start 19.8s
