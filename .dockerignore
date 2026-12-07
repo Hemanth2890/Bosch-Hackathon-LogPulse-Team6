@@ -1,7 +1,0 @@
-__pycache__/
-.pytest_cache/
-data/processed/
-data/raw/full/
-models/
-reports/
-.claude/
