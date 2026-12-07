@@ -1,0 +1,3 @@
+# Published dashboard data is small and must be readable on Streamlit Cloud without Git LFS,
+# so it is stored as plain files (overrides the repository-wide *.parquet LFS rule).
+*.parquet -filter -diff -merge binary

@@ -1,0 +1,31 @@
+{
+  "contract_version": "1.0",
+  "dataset": "bgl",
+  "agent": "Log Analysis Agent (backend.agents.log_analysis_agent)",
+  "published_at": "2026-12-07T11:29:06+00:00",
+  "source_events_file": "events_bgl.parquet",
+  "agent_settings": {
+    "window": "5min",
+    "history_windows": 20,
+    "z_threshold": 3.5,
+    "z_std_threshold": 3.0,
+    "iforest_trees": 100,
+    "iforest_max_samples": 256,
+    "iforest_contamination": 0.02,
+    "top_scopes": 8,
+    "lookback_windows": 5,
+    "incident_gap_windows": 1,
+    "duration_z_threshold": 5.0,
+    "gt_gap": "30min",
+    "rack_scope": true
+  },
+  "counts": {
+    "anomalies": 1481,
+    "windows": 61841,
+    "ground_truth_incidents": 614,
+    "events_published": 60061,
+    "evidence_events": 5594,
+    "events_total": 4747950
+  },
+  "events_note": "Evidence events plus 10 lines either side. Not the full log."
+}
