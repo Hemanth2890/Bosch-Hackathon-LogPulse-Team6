@@ -1,0 +1,25 @@
+dataset: BGL
+
+# Fields that may identify a component in normalized records.
+component_fields:
+  - component
+  - source
+  - node
+  - host
+
+defaults:
+  service: unknown
+  component_role: unknown
+  layer: infrastructure
+  environment: unknown
+  dependencies: []
+
+# Add mappings only after checking actual values in your BGL records.
+components:
+  # Example structure — replace identifiers with observed values.
+  # node_identifier:
+  #   service: supercomputer
+  #   component_role: compute_node
+  #   layer: infrastructure
+  #   environment: unknown
+  #   dependencies: []

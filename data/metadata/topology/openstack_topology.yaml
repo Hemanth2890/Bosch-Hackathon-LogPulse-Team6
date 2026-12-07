@@ -1,0 +1,84 @@
+dataset: openstack
+
+# Event columns (schema.py) that identify a node in this topology.
+# `service` = top-level node; `component` = logger inside a service.
+component_fields:
+  - service
+  - component
+
+defaults:
+  service: unknown
+  component_role: unknown
+  layer: infrastructure
+  environment: cloudlab-testbed
+  dependencies: []
+
+# Values below are taken from the Loghub OpenStack logs
+# (normal1, normal2, abnormal: 207,636 events).
+# `dependencies` = what a service calls / relies on. A failure in a dependency
+# can show up as symptoms (latency, errors) in the services that depend on it.
+components:
+  nova-api:
+    service: nova
+    component_role: api
+    layer: application
+    environment: cloudlab-testbed
+    dependencies:
+      - nova-scheduler        # new VM requests are scheduled (via nova-conductor, not logged)
+      - nova-compute          # VM actions and status are carried out on the compute host
+      - keystone              # token auth (keystonemiddleware.auth_token)
+    loggers:                  # `component` values seen under this service
+      nova.osapi_compute.wsgi.server: {role: compute_api, events: 78330, signals: [latency_ms, status_code]}
+      nova.metadata.wsgi.server: {role: metadata_api, events: 20403, signals: [latency_ms, status_code]}
+      nova.api.openstack.wsgi: {role: api_framework, events: 2064}
+      nova.api.openstack.compute.server_external_events: {role: neutron_callbacks, events: 2065}
+      keystonemiddleware.auth_token: {role: auth, events: 6}
+    notes: 22 worker processes (pids); every request line carries latency and HTTP status.
+
+  nova-scheduler:
+    service: nova
+    component_role: scheduler
+    layer: control_plane
+    environment: cloudlab-testbed
+    dependencies:
+      - nova-compute          # keeps host/instance state in sync with the compute host
+    loggers:
+      nova.scheduler.host_manager: {role: host_tracking, events: 866}
+    notes: only periodic instance-sync messages; "did not match" lines are routine re-syncs.
+
+  nova-compute:
+    service: nova
+    component_role: compute
+    layer: infrastructure
+    environment: cloudlab-testbed
+    hosts:
+      - cp-1.slowvm1.tcloud-pg0.utah.cloudlab.us   # single compute host (from scheduler sync messages)
+    dependencies:
+      - libvirt               # hypervisor: VM spawn/start/stop
+      - glance                # base images (imagecache "Unknown base file" warnings)
+      - neutron               # networking: network-vif-plugged events, deallocate network
+    loggers:
+      nova.virt.libvirt.imagecache: {role: image_cache, events: 45298, notes: "routine 'Unknown base file' WARNINGs"}
+      nova.compute.manager: {role: vm_lifecycle, events: 24784, signals: [duration_s]}
+      nova.compute.claims: {role: resource_claims, events: 16520}
+      nova.virt.libvirt.driver: {role: hypervisor_driver, events: 10336, signals: [duration_s]}
+      nova.compute.resource_tracker: {role: resource_tracking, events: 6956}
+      oslo_service.periodic_task: {role: periodic_tasks, events: 8, notes: "ERROR tracebacks in normal files"}
+    notes: the 4 labeled anomalous VMs are slow between "Creating image" and "VM Started" (libvirt/image phase).
+
+# Services referenced above that do not log in this dataset.
+# They can appear in root-cause candidates but have no events of their own.
+external:
+  keystone: {component_role: identity, layer: platform}
+  glance: {component_role: image_service, layer: platform}
+  neutron: {component_role: networking, layer: platform}
+  libvirt: {component_role: hypervisor, layer: infrastructure}
+  nova-conductor: {component_role: orchestration, layer: control_plane}
+
+# Request flow for a new VM, in order (used for timelines and the evidence graph).
+flows:
+  vm_create:
+    - nova-api                # POST /servers
+    - nova-scheduler          # pick host
+    - nova-compute            # claim -> create image -> start VM (libvirt) -> plug network (neutron)
+    - nova-api                # network-vif-plugged callback, status visible to API
