@@ -42,15 +42,6 @@ def test_robust_z_is_past_only_and_floored():
     assert z.iloc[-1] > 10 and z.iloc[29] == 0
 
 
-def test_standard_z_score_uses_past_mean_and_std():
-    x = pd.Series([10.0, 12.0] * 15 + [30.0])               # mean 11, std ~1.02, then a spike
-    z, mean, std = statistical_detector.standard_z(x, 20, 1.0)
-    assert abs(mean.iloc[-1] - 11) < 1e-9 and abs(std.iloc[-1] - x.iloc[10:30].std()) < 1e-9
-    assert abs(z.iloc[-1] - (30 - 11) / max(std.iloc[-1], 1.0)) < 1e-9 and z.iloc[-1] > 3
-    out = statistical_detector.detect(pd.DataFrame({"n_error": x}), 20, 3.5, 3.0)
-    assert out["stat_flag"].iloc[-1] and "std=" in out["stat_reasons"].iloc[-1][0]
-
-
 def test_severity_is_schema_enum_with_reasons():
     hi = classify({"max_severity": 4, "n_fatal": 50, "n_hosts": 30, "n_services": 3, "votes": 3})
     lo = classify({"max_severity": 0, "votes": 1})
@@ -74,12 +65,30 @@ def test_duration_detector_flags_slow_vm():
     assert [h["entity_id"] for h in hits] == ["vm7"] and hits[0]["evidence_event_ids"]
 
 
-def test_partial_windows_at_file_edges_have_low_coverage():
-    from backend.features.window_features import coverage, window_index
+def test_partial_file_edge_window_is_not_a_volume_drop():
+    df = prepare(_events(545), "5min")                       # ~91 min of steady traffic, ends 40 s into the last window
+    w = build_windows(df, "openstack", "5min")
+    a = w[w["scope"] == "all"].reset_index(drop=True)
+    assert a["f_coverage"].iloc[-1] < 0.5 and a["f_coverage"].iloc[5] == 1.0
+    flags = statistical_detector.detect(a, 20, 3.5)
+    assert not flags["stat_flag"].iloc[-1]                     # low count at the file edge is not flagged
+
+
+def test_extreme_duration_is_high_severity():
+    assert classify({"max_severity": 0, "votes": 1, "duration_z": 20})["severity"] == "High"
+    assert classify({"max_severity": 0, "votes": 1, "duration_z": 11})["severity"] == "Medium"
+
+
+def test_early_warning_and_chance_baseline():
+    from backend.detection import early_signals
     t = pd.Timestamp("2017-05-16")
-    ts = pd.Series([t + pd.Timedelta(seconds=s) for s in range(0, 1800, 10)] + [t + pd.Timedelta(minutes=29, seconds=50)])
-    ts = pd.concat([ts, pd.Series([t + pd.Timedelta(hours=5, seconds=s) for s in range(0, 610, 10)])]).reset_index(drop=True)
-    idx = window_index(ts, "5min")
-    cov = coverage(ts, idx, "5min")
-    assert cov[t] == 1.0 and cov[t + pd.Timedelta(minutes=25)] > 0.8         # (almost) full: kept for detection
-    assert cov[t + pd.Timedelta(hours=5, minutes=10)] < 0.2                  # last window of a file: 10 s of 5 min
+    gt = pd.DataFrame({"incident_id": ["GT-1"], "start": [t + pd.Timedelta("3h")], "end": [t + pd.Timedelta("3h10min")],
+                       "label_type": [None]})
+    inc = [{"anomaly_id": "A1", "start": t + pd.Timedelta("2h30min"), "end": t + pd.Timedelta("2h35min"), "severity": "High",
+            "signal": "error_rate", "reasons": ["error_rate spike"], "evidence_event_ids": ["x:f:1"], "kind": "window"}]
+    warn = early_signals.early_warnings(inc, gt, "5min", pd.Timedelta("60min"))
+    assert warn and warn[0]["type"] == "precursor" and warn[0]["lead_min"] == 30.0 and inc[0]["early_warning_for"] == ["GT-1"]
+    win = pd.DataFrame({"window_start": pd.date_range(t, periods=288, freq="5min"), "n_events": 10})
+    chance = early_signals.chance_rate(inc, gt, win, "5min", pd.Timedelta("60min"))
+    assert chance is not None and chance < 10                   # one alert in a day: rarely right before a random moment
+    assert early_signals.warning_summary(warn, 1, chance)["verdict"] == "precursor alerts beat chance"

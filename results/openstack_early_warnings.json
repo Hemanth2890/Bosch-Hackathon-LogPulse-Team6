@@ -1,0 +1,32 @@
+[
+  {
+    "incident_id": "OPENSTACK-GT-0003",
+    "incident_start": "2017-05-14 21:42:42.319000",
+    "label_type": "injected_vm_anomaly",
+    "warning_anomaly_id": "OPENSTACK-A00003",
+    "warning_start": "2017-05-14 21:07:37.102000",
+    "lead_min": 35.1,
+    "type": "earlier_failure",
+    "severity": "High",
+    "signal": "duration:spawn",
+    "explanation": "VM took 41.8s to spawn vs normal 19.7s (robust z=35)",
+    "evidence_event_ids": [
+      "openstack:openstack_abnormal:11980"
+    ]
+  },
+  {
+    "incident_id": "OPENSTACK-GT-0004",
+    "incident_start": "2017-05-14 21:46:48.622000",
+    "label_type": "injected_vm_anomaly",
+    "warning_anomaly_id": "OPENSTACK-A00003",
+    "warning_start": "2017-05-14 21:07:37.102000",
+    "lead_min": 39.2,
+    "type": "earlier_failure",
+    "severity": "High",
+    "signal": "duration:spawn",
+    "explanation": "VM took 41.8s to spawn vs normal 19.7s (robust z=35)",
+    "evidence_event_ids": [
+      "openstack:openstack_abnormal:11980"
+    ]
+  }
+]

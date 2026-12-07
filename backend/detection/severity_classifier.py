@@ -6,7 +6,7 @@ the points breakdown so the advisor/UI can say WHY.
 points: highest event level (FATAL +3, ERROR +2, WARN +1); >= 10 fatal events +1;
 blast radius (>= 20 hosts or >= 3 services +2, >= 5 or >= 2 +1); detectors agreeing (+votes-1);
 never-seen template +1; sustained >= 3 windows +1; p95 latency > 2x baseline +1;
-lifecycle duration z >= 20 +7 / >= 10 +4 / >= 5 +2.        High >= 7 | Medium 4..6 | Low <= 3
+lifecycle duration z >= 15 +7 (a user-visible failure on its own) / >= 10 +4 / >= 5 +2.        High >= 7 | Medium 4..6 | Low <= 3
 """
 
 
@@ -39,7 +39,7 @@ def classify(f: dict) -> dict:
     if lat and base and lat > 2 * base:
         add(1, f"p95 latency {lat:.0f} ms vs baseline {base:.0f} ms")
     dz = f.get("duration_z")
-    if dz and dz >= 20:
+    if dz and dz >= 15:
         add(7, f"lifecycle duration extremely far outside normal (z={dz:.0f})")
     elif dz and dz >= 10:
         add(4, f"lifecycle duration far outside normal (z={dz:.0f})")

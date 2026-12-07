@@ -1,15 +1,16 @@
 dataset,metric,value
 BGL,events,"4,747,950"
 BGL,5-min windows,"61,841"
-BGL,windows flagged by any detector,"6,104"
-BGL,windows passing the false-alarm gate,"2,301"
 BGL,anomalies (High / Medium / Low),325 / 660 / 503
-BGL,labelled incidents detected,96.3%
-BGL,flagged ≥1 window before the failure,13.7% (median 19.4 min)
-BGL,"precision, all / High",0.50 / 0.86
-BGL,"false alarms per day, all / High",3.44 / 0.21
-BGL,per-window errors: mean / std,16.0 / 374.3
+BGL,labelled incidents detected,96.4% of 614
+BGL,"precision, all / High",0.51 / 0.86
+BGL,"false alarms per day, all / High",3.43 / 0.21
+BGL,High alert before a failure vs chance,6.8% vs 1.6% (4.2x chance)
+BGL,any alert before a failure vs chance,13.7% vs 11.9% (not better than chance)
+BGL,warning signs (high AND rising),"error events 8.55x, fatal events 7.58x, restarts 4.59x"
+BGL,"background, not warnings","timeouts 30.37x, warnings 2.33x, new message types 2.07x"
 OpenStack,events,"207,636"
-OpenStack,injected VM anomalies caught,4 of 4 (precision 0.8)
-OpenStack,VM spawn time: mean / std,19.8 s / 1.12 s
-OpenStack,p95 API latency: mean / std per window,343 / 144 ms
+OpenStack,injected VM failures caught,4 of 4 (precision 0.8)
+OpenStack,anomalies (High / Medium / Low),5 / 4 / 2
+OpenStack,High precision,0.80
+OpenStack,early warnings,no precursor alerts

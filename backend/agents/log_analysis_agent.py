@@ -5,10 +5,12 @@
 
 events -> windows (+ entities) -> statistical + Isolation Forest + novelty + duration
 detectors -> false-alarm gate -> incidents with evidence -> severity (Low/Medium/High)
--> anomalies table -> ground truth + evaluation -> early signals -> summary.
+-> anomalies table -> ground truth + evaluation -> early signals + early warnings -> summary.
 Writes schema tables to data/processed/<dataset>/: windows, entities, incidents, anomalies,
-plus summary.json / summary.md. `run(state)` makes it usable as a LangGraph node.
+plus summary.json / summary.md / early_warnings.json. Anomalies that came before a labelled
+incident carry f_early_warning_for (JSON list of incident ids) and f_lead_min. `run(state)` makes it usable as a LangGraph node.
 """
+import json
 import sys
 import time
 
@@ -38,18 +40,12 @@ class LogAnalysisAgent:
         win = windows[windows["scope"] == "all"].reset_index(drop=True)
         idx = pd.DatetimeIndex(win["window_start"])
 
-        w = pd.concat([win, statistical_detector.detect(win, s["history_windows"], s["z_threshold"], s["z_std_threshold"]),
+        cov = s.get("min_coverage", 0.5)
+        w = pd.concat([win, statistical_detector.detect(win, s["history_windows"], s["z_threshold"], cov),
                        iforest_detector.detect(win, template_matrix(df, idx), s["iforest_trees"],
-                                               s["iforest_max_samples"], s["iforest_contamination"]),
+                                               s["iforest_max_samples"], s["iforest_contamination"], min_coverage=cov),
                        novelty(df, win)], axis=1)
-        partial = w["f_coverage"] < 0.8          # first/last window of a log file: counts not comparable
-        w.loc[partial, ["stat_flag", "stat_strong", "if_flag", "novelty_flag"]] = False
         w["incident"] = gate(w)
-        score_cols = [c for c in w.columns if c.startswith(("mean_", "std_", "z_", "zr_"))]
-        (w[["window_start", "n_events", "n_error", "n_fatal", "error_rate"] + score_cols
-           + ["stat_score", "if_score", "votes", "flag", "incident"]]
-         .assign(reasons=w["stat_reasons"].map("; ".join))
-         .to_parquet(out / "window_scores.parquet", index=False))   # every window: mean, std, z, robust z
 
         ents, hits = pd.DataFrame(), []
         if df["duration_s"].notna().any():
@@ -58,17 +54,31 @@ class LogAnalysisAgent:
             hits = duration_detector.detect(ents, df, s["duration_z_threshold"])
 
         anomalies, incs = to_anomalies(window_incidents(df, w, window, s["incident_gap_windows"]) + entity_incidents(hits), dataset)
-        if len(anomalies):
-            schema.write(anomalies, "anomalies", out / "anomalies.parquet")
 
         gt = ground_truth.build(df, dataset, s["gt_gap"])
         if len(gt):
             schema.write(gt, "incidents", out / "incidents.parquet")
         lookback = pd.Timedelta(window) * s["lookback_windows"]
+        horizon = pd.Timedelta(s.get("early_warning_horizon", "60min"))
+        min_lead = float(s.get("min_lead_s", 60))
+        warn = early_signals.early_warnings(incs, gt, window, horizon)
+        if len(anomalies):
+            by_id = {i["anomaly_id"]: i for i in incs}
+            anomalies["f_early_warning_for"] = [json.dumps(by_id[a].get("early_warning_for", [])) for a in anomalies["anomaly_id"]]
+            anomalies["f_lead_min"] = [by_id[a].get("lead_min") for a in anomalies["anomaly_id"]]
+            anomalies["f_lead_min"] = anomalies["f_lead_min"].astype("float")
+            schema.write(anomalies, "anomalies", out / "anomalies.parquet")
+        (out / "early_warnings.json").write_text(json.dumps(warn, indent=2, default=str), encoding="utf-8")
         on, src = early_signals.onsets(df, gt, lookback)
-        signals = {"onset_source": src, "onsets": int(len(on)), "lookback": str(lookback),
-                   "template_precursors": early_signals.template_precursors(df, on, lookback),
-                   "metric_precursors": early_signals.metric_precursors(w, on, window, s["lookback_windows"], bool(df["_lab"].any()), df)}
+        signals = {"onset_source": src, "onsets": int(len(on)), "lookback": str(lookback), "min_lead_s": min_lead,
+                   "min_lift": s.get("min_lift", 2.0), "min_ratio": s.get("min_ratio", 1.5),
+                   "template_precursors": early_signals.template_precursors(df, on, lookback, min_lead_s=min_lead,
+                                                                            min_lift=s.get("min_lift", 2.0)),
+                   "metric_precursors": early_signals.metric_precursors(w, on, window, s["lookback_windows"], bool(df["_lab"].any()),
+                                                                        df, s.get("min_ratio", 1.5)),
+                   "early_warnings": {"horizon": str(horizon),
+                                      **early_signals.warning_summary(warn, len(gt), early_signals.chance_rate(incs, gt, w, window, horizon)),
+                                      "examples": sorted(warn, key=lambda x: (x["type"] != "precursor", -x["lead_min"]))[:10]}}
         ev = evaluate.evaluate(df, w, incs, gt, ents, window, lookback)
         summary = insights.summarize(dataset, ep, df, w, incs, signals, ev, gt, out, window)
         summary["seconds"] = round(time.time() - t0, 1)
@@ -90,4 +100,6 @@ if __name__ == "__main__":
             if k in r["evaluation"]:
                 print(f"  {k}: {r['evaluation'][k]}")
         print("  early signals:", [f"{m['metric']} {m['ratio']}x" for m in r["early_signals"]["metric_precursors"] if m["elevated"]][:4])
+        ew = {k: v for k, v in r["early_signals"]["early_warnings"].items() if k != "examples"}
+        print("  early warnings:", ew)
         print("  wrote:", OUT / ds)

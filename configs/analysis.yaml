@@ -2,8 +2,7 @@
 defaults:
   window: 5min
   history_windows: 20        # past-only baseline for the robust z-score
-  z_threshold: 3.5          # robust z (median / MAD)
-  z_std_threshold: 3.0      # standard z-score (mean / std): classic 3-sigma rule
+  z_threshold: 3.5
   iforest_trees: 100         # lightweight Isolation Forest
   iforest_max_samples: 256
   iforest_contamination: 0.02
@@ -12,6 +11,11 @@ defaults:
   incident_gap_windows: 1
   duration_z_threshold: 5.0
   gt_gap: 30min              # labelled events closer than this form one ground-truth incident
+  min_coverage: 0.5          # windows less than half inside a log file (file edges) are not flagged for volume/rate
+  min_lead_s: 60             # a precursor template must arrive >= 60 s before the failure on median
+  min_lift: 2.0              # ... and be at least 2x more common before failures than in a random slot
+  min_ratio: 1.5             # a metric counts as elevated before failures at >= 1.5x its normal mean
+  early_warning_horizon: 60min  # how far before an incident an anomaly still counts as its early warning
 datasets:
   bgl:
     window: 5min

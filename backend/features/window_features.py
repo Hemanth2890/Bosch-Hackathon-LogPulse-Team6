@@ -4,7 +4,9 @@
   silent gaps longer than max(1 h, 5% of the span) are cut (e.g. separate captures).
 - Scopes: all, service (busiest N), rack (busiest N, BGL).
 - Extra numeric features (allowed `f_` columns): f_n_restart, f_n_timeout (slide step 3:
-  restarts / timeouts, detected on the template text), f_n_label_pos (evaluation only).
+  restarts / timeouts, detected on the template text), f_n_label_pos (evaluation only),
+  f_coverage = share of the window inside a log capture (< 1 for the first/last window of a
+  file: its counts are partial, so detectors must not read them as a volume drop).
 """
 import json
 
@@ -39,10 +41,27 @@ def prepare(df: pd.DataFrame, window: str) -> pd.DataFrame:
                      _4xx=st.between(400, 499), _5xx=st >= 500, _lab=lab.notna(), _pos=lab == 1)
 
 
-def window_index(ts: pd.Series, window: str) -> pd.DatetimeIndex:
+def _segments(ts: pd.Series) -> pd.Series:
     span = ts.iloc[-1] - ts.iloc[0]
     gap = max(pd.Timedelta("1h"), span * 0.05)
-    seg = (ts.diff() > gap).cumsum()
+    return (ts.diff() > gap).cumsum()
+
+
+def coverage(ts: pd.Series, idx: pd.DatetimeIndex, window: str) -> pd.Series:
+    """Share (0..1) of each window that lies inside a capture segment [first event, last event]."""
+    step = pd.Timedelta(window)
+    ws = idx.to_numpy()
+    we = (idx + step).to_numpy()
+    cov = np.zeros(len(idx))
+    for _, g in ts.groupby(_segments(ts).values):
+        a, b = np.datetime64(g.iloc[0]), np.datetime64(g.iloc[-1])
+        ov = (np.minimum(we, b) - np.maximum(ws, a)) / np.timedelta64(int(step.value), "ns")
+        cov += np.clip(ov.astype(float), 0, None)
+    return pd.Series(np.clip(cov, 0, 1), index=idx)
+
+
+def window_index(ts: pd.Series, window: str) -> pd.DatetimeIndex:
+    seg = _segments(ts)
     parts = [pd.date_range(g.iloc[0].floor(window), g.iloc[-1].floor(window), freq=window) for _, g in ts.groupby(seg.values)]
     idx = parts[0]
     for p in parts[1:]:
@@ -80,22 +99,6 @@ def _agg(d: pd.DataFrame, idx: pd.DatetimeIndex, window: str) -> pd.DataFrame:
     return out
 
 
-def coverage(ts: pd.Series, idx: pd.DatetimeIndex, window: str) -> pd.Series:
-    """Share of each window that lies inside an active stretch of the log (1.0 = full window).
-    The first / last window of a log file is only partly filled; its counts are not comparable."""
-    step = pd.Timedelta(window)
-    span = ts.iloc[-1] - ts.iloc[0]
-    seg = (ts.diff() > max(pd.Timedelta("1h"), span * 0.05)).cumsum()
-    cov = pd.Series(1.0, index=idx)
-    for _, g in ts.groupby(seg.values):
-        s, e = g.iloc[0], g.iloc[-1]
-        for w0 in {s.floor(window), e.floor(window)}:
-            if w0 in cov.index:
-                overlap = min(e, w0 + step) - max(s, w0)
-                cov[w0] = min(cov[w0], max(overlap / step, 0.0))
-    return cov
-
-
 def build_windows(df: pd.DataFrame, dataset: str, window: str, top: int = 8, rack_scope: bool = False) -> pd.DataFrame:
     """df from prepare(). Returns the windows table (schema columns + f_ features)."""
     idx = window_index(df["ts"], window)
@@ -105,8 +108,8 @@ def build_windows(df: pd.DataFrame, dataset: str, window: str, top: int = 8, rac
         for v in df[col].value_counts().head(top).index:
             frames.append(_agg(df[df[col] == v], idx, window).assign(scope=scope, scope_value=str(v)))
     out = pd.concat(frames, ignore_index=True)
-    out["f_coverage"] = out["window_start"].map(coverage(df["ts"], idx, window)).fillna(1.0)
     out["dataset"] = dataset
+    out["f_coverage"] = out["window_start"].map(coverage(df["ts"], idx, window)).fillna(1.0).round(3)
     return out
 
 
