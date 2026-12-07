@@ -6,10 +6,10 @@ backend, no database and no copy of the full logs.
 
 | Page | What it shows |
 |---|---|
-| Overview | Activity over the whole record, detection against the labels, severity, what is most often involved, latest anomalies |
+| Overview | Activity over the whole record; typical load and latency; how windows narrow down to anomalies; detection against the labels, with precision per severity and per window; the Agent's early-warning verdict; lines by level and service; latest anomalies; new message types; VM lifecycles (OpenStack) |
 | Log explorer | Search and filter the published log lines; surrounding lines, related lines, which anomalies cite a line |
-| Anomalies | Every anomaly with its statistics, the baseline it broke (median of the previous windows, or the Agent's own mean and mean + 3 std when it publishes them), severity points and evidence lines |
-| Incidents | Labelled incidents (ground truth) and whether the Agent caught each one early, on time or not at all |
+| Anomalies | Every anomaly with its statistics, which labelled incident it came before (if any), the baseline it broke (median of the previous windows, or the Agent's own mean and mean + 3 std when it publishes them), severity points and evidence lines |
+| Incidents | Labelled incidents (ground truth): caught early, on time or missed, against the chance rate; the Agent's early warnings (precursor or earlier failure) and what tends to come before failures |
 | Investigation | One anomaly worked through: evidence, signals, what came before, severity, blast radius, ground truth, export to Markdown |
 
 Nothing on these pages is mock data. Where a stage has not produced output (correlation, a

@@ -122,6 +122,23 @@ def ground_truth(ds: str) -> pd.DataFrame:
 
 
 @st.cache_data(show_spinner=False)
+def early_warnings(ds: str) -> pd.DataFrame:
+    """Labelled incidents an Agent anomaly came before (optional file; empty when not published)."""
+    p = data_dir() / ds / "early_warnings.parquet"
+    if not p.exists():
+        return pd.DataFrame(columns=["incident_id", "incident_start", "label_type", "warning_anomaly_id",
+                                     "warning_start", "lead_min", "type"])
+    return pd.read_parquet(p)
+
+
+@st.cache_data(show_spinner=False)
+def entities(ds: str) -> pd.DataFrame:
+    """Per-entity lifecycles, e.g. OpenStack VMs (optional file; empty when not published)."""
+    p = data_dir() / ds / "entities.parquet"
+    return pd.read_parquet(p) if p.exists() else pd.DataFrame()
+
+
+@st.cache_data(show_spinner=False)
 def published_events(ds: str) -> pd.DataFrame:
     return pd.read_parquet(_path(ds, "events.parquet"))
 

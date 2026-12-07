@@ -107,8 +107,15 @@ with right:
     else:
         st.caption("None overlaps this anomaly or the window before it."
                    if data.summary(ds)["evaluation"]["available"] else "This dataset has no labels.")
+    warned = data.early_warnings(ds)
+    warned = warned[warned["warning_anomaly_id"] == a["anomaly_id"]]
+    if len(warned):
+        st.markdown("##### Came before")
+        for w in warned.itertuples():
+            ui.md(f"{ui.warning(w.type)} <span class='lp-id'>{w.incident_id}</span> "
+                  f"<span class='lp-note'>{w.lead_min:.0f} min later ({ui.esc(w.label_type or 'labelled')})</span>")
     if st.button("Open investigation", type="primary", icon=":material/plagiarism:"):
-        ui.go("views/advisor.py", investigate_id=a["anomaly_id"])
+        ui.go("views/investigate.py", investigate_id=a["anomaly_id"])
 
 st.markdown("##### Evidence lines")
 ev = data.events_by_ids(ds, a["evidence_event_ids"])

@@ -21,6 +21,8 @@ SEV = {"High": ("#b42318", "#fbe9e7"), "Medium": ("#9a5b00", "#fcf0da"), "Low": 
 OUTCOME = {"early": ("#0e7a5f", "#e1f3ed", "Caught early"), "detected": (INK2, WELL, "Detected"),
            "missed": ("#b42318", "#fbe9e7", "Missed")}
 SEV_ORDER = ["High", "Medium", "Low"]
+# early-warning types from the Agent: a real precursor, or an earlier failure still under way
+WARNING = {"precursor": ("#0e7a5f", "#e1f3ed", "Precursor"), "earlier_failure": (INK2, WELL, "Earlier failure")}
 
 CSS = f"""
 <style>
@@ -54,6 +56,13 @@ h3 {{ font-size: 1.02rem !important; }}
 .lp-section {{ border-top:1px solid {LINE}; padding-top:0.6rem; margin-top:1rem; }}
 .lp-empty {{ border:1px dashed {LINE}; border-radius:6px; padding:18px 20px; background:{PAPER}; max-width:80ch; }}
 .lp-empty h4 {{ margin:0 0 6px 0; }}
+.lp-verdict {{ border-left:3px solid {INK}; padding:6px 0 6px 14px; margin:0.3rem 0 1rem; max-width:82ch; }}
+.lp-verdict.bad {{ border-left-color:#b42318; }} .lp-verdict.good {{ border-left-color:#0e7a5f; }}
+.lp-verdict b {{ display:block; margin-bottom:2px; }}
+.lp-bars {{ display:grid; gap:5px 10px; align-items:center; margin:4px 0 8px; font-size:0.9rem; }}
+.lp-bars .track {{ height:8px; background:{WELL}; border-radius:2px; }}
+.lp-bars .track div {{ height:8px; border-radius:2px; }}
+.lp-bars b {{ text-align:right; font-variant-numeric:tabular-nums; font-weight:600; }}
 </style>
 """
 
@@ -86,6 +95,8 @@ def dur(seconds: float | None) -> str:
     if seconds is None or pd.isna(seconds):
         return "—"
     s = float(seconds)
+    if s < 10:
+        return f"{s:.1f} s"
     if s < 120:
         return f"{s:.0f} s"
     if s < 7200:
@@ -102,6 +113,22 @@ def pill(text: str, fg: str, bg: str) -> str:
 def sev(s: str) -> str:
     fg, bg = SEV.get(s, (INK2, WELL))
     return pill(s, fg, bg)
+
+
+def warning(t: str) -> str:
+    fg, bg, text = WARNING.get(t, (INK2, WELL, t))
+    return pill(text, fg, bg)
+
+
+def hbars(rows: Iterable[tuple[str, str, float, str]], label_w: int = 150) -> None:
+    """Horizontal bars: (label html, value text, share 0..1, colour)."""
+    md(f'<div class="lp-bars" style="grid-template-columns:{label_w}px 1fr 64px">' + "".join(
+        f'<span>{label}</span><div class="track"><div style="width:{max(min(share, 1), 0) * 100:.1f}%;'
+        f'background:{color}"></div></div><b>{value}</b>' for label, value, share, color in rows) + "</div>")
+
+
+def verdict(title: str, body: str, tone: str = "") -> None:
+    md(f'<div class="lp-verdict {tone}"><b>{esc(title)}</b>{body}</div>')
 
 
 def outcome(o: str) -> str:
@@ -301,3 +328,28 @@ def baseline_chart(win: pd.DataFrame, a: dict, history: int, around: int = 48) -
         layers += alt.Chart(w).mark_line(color=ACCENT, strokeDash=[1, 3], strokeWidth=1, opacity=0.7,
                                          interpolate="step-after").encode(x="t:T", y="upper:Q")
     return layers.properties(height=200).configure_view(stroke=None).configure(font="Archivo")
+
+
+def early_warning_verdict(ew: dict) -> None:
+    """The Agent's own test of its early warnings: precursor alerts against a random-moment baseline."""
+    if not ew or not ew.get("incidents"):
+        return
+    horizon = dur(pd.Timedelta(ew["horizon"]).total_seconds()) if ew.get("horizon") else "the hour"
+    beats = ew.get("verdict") == "precursor alerts beat chance"
+    none = not ew.get("precursor")
+    title = ("No anomaly came before a failure while the system still looked healthy" if none else
+             "Early warnings beat chance" if beats else "Early warnings do not beat chance")
+    pre = (f'{ew["precursor"]} of {ew["incidents"]} incidents ({ew["precursor_pct"]}%) had an anomaly in the '
+           f'{horizon} before them while the system still looked healthy')
+    if ew.get("median_lead_min_precursor") is not None:
+        pre += f', a median {ew["median_lead_min_precursor"]} min ahead'
+    chance = "."
+    if ew.get("chance_pct") is not None:
+        chance = f'. At a random healthy moment the same kind of alert is present {ew["chance_pct"]}% of the time'
+        chance += "." if none else f' ({ew["precursor_vs_chance"]}x chance; the Agent requires 1.5x).'
+    other = (f' Another {ew["earlier_failure"]} were preceded by an earlier labelled failure, which is a failure '
+             'still under way, not a warning.' if ew.get("earlier_failure") else "")
+    advice = ("" if beats or none else
+              " The Agent's verdict: do not present these as early warnings.")
+    verdict(title, f'<span class="lp-note" style="font-size:0.9rem;color:{INK2}">{esc(pre + chance + other + advice)}</span>',
+            "good" if beats else ("" if none else "bad"))

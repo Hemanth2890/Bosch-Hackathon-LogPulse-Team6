@@ -53,6 +53,11 @@ def write(run: AgentRun, out: Path) -> dict:
         run.ground_truth.to_parquet(out / "ground_truth.parquet", index=False, compression="zstd")
     elif (out / "ground_truth.parquet").exists():
         (out / "ground_truth.parquet").unlink()
+    for name, table in (("early_warnings", run.early_warnings), ("entities", run.entities)):
+        if table is not None:
+            table.to_parquet(out / f"{name}.parquet", index=False, compression="zstd")
+        elif (out / f"{name}.parquet").exists():
+            (out / f"{name}.parquet").unlink()   # never leave a previous Agent's table behind
 
     evidence = {e for ids in run.anomalies["evidence_event_ids"] for e in json.loads(ids)}
     ev = pd.read_parquet(run.events_file, columns=EVENT_COLS,
@@ -72,7 +77,9 @@ def write(run: AgentRun, out: Path) -> dict:
         "counts": {"anomalies": len(run.anomalies), "windows": len(run.windows),
                    "ground_truth_incidents": 0 if run.ground_truth is None else len(run.ground_truth),
                    "events_published": len(ev), "evidence_events": int(ev["is_evidence"].sum()),
-                   "events_total": int(run.summary["events_total"])},
+                   "events_total": int(run.summary["events_total"]),
+                   "early_warnings": 0 if run.early_warnings is None else len(run.early_warnings),
+                   "entities": 0 if run.entities is None else len(run.entities)},
         "events_note": f"Evidence events plus {CONTEXT} lines either side. Not the full log.",
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")

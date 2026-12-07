@@ -32,7 +32,7 @@ def run(dataset: str) -> AgentRun:
     original = agent_mod.insights.summarize
 
     def capture(ds, events_file, df, win, incs, signals, evaluation, gt, out_dir, window):
-        captured.update(df=df, win=win, incs=incs, gt=gt, events_file=events_file, window=window)
+        captured.update(df=df, win=win, incs=incs, gt=gt, events_file=events_file, window=window, out_dir=Path(out_dir))
         return original(ds, events_file, df, win, incs, signals, evaluation, gt, out_dir, window)
 
     agent_mod.insights.summarize = capture
@@ -51,13 +51,37 @@ def run(dataset: str) -> AgentRun:
         events_file=str(captured["events_file"]),
         event_order=captured["df"]["event_id"].astype(str),
         ground_truth=gt, raw_summary=raw, settings=s,
+        early_warnings=_early_warnings(captured["out_dir"]),
+        entities=_entities(captured["out_dir"]),
     )
+
+
+def _early_warnings(out_dir: Path) -> pd.DataFrame | None:
+    """The Agent's full early-warning list (its summary keeps only 10 examples)."""
+    p = out_dir / "early_warnings.json"
+    if not p.exists():
+        return None
+    w = pd.DataFrame(json.loads(p.read_text(encoding="utf-8")))
+    if w.empty:
+        return None
+    w["incident_start"] = pd.to_datetime(w["incident_start"], format="ISO8601")
+    w["warning_start"] = pd.to_datetime(w["warning_start"], format="ISO8601")
+    return w[["incident_id", "incident_start", "label_type", "warning_anomaly_id", "warning_start", "lead_min", "type"]]
+
+
+def _entities(out_dir: Path) -> pd.DataFrame | None:
+    p = out_dir / "entities.parquet"
+    if not p.exists():
+        return None
+    e = pd.read_parquet(p)
+    keep = ["entity_id", "entity_type", "first_ts", "last_ts", "n_events", "n_error", "label", "label_type"]
+    return e[keep + [c for c in e.columns if c.startswith("f_") and c.endswith(("_s", "_z"))]]
 
 
 def _summary(raw: dict, s: dict) -> dict:
     o, d, ev = raw["overview"], raw["detection"], raw.get("evaluation", {})
     evaluation = {"available": bool(ev.get("ground_truth"))}
-    for k in ("incident_level", "incident_level_high", "entity_level"):
+    for k in ("incident_level", "incident_level_high", "entity_level", "precision_by_severity", "window_level"):
         if k in ev:
             evaluation[k] = ev[k]
     sig = raw.get("early_signals", {})
@@ -66,7 +90,11 @@ def _summary(raw: dict, s: dict) -> dict:
         "lookback_s": pd.Timedelta(s["window"]).total_seconds() * int(s["lookback_windows"]),
         "events_total": o["events"], "start": o["start"], "end": o["end"], "n_templates": o["templates"],
         "detection": {"windows": d["windows"], "anomalies": d["anomalies"],
-                      "ground_truth_incidents": d["ground_truth_incidents"]},
+                      "ground_truth_incidents": d["ground_truth_incidents"],
+                      **{k: d[k] for k in ("flagged_windows", "incident_windows", "by_severity") if k in d}},
+        "overview": {k: o[k] for k in ("levels", "services", "hosts", "labelled_events", "anomalous_events") if k in o},
+        "baselines": raw.get("baselines", {}),
+        "early_warnings": {k: v for k, v in sig.get("early_warnings", {}).items() if k != "examples"},
         "evaluation": evaluation,
         "most_affected": {k: list(v) for k, v in raw.get("most_affected", {}).items()},
         "early_signals": {"source": sig.get("onset_source"), "lookback": sig.get("lookback"),

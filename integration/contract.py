@@ -10,6 +10,8 @@ Files (all written by integration/publish.py):
     windows.parquet      WINDOW_REQUIRED, plus any of WINDOW_OPTIONAL
     events.parquet       schema.py `events` columns + is_evidence (evidence lines and their context)
     ground_truth.parquet schema.py `incidents` table, optional (only for labelled datasets)
+    early_warnings.parquet EARLY_WARNING_COLUMNS, optional: labelled incidents an anomaly came before
+    entities.parquet     ENTITY_COLUMNS, optional: per-entity lifecycles (OpenStack VMs)
     manifest.json        provenance: adapter, inputs, counts, contract version
 
 Change this file only together with the dashboard, and bump CONTRACT_VERSION.
@@ -20,7 +22,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-CONTRACT_VERSION = "1.0"
+CONTRACT_VERSION = "1.1"
 SEVERITIES = ("Low", "Medium", "High")
 
 ANOMALY_COLUMNS = {
@@ -66,6 +68,23 @@ SUMMARY_KEYS = {
                      "precedes_pct, baseline_pct, lift, median_lead_s, is_failure_template, example_event_id}]}",
 }
 
+# Optional summary keys. The dashboard shows each one when present and leaves it out otherwise.
+SUMMARY_OPTIONAL = {
+    "overview": "{levels: {level: n}, services: {service: n}, hosts, labelled_events, anomalous_events}",
+    "baselines": "{events_per_window_median, error_rate_median, latency_p50_ms, latency_p95_ms, busiest_window}",
+    "detection.flagged_windows / incident_windows / by_severity": "windows any detector flagged, windows "
+                                                                    "that passed the false-alarm gate, anomalies per severity",
+    "evaluation.precision_by_severity": "{High|Medium|Low: share of anomalies that match a labelled incident}",
+    "evaluation.window_level": "{any_flag|incident_gate: {precision, recall, f1, flagged, positives}}",
+    "early_warnings": "{horizon, incidents, warned, warned_pct, precursor, precursor_pct, earlier_failure, "
+                      "median_lead_min, median_lead_min_precursor, high_severity_precursors, chance_pct, "
+                      "precursor_vs_chance, verdict}",
+}
+EARLY_WARNING_COLUMNS = ["incident_id", "incident_start", "label_type", "warning_anomaly_id", "warning_start",
+                         "lead_min", "type"]   # type: precursor | earlier_failure
+ENTITY_COLUMNS = ["entity_id", "entity_type", "first_ts", "last_ts", "n_events", "n_error", "label", "label_type"]
+# plus any f_<phase>_s (duration) and f_<phase>_z (z-score) columns
+
 
 @dataclass
 class AgentRun:
@@ -80,6 +99,8 @@ class AgentRun:
     ground_truth: pd.DataFrame | None = None
     raw_summary: dict = field(default_factory=dict)  # the Agent's own summary, kept for reference
     settings: dict = field(default_factory=dict)
+    early_warnings: pd.DataFrame | None = None   # EARLY_WARNING_COLUMNS
+    entities: pd.DataFrame | None = None         # ENTITY_COLUMNS (+ f_*_s, f_*_z)
 
 
 class ContractError(ValueError):
@@ -104,3 +125,15 @@ def validate(run: AgentRun) -> None:
     missing = [c for c in WINDOW_REQUIRED if c not in run.windows]
     if missing:
         raise ContractError(f"windows are missing columns {missing}")
+    if run.early_warnings is not None:
+        w = run.early_warnings
+        missing = [c for c in EARLY_WARNING_COLUMNS if c not in w]
+        if missing:
+            raise ContractError(f"early_warnings are missing columns {missing}")
+        unknown = set(w["warning_anomaly_id"]) - set(a["anomaly_id"])
+        if unknown:
+            raise ContractError(f"early_warnings cite {len(unknown)} anomalies that are not published")
+    if run.entities is not None:
+        missing = [c for c in ENTITY_COLUMNS if c not in run.entities]
+        if missing:
+            raise ContractError(f"entities are missing columns {missing}")
