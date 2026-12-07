@@ -26,7 +26,7 @@ The Agent's code is not modified. The adapter reads its results by wrapping the 
 | `manifest.json` | Contract version, Agent name, publish time, Agent settings, row counts |
 | `summary.json` | Dataset facts, detection counts, evaluation, most affected, early signals (`SUMMARY_KEYS`) |
 | `anomalies.parquet` | One row per anomaly (`ANOMALY_COLUMNS`); `score_pct` puts the Agent's score on 0 to 1 by rank |
-| `windows.parquet` | Per-window metrics for the whole system, plus the detector's baseline per metric (`mean_`, `std_`, `z_`, `zr_` columns) |
+| `windows.parquet` | Per-window metrics for the whole system, plus the detector's baseline per metric when the Agent provides it (`mean_`, `std_`, `z_`, `zr_` columns; the current Agent does not) |
 | `ground_truth.parquet` | Labelled incidents, when the dataset has labels |
 | `events.parquet` | Every evidence line plus 10 lines either side (`is_evidence` marks the cited ones) |
 
@@ -46,18 +46,18 @@ Parquet files under `data/published/` are stored as plain files, not Git LFS
 - the Incidents page's early / detected / missed counts equal the Agent's own evaluation;
 - all five pages render on both datasets without an exception.
 
-## Results with the current Agent (commit 83a85bf)
+## Results with the current Agent (main at 63c7094, robust z-score version)
 
 | | BGL | OpenStack |
 |---|---|---|
-| Anomalies | 1,481 | 10 |
+| Anomalies | 1,481 | 11 |
 | Labelled incidents | 614 | 4 |
-| Detected | 96.3% | 100% |
+| Detected | 96.4% | 100% |
 | Caught early | 13.4% (median lead 20 min) | 0% |
-| Precision | 0.506 | 0.5 |
+| Precision | 0.507 | 0.455 |
 
 OpenStack matches `results/openstack_summary.json` exactly. BGL here has 1,481 anomalies against
-1,488 in `results/bgl_summary.json` (early 13.4% against 13.7%). The Isolation Forest is seeded,
+1,488 in `results/bgl_summary.json` (early 13.4% against 13.7%, precision 0.507 against 0.505). The Isolation Forest is seeded,
 so the difference most likely comes from the local BGL events parquet or library versions
 (scikit-learn 1.9.0, pandas 2.3.3 here). Worth regenerating from one machine before the demo.
 

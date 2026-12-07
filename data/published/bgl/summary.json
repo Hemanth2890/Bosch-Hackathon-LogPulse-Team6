@@ -15,18 +15,20 @@
     "available": true,
     "incident_level": {
       "ground_truth": 614,
-      "detected_pct": 96.3,
+      "detected_pct": 96.4,
       "early_pct": 13.4,
+      "early_chance_pct": 11.7,
       "median_lead_min": 20.0,
       "incidents": 1481,
-      "false_alarms": 731,
+      "false_alarms": 730,
       "false_alarms_per_day": 3.4,
-      "precision": 0.506
+      "precision": 0.507
     },
     "incident_level_high": {
       "ground_truth": 614,
       "detected_pct": 42.7,
       "early_pct": 6.4,
+      "early_chance_pct": 1.6,
       "median_lead_min": 13.9,
       "incidents": 321,
       "false_alarms": 45,
@@ -63,133 +65,96 @@
     "onsets": 614,
     "metric_precursors": [
       {
-        "metric": "n_fatal",
-        "pre_failure_mean": 37.1,
-        "normal_mean": 5.289,
-        "ratio": 7.01,
-        "elevated": true,
-        "evidence": [
-          {
-            "failure_start": "2005-06-14 18:16:17.058000",
-            "events_before": 84140,
-            "first_lead_min": 25.0,
-            "event_ids": [
-              "bgl:BGL:649350",
-              "bgl:BGL:649351",
-              "bgl:BGL:649352",
-              "bgl:BGL:649353",
-              "bgl:BGL:649354"
-            ]
-          },
-          {
-            "failure_start": "2005-08-13 06:48:41.890000",
-            "events_before": 14297,
-            "first_lead_min": 25.0,
-            "event_ids": [
-              "bgl:BGL:3019695",
-              "bgl:BGL:3019696",
-              "bgl:BGL:3019697",
-              "bgl:BGL:3019698",
-              "bgl:BGL:3019699"
-            ]
-          },
-          {
-            "failure_start": "2005-09-21 01:01:20.143000",
-            "events_before": 4811,
-            "first_lead_min": 6.3,
-            "event_ids": [
-              "bgl:BGL:3469798",
-              "bgl:BGL:3469799",
-              "bgl:BGL:3469800",
-              "bgl:BGL:3469801",
-              "bgl:BGL:3469802"
-            ]
-          }
-        ]
+        "metric": "f_n_timeout",
+        "pre_failure_mean": 0.342,
+        "normal_mean": 0.011,
+        "ratio": 30.37,
+        "earlier_mean": 0.684,
+        "ramp": 0.5,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_error",
         "pre_failure_mean": 46.367,
-        "normal_mean": 7.069,
-        "ratio": 6.56,
+        "normal_mean": 5.424,
+        "ratio": 8.55,
+        "earlier_mean": 23.229,
+        "ramp": 2.0,
+        "rising": true,
         "elevated": true,
         "evidence": [
           {
-            "failure_start": "2005-06-14 18:16:17.058000",
-            "events_before": 84140,
-            "first_lead_min": 25.0,
+            "onset_window": "2005-06-14 18:15:00",
+            "count_before": 87691,
+            "lead_min": 25.0,
             "event_ids": [
-              "bgl:BGL:649350",
-              "bgl:BGL:649351",
-              "bgl:BGL:649352",
-              "bgl:BGL:649353",
-              "bgl:BGL:649354"
+              "bgl:BGL:644879",
+              "bgl:BGL:644880",
+              "bgl:BGL:644881"
             ]
           },
           {
-            "failure_start": "2005-08-13 06:48:41.890000",
-            "events_before": 14297,
-            "first_lead_min": 25.0,
+            "onset_window": "2005-08-03 23:35:00",
+            "count_before": 19897,
+            "lead_min": 25.0,
             "event_ids": [
-              "bgl:BGL:3019695",
-              "bgl:BGL:3019696",
-              "bgl:BGL:3019697",
-              "bgl:BGL:3019698",
-              "bgl:BGL:3019699"
+              "bgl:BGL:2936299",
+              "bgl:BGL:2936300",
+              "bgl:BGL:2936301"
             ]
           },
           {
-            "failure_start": "2005-08-03 23:38:58.627000",
-            "events_before": 8089,
-            "first_lead_min": 24.9,
+            "onset_window": "2005-08-13 06:45:00",
+            "count_before": 14799,
+            "lead_min": 25.0,
             "event_ids": [
-              "bgl:BGL:2948107",
-              "bgl:BGL:2948108",
-              "bgl:BGL:2948109",
-              "bgl:BGL:2948110",
-              "bgl:BGL:2948111"
+              "bgl:BGL:3017561",
+              "bgl:BGL:3017562",
+              "bgl:BGL:3017563"
             ]
           }
         ]
       },
       {
-        "metric": "f_n_timeout",
-        "pre_failure_mean": 0.342,
-        "normal_mean": 0.073,
-        "ratio": 4.66,
+        "metric": "n_fatal",
+        "pre_failure_mean": 37.1,
+        "normal_mean": 4.893,
+        "ratio": 7.58,
+        "earlier_mean": 9.182,
+        "ramp": 4.04,
+        "rising": true,
         "elevated": true,
         "evidence": [
           {
-            "failure_start": "2005-08-03 23:38:58.627000",
-            "events_before": 388,
-            "first_lead_min": 24.9,
+            "onset_window": "2005-06-14 18:15:00",
+            "count_before": 87691,
+            "lead_min": 25.0,
             "event_ids": [
-              "bgl:BGL:2948747",
-              "bgl:BGL:2948748",
-              "bgl:BGL:2948749",
-              "bgl:BGL:2948750",
-              "bgl:BGL:2948751"
+              "bgl:BGL:644879",
+              "bgl:BGL:644880",
+              "bgl:BGL:644881"
             ]
           },
           {
-            "failure_start": "2005-11-29 00:33:46.054000",
-            "events_before": 64,
-            "first_lead_min": 11.0,
+            "onset_window": "2005-08-13 06:45:00",
+            "count_before": 14799,
+            "lead_min": 25.0,
             "event_ids": [
-              "bgl:BGL:4304303",
-              "bgl:BGL:4304304",
-              "bgl:BGL:4304305",
-              "bgl:BGL:4304306",
-              "bgl:BGL:4304307"
+              "bgl:BGL:3017561",
+              "bgl:BGL:3017562",
+              "bgl:BGL:3017563"
             ]
           },
           {
-            "failure_start": "2005-07-13 00:15:33.769000",
-            "events_before": 2,
-            "first_lead_min": 5.1,
+            "onset_window": "2005-09-21 01:00:00",
+            "count_before": 4517,
+            "lead_min": 5.0,
             "event_ids": [
-              "bgl:BGL:2025169",
-              "bgl:BGL:2025170"
+              "bgl:BGL:3469798",
+              "bgl:BGL:3469799",
+              "bgl:BGL:3469800"
             ]
           }
         ]
@@ -197,44 +162,41 @@
       {
         "metric": "f_n_restart",
         "pre_failure_mean": 0.039,
-        "normal_mean": 0.009,
-        "ratio": 4.09,
+        "normal_mean": 0.008,
+        "ratio": 4.59,
+        "earlier_mean": 0.02,
+        "ramp": 1.97,
+        "rising": true,
         "elevated": true,
         "evidence": [
           {
-            "failure_start": "2005-07-01 18:23:43.835000",
-            "events_before": 50,
-            "first_lead_min": 23.0,
+            "onset_window": "2005-07-01 18:20:00",
+            "count_before": 50,
+            "lead_min": 19.3,
             "event_ids": [
               "bgl:BGL:1289754",
               "bgl:BGL:1289756",
-              "bgl:BGL:1289758",
-              "bgl:BGL:1289759",
-              "bgl:BGL:1289760"
+              "bgl:BGL:1289758"
             ]
           },
           {
-            "failure_start": "2005-07-01 16:46:01.961000",
-            "events_before": 8,
-            "first_lead_min": 8.4,
+            "onset_window": "2005-07-01 16:45:00",
+            "count_before": 8,
+            "lead_min": 7.4,
             "event_ids": [
               "bgl:BGL:1288659",
               "bgl:BGL:1288660",
-              "bgl:BGL:1288661",
-              "bgl:BGL:1288662",
-              "bgl:BGL:1288664"
+              "bgl:BGL:1288661"
             ]
           },
           {
-            "failure_start": "2005-08-08 00:28:18.107000",
-            "events_before": 6,
-            "first_lead_min": 24.3,
+            "onset_window": "2005-08-08 00:25:00",
+            "count_before": 6,
+            "lead_min": 21.0,
             "event_ids": [
               "bgl:BGL:2984706",
               "bgl:BGL:2984708",
-              "bgl:BGL:2984877",
-              "bgl:BGL:2984879",
-              "bgl:BGL:2984980"
+              "bgl:BGL:2984877"
             ]
           }
         ]
@@ -242,68 +204,46 @@
       {
         "metric": "n_warn",
         "pre_failure_mean": 0.711,
-        "normal_mean": 0.357,
-        "ratio": 1.99,
-        "elevated": true,
-        "evidence": [
-          {
-            "failure_start": "2005-07-01 18:23:43.835000",
-            "events_before": 845,
-            "first_lead_min": 23.0,
-            "event_ids": [
-              "bgl:BGL:1289754",
-              "bgl:BGL:1289755",
-              "bgl:BGL:1289756",
-              "bgl:BGL:1289757",
-              "bgl:BGL:1289758"
-            ]
-          },
-          {
-            "failure_start": "2005-06-28 16:16:28.078000",
-            "events_before": 164,
-            "first_lead_min": 20.0,
-            "event_ids": [
-              "bgl:BGL:1098627",
-              "bgl:BGL:1098628",
-              "bgl:BGL:1098629",
-              "bgl:BGL:1098630",
-              "bgl:BGL:1098631"
-            ]
-          },
-          {
-            "failure_start": "2005-07-11 23:28:29.675000",
-            "events_before": 159,
-            "first_lead_min": 16.2,
-            "event_ids": [
-              "bgl:BGL:1997351",
-              "bgl:BGL:1997352",
-              "bgl:BGL:1997372",
-              "bgl:BGL:1997373",
-              "bgl:BGL:1997374"
-            ]
-          }
-        ]
+        "normal_mean": 0.305,
+        "ratio": 2.33,
+        "earlier_mean": 0.874,
+        "ramp": 0.81,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_new_templates",
         "pre_failure_mean": 0.004,
         "normal_mean": 0.002,
-        "ratio": 1.82,
-        "elevated": true
+        "ratio": 2.07,
+        "earlier_mean": 0.005,
+        "ramp": 0.84,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_events",
         "pre_failure_mean": 94.486,
-        "normal_mean": 67.279,
-        "ratio": 1.4,
-        "elevated": true
+        "normal_mean": 64.893,
+        "ratio": 1.46,
+        "earlier_mean": 90.707,
+        "ramp": 1.04,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       },
       {
         "metric": "n_status_4xx",
         "pre_failure_mean": 0.0,
         "normal_mean": 0.0,
         "ratio": 1.0,
-        "elevated": false
+        "earlier_mean": 0.0,
+        "ramp": 1.0,
+        "rising": false,
+        "elevated": false,
+        "evidence": []
       }
     ],
     "template_precursors": [
@@ -321,19 +261,6 @@
         "example_event_id": "bgl:BGL:4603173"
       },
       {
-        "template_id": "BGL-150",
-        "template": "EndServiceAction <NUM> performed upon <*> by <*>",
-        "service": "HARDWARE",
-        "support": 27,
-        "onsets": 614,
-        "precedes_pct": 4.4,
-        "baseline_pct": 2.4,
-        "lift": 1.85,
-        "median_lead_s": 972.6,
-        "is_failure_template": false,
-        "example_event_id": "bgl:BGL:1098630"
-      },
-      {
         "template_id": "BGL-78",
         "template": "ciod: <*> <*> <NUM> <*> <*> <*> <*> at line <NUM> of node map file <*>",
         "service": "KERNEL",
@@ -345,19 +272,6 @@
         "median_lead_s": 626.4,
         "is_failure_template": false,
         "example_event_id": "bgl:BGL:886581"
-      },
-      {
-        "template_id": "BGL-28",
-        "template": "Node card VPD check: <NUM> node in processor card slot <NUM> do not match. VPD ecid <HEX>, found <HEX>",
-        "service": "DISCOVERY",
-        "support": 31,
-        "onsets": 614,
-        "precedes_pct": 5.0,
-        "baseline_pct": 2.9,
-        "lift": 1.73,
-        "median_lead_s": 835.2,
-        "is_failure_template": false,
-        "example_event_id": "bgl:BGL:1104891"
       },
       {
         "template_id": "BGL-163",
@@ -373,69 +287,95 @@
         "example_event_id": "bgl:BGL:2735801"
       },
       {
-        "template_id": "BGL-35",
-        "template": "Can not get assembly information for node card",
-        "service": "DISCOVERY",
-        "support": 32,
-        "onsets": 614,
-        "precedes_pct": 5.2,
-        "baseline_pct": 3.3,
-        "lift": 1.57,
-        "median_lead_s": 898.8,
-        "is_failure_template": false,
-        "example_event_id": "bgl:BGL:1098632"
-      },
-      {
-        "template_id": "BGL-36",
-        "template": "Node card status: no ALERTs are active. Clock Mode is Low. Clock Select is Midplane. Phy JTAG Reset is asserted. ASIC JTAG Reset is <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> <*> OK. MPGOOD ERROR LATCH IS ACTIVE. The <NUM>.<NUM> volt rail is OK. The <NUM>.<NUM> volt rail is OK.",
-        "service": "DISCOVERY",
-        "support": 32,
-        "onsets": 614,
-        "precedes_pct": 5.2,
-        "baseline_pct": 3.3,
-        "lift": 1.57,
-        "median_lead_s": 898.8,
-        "is_failure_template": false,
-        "example_event_id": "bgl:BGL:1098633"
-      },
-      {
-        "template_id": "BGL-34",
-        "template": "Node card is not fully functional",
-        "service": "DISCOVERY",
-        "support": 32,
-        "onsets": 614,
-        "precedes_pct": 5.2,
-        "baseline_pct": 3.4,
-        "lift": 1.55,
-        "median_lead_s": 898.9,
-        "is_failure_template": false,
-        "example_event_id": "bgl:BGL:1098631"
-      },
-      {
-        "template_id": "BGL-126",
-        "template": "EndServiceAction is restarting the <*> in midplane <LOC> as part of Service Action <NUM>",
+        "template_id": "BGL-136",
+        "template": "LinkCard power module <NUM> is not accessible",
         "service": "HARDWARE",
-        "support": 22,
+        "support": 5,
         "onsets": 614,
-        "precedes_pct": 3.6,
-        "baseline_pct": 2.1,
-        "lift": 1.72,
-        "median_lead_s": 898.5,
+        "precedes_pct": 0.8,
+        "baseline_pct": 0.3,
+        "lift": 2.5,
+        "median_lead_s": 100.9,
         "is_failure_template": false,
-        "example_event_id": "bgl:BGL:1098629"
+        "example_event_id": "bgl:BGL:1290205"
       },
       {
-        "template_id": "BGL-67",
-        "template": "ciod: pollControlDescriptors: Detected the debugger died.",
+        "template_id": "BGL-97",
+        "template": "ciod: Message code <NUM> is not <NUM> or <HEX>",
         "service": "KERNEL",
-        "support": 15,
+        "support": 3,
         "onsets": 614,
-        "precedes_pct": 2.4,
-        "baseline_pct": 1.5,
-        "lift": 1.64,
-        "median_lead_s": 62.1,
+        "precedes_pct": 0.5,
+        "baseline_pct": 0.2,
+        "lift": 3.15,
+        "median_lead_s": 633.7,
         "is_failure_template": false,
-        "example_event_id": "bgl:BGL:123226"
+        "example_event_id": "bgl:BGL:123224"
+      },
+      {
+        "template_id": "BGL-92",
+        "template": "ciod: Error creating node map from file <*> <*> <*>",
+        "service": "APP",
+        "support": 3,
+        "onsets": 614,
+        "precedes_pct": 0.5,
+        "baseline_pct": 0.2,
+        "lift": 3.15,
+        "median_lead_s": 1232.0,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:1581831"
+      },
+      {
+        "template_id": "BGL-7",
+        "template": "<NUM> microseconds spent in the rbs signal handler during <NUM> calls. <NUM> microseconds was the maximum time for a single instance of a correctable ddr.",
+        "service": "KERNEL",
+        "support": 3,
+        "onsets": 614,
+        "precedes_pct": 0.5,
+        "baseline_pct": 0.2,
+        "lift": 3.15,
+        "median_lead_s": 305.1,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:4454410"
+      },
+      {
+        "template_id": "BGL-8",
+        "template": "<NUM> total interrupts. <NUM> critical input interrupts. <NUM> microseconds total spent on critical input interrupts, <NUM> microseconds max time in a critical input interrupt.",
+        "service": "KERNEL",
+        "support": 3,
+        "onsets": 614,
+        "precedes_pct": 0.5,
+        "baseline_pct": 0.2,
+        "lift": 3.15,
+        "median_lead_s": 304.9,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:4454411"
+      },
+      {
+        "template_id": "BGL-239",
+        "template": "EndServiceAction is restarting the <*> cards in Midplane <LOC> as part of Service Action <NUM>",
+        "service": "HARDWARE",
+        "support": 5,
+        "onsets": 614,
+        "precedes_pct": 0.8,
+        "baseline_pct": 0.4,
+        "lift": 2.19,
+        "median_lead_s": 1325.8,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:4304242"
+      },
+      {
+        "template_id": "BGL-88",
+        "template": "ciod: cpu <NUM> at treeaddr <NUM> sent unrecognized message <HEX>",
+        "service": "KERNEL",
+        "support": 2,
+        "onsets": 614,
+        "precedes_pct": 0.3,
+        "baseline_pct": 0.1,
+        "lift": 3.0,
+        "median_lead_s": 966.7,
+        "is_failure_template": false,
+        "example_event_id": "bgl:BGL:146102"
       }
     ]
   }
