@@ -45,8 +45,14 @@ def definition_of_done(report: dict, settings: dict) -> list[dict]:
                      None if fa is None else fa <= settings["max_false_alarms_per_day"], f"{fa} false alarms per day"))
     t = report.get("time_to_failure") or {}
     if t.get("n"):
-        out.append(check("time-to-failure beats guessing half the horizon", t["median_abs_error_s"] < t["baseline_half_horizon_error_s"],
-                         f"median error {t['median_abs_error_s']} s vs {t['baseline_half_horizon_error_s']} s on {t['n']} warned rows"))
+        gain = settings.get("ttf_min_gain", 0.10)
+        better = t["median_abs_error_s"] <= (1 - gain) * t["baseline_half_horizon_error_s"]
+        ev = f"median error {t['median_abs_error_s']} s vs {t['baseline_half_horizon_error_s']} s on {t['n']} warned rows"
+        if better:
+            out.append(check(f"time-to-failure beats guessing half the horizon by >= {gain:.0%}", True, ev))
+        else:   # a tie is not skill: the rule is to withhold it, and the check is that it was withheld
+            out.append(check(f"time-to-failure is withheld unless it beats guessing half the horizon by >= {gain:.0%}",
+                             t.get("claimed") is False, ev + "; not written to predictions.time_to_failure_s"))
     else:
         out.append(check("time-to-failure beats guessing half the horizon", None, t.get("note", "not computed")))
     return out

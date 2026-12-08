@@ -12,6 +12,10 @@ This repository is **Day 1, Milestone 2: Anomaly Detection**:
 
 **Results:** [`results/RESULTS.md`](results/RESULTS.md) (12 charts, key numbers, honest limits).
 
+**Web UI (Day 2):** every agent's tested results, findings and evidence. Start it with
+`docker compose up --build -d` and open http://localhost:8080. After changing an agent, run
+`python -m integration.reports --tests` and refresh. See [`web/README.md`](web/README.md).
+
 ---
 
 ## Results at a glance

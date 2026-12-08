@@ -106,6 +106,49 @@ def to_incidents(incidents: pd.DataFrame, components: set[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# Past-only context the agent's per-window features miss: how recently / often this component failed BEFORE
+# the window (past incidents are known to an operator at that time), and the last hour / day of errors.
+HISTORY_FEATURES = ["log_hours_since_incident", "incidents_24h", "incidents_7d",
+                    "errors_1h", "anomalies_1h", "new_templates_1h", "errors_24h"]
+_PER_DAY = 24 * 60 // 5          # 5-minute windows
+
+
+def _naive(ts) -> pd.Timestamp:
+    ts = pd.Timestamp(ts)
+    return ts.tz_convert(None) if ts.tzinfo else ts
+
+
+def add_history_features(rows: pd.DataFrame, incidents: pd.DataFrame) -> pd.DataFrame:
+    """Adds HISTORY_FEATURES. Only incident STARTS strictly before window_end are counted, so nothing from the
+    label's future (an incident starting after window_end) can leak in. Rolling sums exclude the current window."""
+    rows = rows.sort_values(["component", "window_end"]).reset_index(drop=True)
+    t = pd.to_datetime(rows["window_end"])
+    t = (t.dt.tz_convert(None) if t.dt.tz is not None else t).to_numpy()
+    comp = rows["component"].to_numpy()
+    cap = 24 * 30.0
+    hours, n24, n7 = np.full(len(rows), cap), np.zeros(len(rows)), np.zeros(len(rows))
+    starts: dict[str, list] = {}
+    for r in incidents.itertuples():
+        for c in r.components:
+            starts.setdefault(c, []).append(_naive(r.start_time))
+    for c, st in starts.items():
+        idx = np.flatnonzero(comp == c)
+        if not len(idx):
+            continue
+        st = np.sort(np.array(st, dtype="datetime64[ns]"))
+        j = np.searchsorted(st, t[idx], side="left")          # incidents that started strictly before t
+        ok = j > 0
+        hours[idx[ok]] = np.minimum((t[idx[ok]] - st[j[ok] - 1]) / np.timedelta64(1, "h"), cap)
+        n24[idx] = j - np.searchsorted(st, t[idx] - np.timedelta64(24, "h"), side="left")
+        n7[idx] = j - np.searchsorted(st, t[idx] - np.timedelta64(7, "D"), side="left")
+    rows["log_hours_since_incident"], rows["incidents_24h"], rows["incidents_7d"] = np.log1p(hours), n24, n7
+    g = rows.groupby("component", sort=False)
+    for name, col, w in (("errors_1h", "error_count", 12), ("anomalies_1h", "anomaly_score", 12),
+                         ("new_templates_1h", "rare_template_count", 12), ("errors_24h", "error_count", _PER_DAY)):
+        rows[name] = g[col].transform(lambda s: s.shift(1).rolling(w, min_periods=1).sum()).fillna(0.0)
+    return rows
+
+
 def label(features: pd.DataFrame, incidents: pd.DataFrame, coverage_end) -> pd.DataFrame:
     parts = [build_incident_labels(g, incidents, HORIZON_MIN, coverage_end)
              for _, g in features.groupby("component", sort=True)]
@@ -115,20 +158,20 @@ def label(features: pd.DataFrame, incidents: pd.DataFrame, coverage_end) -> pd.D
 # ---------------------------------------------------------------- agent -> schema
 def top_factors(model: RiskModel, rows: pd.DataFrame, k: int = 3) -> list[str]:
     pre, clf = model.pipeline.named_steps["preprocessing"], model.pipeline.named_steps["classifier"]
-    x = pre.transform(rows[NUMERIC_FEATURES + CATEGORICAL_FEATURES])
+    x = pre.transform(rows[model.numeric + model.categorical])
     x = x.toarray() if hasattr(x, "toarray") else np.asarray(x)
     contrib = x * clf.coef_[0]
     names = [n.split("__", 1)[-1] for n in pre.get_feature_names_out()]
     out = []
     for i in range(len(rows)):
         top = np.argsort(-contrib[i])[:k]
-        out.append(json.dumps([{"feature": names[j], "value": _raw(rows.iloc[i], names[j]),
+        out.append(json.dumps([{"feature": names[j], "value": _raw(rows.iloc[i], names[j], model.numeric),
                                 "contribution": round(float(contrib[i, j]), 3)} for j in top if contrib[i, j] > 0]))
     return out
 
 
-def _raw(row, name):
-    if name in NUMERIC_FEATURES:
+def _raw(row, name, numeric=NUMERIC_FEATURES):
+    if name in numeric:
         v = row[name]
         return None if pd.isna(v) else round(float(v), 4)
     return name
@@ -218,12 +261,15 @@ def run(dataset: str, out_dir=None) -> dict:
     incs = to_incidents(pd.read_parquet(out / "incidents.parquet"), set(sig["component"]))
     feats = build_prediction_features(sig)                               # agent code, unchanged
     labelled = label(feats, incs, windows["window_end"].max())
+    if SETTINGS.get("history_features", True):
+        labelled = add_history_features(labelled, incs)
+    features = NUMERIC_FEATURES + (HISTORY_FEATURES if SETTINGS.get("history_features", True) else [])
     report = {"dataset": dataset, "horizon_minutes": HORIZON_MIN, "rows": len(labelled),
               "positive_rate": round(float(labelled["target_incident"].mean()), 4), "incidents": len(incs)}
     try:
         split = temporal_split(labelled, "window_end", HORIZON_MIN,         # agent code, unchanged
                                SETTINGS["train_fraction"], SETTINGS["validation_fraction"])
-        model = RiskModel().fit(split["train"], split["validation"])
+        model = RiskModel(features).fit(split["train"], split["validation"])
     except ValueError as e:
         report.update(status="NOT_TRAINED", reason=str(e))
         dod = definition_of_done(report, SETTINGS)
@@ -250,7 +296,13 @@ def run(dataset: str, out_dir=None) -> dict:
     est = ttf_estimates(level(val_score, model.threshold, medium), val["target_incident"].to_numpy(),
                         seconds_to_next_incident(val, incs))                       # learned on validation only
     ttf = ttf_check(level(model.predict(test), model.threshold, medium), y, seconds_to_next_incident(test, incs), est)
-    pred = to_predictions(after, model, evidence, dataset, name, medium, est)
+    # playbook rule: claim a time-to-failure only if it beats "half the horizon" by at least `ttf_min_gain`
+    gain = SETTINGS.get("ttf_min_gain", 0.10)
+    ttf["claimed"] = bool(ttf.get("n")) and ttf["median_abs_error_s"] <= (1 - gain) * ttf["baseline_half_horizon_error_s"]
+    if not ttf["claimed"]:
+        ttf["note"] = (f"not claimed: the estimate is not {gain:.0%} better than guessing half the horizon"
+                       + (" (incidents arrive about evenly within the horizon)" if ttf.get("n") else ""))
+    pred = to_predictions(after, model, evidence, dataset, name, medium, est if ttf["claimed"] else None)
     schema.write(pred, "predictions", out / "predictions.parquet")
 
     report.update(status="SUCCESS", seconds=round(time.time() - t0, 1), threshold=round(model.threshold, 4),

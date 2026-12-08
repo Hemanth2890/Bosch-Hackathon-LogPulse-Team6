@@ -69,6 +69,10 @@ class RecommendationAgent:
         e_path, coverage = (events, "given") if events else events_file(dataset)
         incidents = load_ground_truth(dataset, out)
         preds, pred_note = load_predictions(dataset, out, s["use_predictions"], s["prediction_min_lift"])
+        if preds is not None:                 # playbook: act on High risk only; Medium is watch-only (no better than chance)
+            levels = ["High"] if s.get("prediction_min_level", "High") == "High" else ["Medium", "High"]
+            preds = preds[preds["risk_level"].isin(levels)]
+            pred_note += f"; acting on {' and '.join(levels)} risk only"
         rca, notes = load_rca(dataset, out)
         notes = [pred_note] + notes
         ix = EventIndex.load(dataset, e_path)

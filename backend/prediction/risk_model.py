@@ -17,9 +17,12 @@ from backend.prediction.prediction_features import (
 
 class RiskModel:
 
-    def __init__(self):
+    def __init__(self, numeric_features=None, categorical_features=None):
         self.pipeline = None
         self.threshold = 0.5
+        # default: the agent's own feature lists; the schema adapter adds past-incident features
+        self.numeric = list(numeric_features or NUMERIC_FEATURES)
+        self.categorical = list(categorical_features or CATEGORICAL_FEATURES)
 
     def _create_pipeline(self):
         numeric_pipeline = Pipeline([
@@ -48,12 +51,12 @@ class RiskModel:
             (
                 "numeric",
                 numeric_pipeline,
-                NUMERIC_FEATURES,
+                self.numeric,
             ),
             (
                 "categorical",
                 categorical_pipeline,
-                CATEGORICAL_FEATURES,
+                self.categorical,
             ),
         ])
 
@@ -76,8 +79,8 @@ class RiskModel:
         target_column: str = "target_incident",
     ):
         required = set(
-            NUMERIC_FEATURES
-            + CATEGORICAL_FEATURES
+            self.numeric
+            + self.categorical
             + [target_column]
         )
 
@@ -92,7 +95,7 @@ class RiskModel:
             )
 
         X_train = train[
-            NUMERIC_FEATURES + CATEGORICAL_FEATURES
+            self.numeric + self.categorical
         ]
 
         y_train = train[target_column].astype(int)
@@ -110,7 +113,7 @@ class RiskModel:
 
         # Choose a threshold using validation data only.
         X_validation = validation[
-            NUMERIC_FEATURES + CATEGORICAL_FEATURES
+            self.numeric + self.categorical
         ]
 
         y_validation = validation[
@@ -152,7 +155,7 @@ class RiskModel:
             )
 
         X = data[
-            NUMERIC_FEATURES + CATEGORICAL_FEATURES
+            self.numeric + self.categorical
         ]
 
         probabilities = self.pipeline.predict_proba(X)[:, 1]
@@ -168,15 +171,15 @@ class RiskModel:
         joblib.dump({
             "pipeline": self.pipeline,
             "threshold": self.threshold,
-            "numeric_features": NUMERIC_FEATURES,
-            "categorical_features": CATEGORICAL_FEATURES,
+            "numeric_features": self.numeric,
+            "categorical_features": self.categorical,
         }, path)
 
     @classmethod
     def load(cls, path: str):
         saved = joblib.load(path)
 
-        model = cls()
+        model = cls(saved.get("numeric_features"), saved.get("categorical_features"))
         model.pipeline = saved["pipeline"]
         model.threshold = saved["threshold"]
 

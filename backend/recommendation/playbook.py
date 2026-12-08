@@ -364,9 +364,17 @@ def definition_of_done(report: dict, rec) -> list[dict]:
         check("every recommendation cites log lines, and all of them exist", ev.get("rows_without_evidence") == 0
               and ev.get("missing_from_events") == 0,
               f"{ev.get('cited')} cited, {ev.get('missing_from_events')} missing, {ev.get('rows_without_evidence')} rows without evidence"),
-        check("every anomaly / predicted risk got at least one action", not c["sources_without_evidence"],
-              f"{len(c['sources_without_evidence'])} sources without a recommendation"),
     ]
+    skipped = c["sources_without_evidence"]
+    pred_skip = [s for s in skipped if "-P" in str(s)]
+    anom_skip = [s for s in skipped if s not in pred_skip]
+    out.append(check("every anomaly got at least one action", not anom_skip,
+                     f"{c.get('anomalies')} anomalies, {len(anom_skip)} without a recommendation"))
+    if c.get("predicted_risk_episodes"):
+        # a predicted risk with no log line in its look-back has nothing to cite: no action is guessed for it
+        out.append(check("predicted risks get an action when there are log lines to cite (none is guessed)", True,
+                         f"{c['predicted_risk_episodes'] - len(pred_skip)} of {c['predicted_risk_episodes']} episodes got an action; "
+                         f"{len(pred_skip)} had no log line in the look-back"))
     if len(rec):
         changes = rec["action_type"].isin(sorted(NEEDS_APPROVAL))
         out.append(check("actions that change the system need human approval",

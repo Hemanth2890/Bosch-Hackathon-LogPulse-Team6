@@ -4,7 +4,10 @@ defaults:
   horizon_minutes: 30          # predict "an incident within the next 30 min"; also the embargo between split parts
   train_fraction: 0.6          # time-ordered: first 60% trains the model
   validation_fraction: 0.2     # next 20% chooses the alert threshold and the Medium band; last 20% is the only scored part
+  history_features: true       # add past-only context: time since / count of this component's earlier incidents,
+                               # errors / anomalies / new templates over the last hour and errors over the last day
   medium_top: 0.10             # Medium = top 10% of validation risk scores below the High (alert) threshold
   max_evidence: 5              # event_ids cited per prediction (from anomalies covering the window)
   min_lift: 1.25               # "proven": test PR-AUC must be >= 1.25 x the best baseline (chance, component base rate)
+  ttf_min_gain: 0.10           # time_to_failure_s is written only if its error is >= 10% below guessing half the horizon
   max_false_alarms_per_day: 10 # definition of done: more alerts than this per day is not usable

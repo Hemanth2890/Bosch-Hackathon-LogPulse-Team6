@@ -59,7 +59,11 @@ def test_adapter_writes_schema_predictions_only_after_training(tmp_path):
     assert f and {"feature", "value", "contribution"} <= set(f[0])
     assert r["test_metrics"]["pr_auc"] > r["test_baselines"]["chance_pr_auc (= positive rate)"]
     warned = p["risk_level"].isin(["Medium", "High"])                   # time to failure only where a risk is raised
-    assert p.loc[warned, "time_to_failure_s"].between(0, 1800).all() and p.loc[~warned, "time_to_failure_s"].isna().all()
+    assert p.loc[~warned, "time_to_failure_s"].isna().all()
+    if r["time_to_failure"]["claimed"]:                                 # written only when it beats half the horizon
+        assert p.loc[warned, "time_to_failure_s"].between(0, 1800).all()
+    else:
+        assert p["time_to_failure_s"].isna().all()
     dod = {c["check"]: c["status"] for c in r["definition_of_done"]["checks"]}
     assert dod["no prediction is written for a time the model trained on"] == "Pass" and dod["beats chance"] == "Pass"
 

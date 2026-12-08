@@ -16,6 +16,8 @@ defaults:
   use_predictions: proven     # proven = only if prediction_report.json shows they beat chance AND the per-component
                               # base rate by prediction_min_lift on held-out data; always | never
   prediction_min_lift: 1.25
+  prediction_min_level: High   # act on High predicted risk only. BGL: Medium windows are followed by a failure no more
+                              # often than chance (5.3% vs 5.3%), High ones about twice as often (10% vs 5.3%)
 datasets:
   bgl:
     topology: data/metadata/topology/bgl_topology.yaml

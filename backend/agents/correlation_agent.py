@@ -23,6 +23,7 @@ import pandas as pd
 from backend.config import OUT, ROOT, schema
 from backend.correlation import evidence_graph, grouping, root_cause
 from backend.correlation.evaluate import evaluate
+from backend.correlation.history import History
 from backend.correlation.inputs import (correlation_settings, load_anomalies, load_entities, load_events,
                                         load_ground_truth, rows_by_id)
 from backend.correlation.playbook import definition_of_done
@@ -52,7 +53,13 @@ class CorrelationAgent:
         groups = grouping.group(anoms, fps, s["group_gap"], topo, s["require_shared_context"])
 
         # 2-4. enrich, timeline, root causes
-        incs = [root_cause.build(anoms.iloc[g], ev, coverage, topo, s, ents) for g in groups]
+        # in start order, so `history` only ever sees failures confirmed before each incident (history.py)
+        hist, incs = History(gt, s), []
+        for g in sorted(groups, key=lambda g: anoms.iloc[g]["start"].min()):
+            cl = anoms.iloc[g]
+            inc = root_cause.build(cl, ev, coverage, topo, s, ents, hist.prior(cl["start"].min()))
+            hist.add(inc)
+            incs.append(inc)
         incs.sort(key=lambda i: i["start"])
         rows = []
         for n, inc in enumerate(incs, 1):

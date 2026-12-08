@@ -3,11 +3,16 @@ defaults:
   group_gap: 15min            # anomalies starting within this time after an incident's end can join it
   require_shared_context: true  # ... and must share a service, rack, host/VM, or a topology dependency
   abnormal_min_severity: 2    # ERROR/FATAL lines count as "abnormal"; falls back to WARN, then to the evidence lines
-  weights:                    # root-cause score = weighted sum of four 0..1 factors
-    earliest: 0.35            # went abnormal first
-    upstream: 0.25            # other affected components depend on it (topology)
-    severity: 0.20            # worst level of its abnormal lines
-    impact: 0.20              # share of the incident's abnormal lines it produced
+  weights:                    # root-cause score = weighted sum of six 0..1 factors
+    history: 0.50             # how often it was the real culprit in EARLIER confirmed failures (past labels only)
+    burst: 0.25               # its ERROR/FATAL rate now vs its own last 24 h (no labels)
+    earliest: 0.09            # went abnormal first
+    upstream: 0.06            # other affected components depend on it (topology)
+    severity: 0.05            # worst level of its abnormal lines
+    impact: 0.05              # share of the incident's abnormal lines it produced
+  burst_window: 24h           # "its own normal" for the burst factor
+  burst_ratio: 10             # burst = now / (now + 10 x before): 0.5 when it errors 10x more than usual
+  history_settle: 1h          # a failure counts as history only this long after it ended (+ gt_tolerance)
   location_share: 0.5         # a host / midplane / rack is "the location" if it holds >= 50% of the candidate's abnormal lines
   evidence_per_cause: 5       # event_ids kept per root-cause candidate
   timeline_max: 20            # entries kept per incident timeline

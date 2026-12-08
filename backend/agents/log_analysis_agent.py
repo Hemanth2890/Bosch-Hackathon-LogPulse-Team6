@@ -19,6 +19,8 @@ import pandas as pd
 from backend.agents import insights
 from backend.config import OUT, events_path, schema, settings
 from backend.detection import duration_detector, early_signals, iforest_detector, statistical_detector
+from backend.detection.playbook import definition_of_done
+from backend.done import lines as done_lines, summary as done_summary
 from backend.detection.incident_builder import entity_incidents, gate, novelty, to_anomalies, window_incidents
 from backend.evaluation import evaluate, ground_truth
 from backend.features.entity_features import build_entities
@@ -82,6 +84,12 @@ class LogAnalysisAgent:
         ev = evaluate.evaluate(df, w, incs, gt, ents, window, lookback)
         summary = insights.summarize(dataset, ep, df, w, incs, signals, ev, gt, out, window)
         summary["seconds"] = round(time.time() - t0, 1)
+        dod = definition_of_done(summary, anomalies, df["event_id"], windows, cov)      # playbooks/log_analysis.md
+        summary["definition_of_done"] = {"summary": done_summary(dod), "checks": dod}
+        (out / "summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
+        with open(out / "summary.md", "a", encoding="utf-8") as f:
+            f.write("\n## Definition of done (playbooks/log_analysis.md)\n\n"
+                    + "\n".join(f"- **{d['status']}** {d['check']}: {d['evidence']}" for d in dod) + "\n")
         return summary
 
     def run(self, state: dict) -> dict:
@@ -89,7 +97,8 @@ class LogAnalysisAgent:
         ds = state["dataset"]
         s = self.analyze(ds)
         return {"analysis": {ds: {"summary": str(OUT / ds / "summary.json"), "detection": s["detection"],
-                                  "evaluation": s["evaluation"]}}}
+                                  "evaluation": s["evaluation"],
+                                  "definition_of_done": s["definition_of_done"]["summary"]}}}
 
 
 if __name__ == "__main__":
@@ -102,4 +111,6 @@ if __name__ == "__main__":
         print("  early signals:", [f"{m['metric']} {m['ratio']}x" for m in r["early_signals"]["metric_precursors"] if m["elevated"]][:4])
         ew = {k: v for k, v in r["early_signals"]["early_warnings"].items() if k != "examples"}
         print("  early warnings:", ew)
+        print("  definition of done:", r["definition_of_done"]["summary"])
+        print("\n".join(done_lines(r["definition_of_done"]["checks"])))
         print("  wrote:", OUT / ds)

@@ -36,6 +36,7 @@ python -m backend.agents.recommendation_agent openstack bgl
 - If the RCA found a location and the rule is generic, then the RCA location is the target, unless it is "spread".
 - If fewer than 3 past incidents of the category exist, then use the playbook estimate and say so in `recovery_basis`.
 - If predictions did not pass the prediction playbook's skill checks, then they are ignored and the reason is written in `inputs.notes`.
+- If predictions are used, then only **High** predicted risk gets actions (`prediction_min_level`). On BGL, windows marked Medium are followed by a failure no more often than chance (5.3% vs 5.3%), while High ones are followed about twice as often (10%).
 - If no fault line matches any rule, then use the generic rules with low confidence. Never invent a diagnosis.
 
 Settings: `configs/recommendation.yaml`. Fault rules: `backend/recommendation/playbook.py` (`check()` validates them).
@@ -46,7 +47,8 @@ Checked by `definition_of_done` in `backend/recommendation/playbook.py`. Results
 | Check | Evidence |
 |---|---|
 | every recommendation cites log lines, and all exist | cited vs missing vs rows without evidence |
-| every anomaly / predicted risk got at least one action | sources without a recommendation |
+| every anomaly got at least one action | anomalies without a recommendation |
+| predicted risks get an action when there are log lines to cite (none is guessed) | episodes with no log line in the look-back are listed, not guessed |
 | actions that change the system need approval | mitigate/fix rows vs `approval_required` |
 | predictions used only when they beat the baselines | the input note |
 | diagnosis beats always guessing the commonest fault | held-out top-1 vs majority |

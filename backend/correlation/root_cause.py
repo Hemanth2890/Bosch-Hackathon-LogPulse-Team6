@@ -1,14 +1,16 @@
 """Steps 2-4: enrich, build the timeline, rank root-cause candidates (with evidence).
 
 Candidates are the services (BGL: KERNEL, APP, MMCS...; OpenStack: nova-api, nova-compute...) that
-wrote abnormal lines inside the incident. Each gets four 0..1 factors:
+wrote abnormal lines inside the incident. Each gets six 0..1 factors:
   earliest   went abnormal first (1 = first, 0 = last)
   upstream   share of the other affected services that depend on it (topology YAML)
   severity   worst level of its abnormal lines / 4
   impact     share of the incident's abnormal lines it wrote
+  burst      its ERROR/FATAL rate now vs its own last 24 h (history.py; a chronically noisy service scores low)
+  history    how often it was the real culprit in EARLIER confirmed failures (history.py; past labels only)
 score = weighted sum (configs/correlation.yaml). Each candidate also gets its location
 (the host / midplane / rack holding most of its abnormal lines) and evidence event_ids.
-Nothing here uses labels.
+Labels enter only through `history`, and only those of failures settled before the incident started.
 """
 import json
 import re
@@ -16,6 +18,7 @@ import re
 import pandas as pd
 
 from backend.correlation.grouping import abnormal, span
+from backend.correlation.history import burst_scores, history_score
 from backend.correlation.inputs import rows_by_entity, rows_by_id
 
 RANK = {"High": 0, "Medium": 1, "Low": 2}
@@ -86,7 +89,8 @@ def _evidence(lines: pd.DataFrame, prefer: set, k: int) -> list[str]:
     return out[:k]
 
 
-def rank_causes(ab: pd.DataFrame, topo, s: dict, prefer: set) -> list[dict]:
+def rank_causes(ab: pd.DataFrame, topo, s: dict, prefer: set, burst: dict | None = None,
+                prior: dict | None = None) -> list[dict]:
     if ab.empty:
         return []
     w = s["weights"]
@@ -101,7 +105,9 @@ def rank_causes(ab: pd.DataFrame, topo, s: dict, prefer: set) -> list[dict]:
         f = {"earliest": 1.0 if len(stats) == 1 else round(1 - order[c] / span_n, 3),
              "upstream": round(topo.upstream_share(c, affected), 3),
              "severity": round(int(r["max_sev"]) / 4, 3),
-             "impact": round(r["n"] / len(ab), 3)}
+             "impact": round(r["n"] / len(ab), 3),
+             "burst": (burst or {}).get(c, 0.5) if burst is not None else 0.5,
+             "history": history_score(prior, c)}
         score = round(sum(w[k] * f[k] for k in w), 3)
         mine = ab[ab["service"].astype(str) == c]
         loc = location(mine, s["location_share"])
@@ -109,7 +115,8 @@ def rank_causes(ab: pd.DataFrame, topo, s: dict, prefer: set) -> list[dict]:
         if loc["kind"] in ("unknown", "entity") and len(th) == 1:
             loc = {**loc, "kind": "topology_host", "value": th[0], "share": 1.0,
                    **({"entities": loc["value"]} if loc["kind"] == "entity" else {})}
-        out.append({"component": c, "score": score, "factors": f, "first_abnormal": _iso(r["first"]),
+        h, n_past = (prior or {}).get(c, (0, 0))
+        out.append({"component": c, "score": score, "factors": f, "past_culprit": [int(h), int(n_past)], "first_abnormal": _iso(r["first"]),
                     "worst_level": LEVEL.get(int(r["max_sev"]), str(int(r["max_sev"]))), "abnormal_lines": int(r["n"]),
                     "location": loc, "topology": topo.info(c),
                     "evidence_event_ids": _evidence(mine, prefer, s["evidence_per_cause"])})
@@ -127,6 +134,13 @@ def _explain(c: dict, affected: list[str], topo) -> str:
     if deps:
         bits.append(f"{', '.join(deps)} depend{'s' if len(deps) == 1 else ''} on it")
     bits.append(f"worst level {c['worst_level']}")
+    if f.get("burst", 0.5) >= 0.8:
+        bits.append("errors far above its own last 24 h")
+    elif f.get("burst", 0.5) <= 0.2:
+        bits.append("logs errors like this routinely")
+    h, n = c.get("past_culprit", [0, 0])
+    if n >= 3:
+        bits.append(f"the real cause in {h} of {n} past failures it was part of")
     if f["impact"] < 0.10:
         bits.append(f"only {c['abnormal_lines']} of the abnormal lines (the rest are elsewhere)")
     else:
@@ -213,7 +227,8 @@ def phases(cl: pd.DataFrame, entities: pd.DataFrame) -> list[dict]:
     return out
 
 
-def build(cl: pd.DataFrame, ev: pd.DataFrame, coverage: str, topo, s: dict, entities: pd.DataFrame) -> dict:
+def build(cl: pd.DataFrame, ev: pd.DataFrame, coverage: str, topo, s: dict, entities: pd.DataFrame,
+          prior: dict | None = None) -> dict:
     lines = incident_lines(cl, ev, coverage)
     ids = [i for e in cl["evidence"] for i in e]
     if len(cl) and (cl["scope"] == "entity").all():
@@ -231,7 +246,8 @@ def build(cl: pd.DataFrame, ev: pd.DataFrame, coverage: str, topo, s: dict, enti
     elif len(ab):                    # Agent 1's evidence joins only if it is at least as severe as the abnormal lines
         cited = cited[cited["severity"] >= ab["severity"].min()]
     ab = pd.concat([ab, cited]).drop_duplicates("event_id").sort_values(["ts", "event_id"], kind="stable")
-    causes = rank_causes(ab, topo, s, set(ids))
+    burst = burst_scores(ab, ev, cl["start"].min(), cl["end"].max(), s) if coverage == "full" else None
+    causes = rank_causes(ab, topo, s, set(ids), burst, prior)
     top = causes[0] if causes else None
     silent = topo.silent_dependencies(top["component"], set(ab["service"].astype(str))) if top else []
     ph = phases(cl, entities)
