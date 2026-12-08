@@ -1,0 +1,39 @@
+# Keep the Docker build context small and free of generated output.
+# The images only need code + configs + data/published (see Dockerfile).
+# Big event files and agent outputs are mounted at run time by docker-compose, never copied.
+
+# Event data (Git LFS, 22 MB + 111 MB) and other root-level data files
+*.parquet
+*.csv
+!data/published/**/*.parquet
+!reports/*.csv
+
+# Agent outputs (each agent writes these when run)
+data/processed/
+models/
+*.joblib
+
+# Day 1 result images and reports: not needed inside the images
+results/
+reports/
+
+# Git, editors, Python caches, local environments
+.git/
+.github/
+.vscode/
+.idea/
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets: never bake these into an image
+.streamlit/secrets.toml
+.env
+*.env
+
+# Docs and notes: not needed to run anything
+*.md
+!dashboard/README.md
+schema_recommendations_snippet.txt
