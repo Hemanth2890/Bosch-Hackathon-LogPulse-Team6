@@ -1,0 +1,36 @@
+# LogPulse with Docker.
+#
+#   docker compose up --build -d                     dashboard at http://localhost:8501
+#   docker compose run --rm pipeline                 re-run the agents for both datasets and
+#                                                    republish data/published/ (BGL ~6 min)
+#   docker compose run --rm pipeline python -m integration.publish openstack
+#   docker compose run --rm pipeline python -m pytest -q tests
+#
+# How the parts connect: the pipeline writes data/published/ on the host; the dashboard reads
+# the same folder through a read-only mount. Refresh the browser (or press C, then R in the app)
+# after a re-publish. No database and no network calls between the two.
+
+services:
+  dashboard:
+    build:
+      context: .
+      target: dashboard
+    image: logpulse-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      LOGPULSE_DATA_DIR: /app/data/published
+      # Set when the Advisor Agent service exists (docs/API.md): adds "Ask the Agent" to Investigation.
+      # LOGPULSE_ADVISOR_URL: http://advisor:8000
+    volumes:
+      - ./data/published:/app/data/published:ro
+    restart: unless-stopped
+
+  pipeline:
+    build:
+      context: .
+      target: pipeline
+    image: logpulse-pipeline
+    profiles: ["pipeline"]          # not started by `up`; run it on demand (see above)
+    volumes:
+      - .:/app                      # reads ./events*.parquet, writes data/processed + data/published

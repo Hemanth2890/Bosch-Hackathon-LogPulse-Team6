@@ -1,25 +1,198 @@
-dataset: BGL
+dataset: bgl
 
-# Fields that may identify a component in normalized records.
+# Event columns (schema.py) that identify a node in this topology. Same list for every dataset.
+# `service`   = BGL's Component column (KERNEL, APP, ...)
+# `component` = the hardware unit inside it, from the host name (see `component_values`)
+# `host`      = the exact node; `rack` / `midplane` = location groups (BGL only)
 component_fields:
+  - service
   - component
-  - source
-  - node
   - host
+
+# `component` values, filled by ingest/bgl_add_component.py. events / alert lines:
+component_values:
+  compute_node: {from_host: "R30-M0-N9-C:J16-U01", events: 4152022, alert_lines: 251087}
+  io_node: {from_host: "R30-M0-N9-I:J18-U11", events: 400923, alert_lines: 96881}
+  control_system: {from_host: "(no host)", events: 116659, alert_lines: 271}
+  node_card: {from_host: "R30-M0-N9", events: 73545, alert_lines: 9}
+  link_card: {from_host: "R27-M1-L3-U18-C", events: 3909, alert_lines: 212}
+  midplane: {from_host: "R07-M1", events: 777, alert_lines: 0}
+  service_card: {from_host: "R05-M0-S", events: 97, alert_lines: 0}
+  rack: {from_host: "R76", events: 18, alert_lines: 0}
 
 defaults:
   service: unknown
   component_role: unknown
   layer: infrastructure
-  environment: unknown
+  environment: llnl-bluegene-l-production
   dependencies: []
 
-# Add mappings only after checking actual values in your BGL records.
+# Values below are taken from the full Loghub BGL log (events_bgl.parquet):
+# 4,747,950 events, 3 Jun 2005 - 4 Jan 2006, 348,460 alert lines (7.3%).
+# Counts: events / alert lines / distinct hosts per service.
+# `dependencies` = what a service relies on. A failure in a dependency can show
+# up as alerts in the services that depend on it.
 components:
-  # Example structure — replace identifiers with observed values.
-  # node_identifier:
-  #   service: supercomputer
-  #   component_role: compute_node
-  #   layer: infrastructure
-  #   environment: unknown
-  #   dependencies: []
+  KERNEL:
+    service: compute_node_kernel
+    component_role: node_os
+    layer: infrastructure
+    dependencies: [HARDWARE, LINKCARD, APP]   # node hardware, torus/tree network, I/O nodes for file access
+    events: 4324954
+    alert_lines: 284344
+    hosts: 66560
+    runs_on: [compute_node, io_node]
+    main_alerts:                               # label_type values seen on this service
+      KERNDTLB: data TLB error interrupt (152,734 lines)
+      KERNSTOR: data storage interrupt (63,491)
+      KERNMNTF: Lustre file system mount failed (31,531)
+      KERNTERM: kernel terminated (23,338)
+      KERNREC: error receiving packet on tree network (6,145)
+      KERNRTSP: rts panic, execution stopped (3,983)
+    notes: >
+      91% of all events. Routine INFO lines (cache parity corrected, core dumps
+      generated, alignment exceptions) dominate; most FATAL lines are normal job errors.
+
+  APP:
+    service: io_daemon_ciod
+    component_role: job_io
+    layer: application
+    dependencies: [KERNEL, lustre, tree_network]   # forwards compute-node I/O to the file system
+    events: 228536
+    alert_lines: 63845
+    hosts: 1034
+    runs_on: [io_node]          # 63,835 of 63,845 APP alerts are on I/O nodes
+    main_alerts:
+      APPSEV: ciod socket link severed (49,651)
+      APPREAD: failed to read message prefix (5,983)
+      APPRES: connection reset by peer (2,370)
+      APPUNAV: resource unavailable (2,048)
+      APPTO: connection timed out (1,991)
+    notes: user job start errors (missing program image, LOGIN chdir failed) are FATAL but labeled normal.
+
+  MMCS:
+    service: control_system
+    component_role: machine_management
+    layer: control_plane
+    dependencies: [BGLMASTER, SERV_NET, database]
+    events: 88930
+    alert_lines: 3
+    hosts: 2
+    notes: >
+      Midplane Management Control System (mmcs_server, ciodb, idoproxy). 84,168
+      "idoproxydb hit ASSERT" lines and 4,276 "Ido packet timeout" lines are
+      labeled normal: high-volume noise, not failures.
+
+  BGLMASTER:
+    service: control_system
+    component_role: supervisor
+    layer: control_plane
+    dependencies: []
+    starts: [MMCS]              # starts mmcs_server, ciodb, idoproxy
+    events: 145
+    alert_lines: 47
+    hosts: 0
+    main_alerts:
+      MASABNORM: ciodb / mmcs_server exited abnormally (37)
+      MASNORM: control process exited normally (10)
+    notes: few events, but each alert means a control-system process died.
+
+  CMCS:
+    service: control_system
+    component_role: system_controller
+    layer: control_plane
+    dependencies: [SERV_NET]
+    events: 211
+    alert_lines: 0
+    hosts: 0
+    notes: SystemController start-up messages ("Controlling BG/L rows 0-7").
+
+  DISCOVERY:
+    service: control_system
+    component_role: hardware_discovery
+    layer: control_plane
+    dependencies: [HARDWARE, MMCS]
+    events: 97172
+    alert_lines: 0
+    hosts: 2023
+    notes: node-card status polling; "Node card is not fully functional" is routine (17,364 lines, never an alert).
+
+  HARDWARE:
+    service: hardware_monitoring
+    component_role: power_and_boards
+    layer: infrastructure
+    dependencies: []
+    events: 5148
+    alert_lines: 0
+    hosts: 1753
+    notes: power module / link card accessibility messages; never labeled alerts.
+
+  MONITOR:
+    service: hardware_monitoring
+    component_role: environment_sensors
+    layer: infrastructure
+    dependencies: [HARDWARE]
+    events: 1681
+    alert_lines: 15
+    hosts: 787
+    main_alerts:
+      MONPOW: power fault (12)
+    notes: temperature over limit on link cards (972 lines) and PGOOD errors are labeled normal.
+
+  LINKCARD:
+    service: network_hardware
+    component_role: midplane_switch
+    layer: infrastructure
+    dependencies: [HARDWARE]
+    events: 1170
+    alert_lines: 206
+    hosts: 12
+    main_alerts:
+      LINKIAP: link training (iap) failed (166)
+      LINKDISC: link disconnected (24)
+    notes: link cards connect midplanes (torus network). Hosts look like R27-M1-L3-U18-C.
+
+  SERV_NET:
+    service: control_system
+    component_role: service_network
+    layer: control_plane
+    dependencies: [database]
+    events: 3
+    alert_lines: 0
+    hosts: 0
+
+# Services referenced above that do not log in this dataset.
+external:
+  lustre: {component_role: parallel_file_system, layer: platform}
+  tree_network: {component_role: collective_network, layer: infrastructure}
+  database: {component_role: control_system_db, layer: platform}
+
+# Physical hierarchy, from the host name. Failures spread downward:
+# a midplane problem affects all its node cards; a node card problem affects its nodes.
+hardware_hierarchy:
+  levels:
+    - rack        # R00-R77: 64 racks
+    - midplane    # R30-M0: 2 per rack, 128 in total (512 compute nodes each)
+    - node_card   # R30-M0-N9: N0-NF, 16 per midplane
+    - node        # R30-M0-N9-C:J16-U01 (compute) or ...-I:J18-U11 (I/O)
+  host_regex: '^(?P<rack>R\d{2})(?:-(?P<midplane>M[01])(?:-(?P<board>[NL][0-9A-Fa-f]|S)(?:-(?P<node_type>[CI]):(?P<slot>J\d{2}-U\d{2}))?)?)?'   # match from the start; link-card hosts carry a suffix (R27-M1-L3-U18-C)
+  board_types:
+    N: node_card
+    L: link_card     # LINKCARD hosts, e.g. R27-M1-L3-U18-C
+    S: service_card  # e.g. R05-M0-S
+  partial_hosts: some hosts stop at the midplane (R07-M1) or the rack (R76)
+  node_types:
+    C: {role: compute_node, events: 4152022, alert_lines: 251087}
+    I: {role: io_node, events: 400923, alert_lines: 96881}   # 9% of events, 28% of alerts
+  no_location: [MMCS, CMCS, BGLMASTER, SERV_NET]           # mostly empty host
+
+# How a user job touches the system, in order (for timelines and the evidence graph).
+flows:
+  job_io:
+    - KERNEL      # job runs on compute nodes
+    - APP         # ciod on the I/O node forwards file and socket I/O
+    - lustre      # file system
+  control:
+    - BGLMASTER   # starts the control processes
+    - MMCS        # boots partitions, launches jobs
+    - KERNEL      # compute node kernels

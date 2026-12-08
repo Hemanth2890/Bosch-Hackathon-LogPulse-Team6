@@ -91,13 +91,50 @@ def mask_template_miner() -> TemplateMiner:
     cfg.masking_instructions = [
         MaskingInstruction(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "UUID"),
         MaskingInstruction(r"\b[0-9a-f]{32,40}\b", "HEX"),
-        MaskingInstruction(r"(\d{1,3}\.){3}\d{1,3}", "IP"),
+        # a comma-separated list of IPs ("10.11.10.1,10.11.21.137") is ONE value, not a different message
+        MaskingInstruction(r"(\d{1,3}\.){3}\d{1,3}(,(\d{1,3}\.){3}\d{1,3})*", "IP"),
         MaskingInstruction(r"(/[\w.-]+)+", "PATH"),
         MaskingInstruction(r"\b\d+(\.\d+)?\b", "NUM"),
     ]
-    cfg.drain_sim_th = 0.5
+    # Tuned with eval/parsing_benchmark.py on Loghub's OpenStack 2k sample: grouping accuracy
+    # 0.30 -> 0.88. Similarity 0.7 + depth 5 keep short messages apart ("Creating image" vs
+    # "Terminating instance", "VM Started" vs "VM Paused"); '"' as a delimiter separates the
+    # HTTP method in request lines (GET / POST / DELETE).
+    cfg.drain_sim_th = 0.7
+    cfg.drain_depth = 5
+    cfg.drain_extra_delimiters = ['"']
     cfg.profiling_enabled = False
     return TemplateMiner(config=cfg)
+
+
+WORD = re.compile(r"^[A-Za-z][A-Za-z_-]*$")
+
+
+def split_closed_wildcards(templates: pd.Series, messages: pd.Series, miner: TemplateMiner,
+                           max_values: int = 6) -> pd.Series:
+    """Drain merges messages that differ in ONE word ("VM Started" / "VM Paused" -> "VM <*>").
+    Where a template's <*> slot only ever holds a few plain words, put the word back, so each
+    action gets its own template (as in Loghub's reference templates). Open slots (ids,
+    numbers, free text) stay <*>. Returns the new template text per row."""
+    out = templates.astype(str).copy()
+    for tpl in [t for t in out.unique() if "<*>" in t]:
+        rows = out.index[out == tpl]
+        params = [[p.value for p in (miner.extract_parameters(tpl, m, exact_matching=False) or []) if p.mask_name == "*"]
+                  for m in messages.loc[rows]]
+        n = tpl.count("<*>")
+        if any(len(p) != n for p in params):
+            continue                                        # could not align: leave as is
+        closed = [i for i in range(n)
+                  if 2 <= len({p[i] for p in params}) <= max_values and all(WORD.match(p[i]) for p in params)]
+        if not closed:
+            continue
+        for r, p in zip(rows, params):
+            parts = tpl.split("<*>")
+            text = parts[0]
+            for i in range(n):
+                text += (p[i] if i in closed else "<*>") + parts[i + 1]
+            out.at[r] = text
+    return out
 
 
 def build(raw_dir: Path) -> pd.DataFrame:
@@ -142,8 +179,14 @@ def build(raw_dir: Path) -> pd.DataFrame:
         r = miner.add_log_message(msg)
         tids.append(r["cluster_id"])
     clusters = {c.cluster_id: c.get_template() for c in miner.drain.clusters}
+    base = pd.Series([clusters[t] for t in tids], index=df.index)
+    df["template"] = split_closed_wildcards(base, first_line, miner)
+    # same id as before for unsplit templates; "OS-<n>-<word>" for each word of a split one
+    split = df["template"] != base
     df["template_id"] = [f"OS-{t}" for t in tids]
-    df["template"] = [clusters[t] for t in tids]
+    if split.any():
+        df.loc[split, "template_id"] = (df.loc[split, "template_id"] + "-"
+                                        + df.loc[split, "template"].factorize()[0].astype(str))
 
     df = df.sort_values(["ts", "source_file", "line_no"]).reset_index(drop=True)
     df["event_id"] = DATASET + ":" + df["source_file"].str.replace(".log", "", regex=False) + ":" + df["line_no"].astype(str)

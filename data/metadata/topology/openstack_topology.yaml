@@ -1,10 +1,13 @@
 dataset: openstack
 
-# Event columns (schema.py) that identify a node in this topology.
-# `service` = top-level node; `component` = logger inside a service.
+# Event columns (schema.py) that identify a node in this topology. Same list for every dataset.
+# `service`   = nova-api / nova-compute / nova-scheduler
+# `component` = the logger inside it (see `loggers` under each service)
+# `host`      = empty in these logs (one compute host, named under nova-compute)
 component_fields:
   - service
   - component
+  - host
 
 defaults:
   service: unknown

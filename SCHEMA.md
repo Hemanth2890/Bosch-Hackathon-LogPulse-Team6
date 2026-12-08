@@ -29,7 +29,7 @@ Required: `event_id, dataset, ts, service, level, level_raw, severity, template_
 | `event_id` | `bgl:<file stem>:<line_no>` | `openstack:<file stem>:<line_no>` |
 | `ts` | epoch `Timestamp` → UTC (never `Time-`/`Date`, they are US Pacific) | date + time as recorded (no zone in logs) |
 | `service` | `Component` (KERNEL, APP, MMCS, ...) | nova-api / nova-compute / nova-scheduler |
-| `component` | null | logger name, e.g. `nova.compute.manager` |
+| `component` | hardware unit from `Node`: compute_node, io_node, node_card, link_card, service_card, midplane, rack, control_system (`backend/ingestion/bgl_add_component.py`) | logger name, e.g. `nova.compute.manager` |
 | `host` | `Node`; null if empty or `UNKNOWN_LOCATION` | null |
 | `rack`, `midplane` | from `Node` (R30, R30-M0) | null |
 | `level`, `severity` | `map_level(Level)`: SEVERE → ERROR/3, FATAL → FATAL/4 | `map_level(level)`: WARNING → WARN/1, CRITICAL → FATAL/4 |

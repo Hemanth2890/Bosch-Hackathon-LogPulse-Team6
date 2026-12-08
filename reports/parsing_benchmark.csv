@@ -1,0 +1,17 @@
+dataset,category,lines,templates_true,GA_current,templates_current,GA_uniform,templates_uniform,GA_per_dataset,templates_per_dataset,GA_final,templates_final
+HDFS,Distributed systems,2000,14,0.998,17,0.998,17,0.998,17,0.998,17
+Hadoop,Distributed systems,2000,114,0.963,101,0.938,151,0.938,151,0.938,151
+OpenStack,Distributed systems,2000,43,0.298,32,0.415,40,0.881,37,1.0,43
+Spark,Distributed systems,2000,36,0.922,33,0.909,63,0.909,63,0.909,63
+Zookeeper,Distributed systems,2000,50,0.967,46,0.987,56,0.987,56,0.987,56
+Android,Mobile systems,2000,166,0.606,162,0.892,185,0.892,185,0.892,185
+HealthApp,Mobile systems,2000,75,0.9,72,1.0,75,1.0,75,1.0,75
+Linux,Operating systems,2000,118,0.686,112,0.751,114,0.751,114,0.751,114
+Mac,Operating systems,2000,341,0.698,302,0.736,328,0.736,328,0.736,328
+Windows,Operating systems,2000,50,0.565,49,0.99,59,0.99,59,0.99,59
+Apache,Server applications,2000,6,1.0,6,1.0,6,1.0,6,1.0,6
+OpenSSH,Server applications,2000,27,0.718,23,0.995,25,0.995,25,0.995,25
+Proxifier,Standalone software,2000,8,0.017,38,0.018,50,0.018,50,0.018,50
+BGL,Supercomputers,2000,120,0.969,105,0.864,163,0.969,105,0.969,105
+HPC,Supercomputers,2000,46,0.887,45,0.905,47,0.905,47,0.905,47
+Thunderbird,Supercomputers,2000,149,0.958,179,0.958,200,0.958,200,0.958,200
