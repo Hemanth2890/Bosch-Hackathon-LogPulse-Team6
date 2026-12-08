@@ -1,7 +1,7 @@
 {
   "correlation": {
     "inputs": {
-      "anomalies": "data\\processed\\bgl\\anomalies.parquet",
+      "anomalies": "data/processed/bgl/anomalies.parquet",
       "events": "events_bgl.parquet",
       "events_coverage": "full",
       "topology": "data/metadata/topology/bgl_topology.yaml",
@@ -9,115 +9,115 @@
       "rca_table_in_schema_py": true
     },
     "counts": {
-      "anomalies": 1488,
-      "incidents": 1284,
+      "anomalies": 1481,
+      "incidents": 1280,
       "by_severity": {
-        "Medium": 543,
-        "Low": 431,
-        "High": 310
+        "Medium": 547,
+        "Low": 426,
+        "High": 307
       },
       "by_confidence": {
-        "Low": 690,
-        "Medium": 523,
-        "High": 71
+        "Low": 718,
+        "Medium": 506,
+        "High": 56
       },
       "by_evidence_strength": {
         "errors": 999,
-        "statistical": 284,
+        "statistical": 280,
         "warnings": 1
       },
       "top_causes": {
-        "KERNEL": 876,
-        "APP": 232,
-        "DISCOVERY": 104,
-        "MMCS": 21,
-        "BGLMASTER": 17,
-        "LINKCARD": 16,
-        "HARDWARE": 14,
-        "MONITOR": 3,
+        "KERNEL": 896,
+        "APP": 229,
+        "DISCOVERY": 82,
+        "LINKCARD": 24,
+        "BGLMASTER": 23,
+        "HARDWARE": 9,
+        "MONITOR": 8,
+        "MMCS": 8,
         "SERV_NET": 1
       }
     },
     "evidence_check": {
-      "cited_event_ids": 4410,
+      "cited_event_ids": 4391,
       "missing_from_events": 0,
       "examples_missing": []
     },
     "evaluation": {
-      "incidents": 1284,
-      "anomalies": 1488,
+      "incidents": 1280,
+      "anomalies": 1481,
       "anomalies_per_incident": 1.16,
       "coverage": 0.964,
-      "precision": 0.487,
+      "precision": 0.488,
       "precision_by_severity": {
         "High": {
-          "incidents": 310,
-          "precision": 0.861
+          "incidents": 307,
+          "precision": 0.863
         },
         "Medium": {
-          "incidents": 543,
-          "precision": 0.582
+          "incidents": 547,
+          "precision": 0.581
         },
         "Low": {
-          "incidents": 431,
-          "precision": 0.097
+          "incidents": 426,
+          "precision": 0.099
         }
       },
       "root_cause_service": {
         "scored": 625,
-        "hit_rate": 0.877,
+        "hit_rate": 0.954,
         "chance": 0.898
       },
       "root_cause_location": {
         "scored": 602,
-        "rack_hit_rate": 0.86,
-        "rack_chance": 0.805,
-        "host_hit_rate": 0.811,
-        "host_chance": 0.836
+        "rack_hit_rate": 0.895,
+        "rack_chance": 0.801,
+        "host_hit_rate": 0.852,
+        "host_chance": 0.808
       },
       "by_confidence": {
         "High": {
-          "incidents": 71,
-          "precision": 0.901,
-          "rack_hit_rate": 0.921,
-          "rack_chance": 0.811
+          "incidents": 56,
+          "precision": 0.946,
+          "rack_hit_rate": 1.0,
+          "rack_chance": 0.854
         },
         "Medium": {
-          "incidents": 523,
-          "precision": 0.719,
-          "rack_hit_rate": 0.938,
-          "rack_chance": 0.885
+          "incidents": 506,
+          "precision": 0.731,
+          "rack_hit_rate": 0.981,
+          "rack_chance": 0.922
         },
         "Low": {
-          "incidents": 690,
-          "precision": 0.268,
-          "rack_hit_rate": 0.663,
-          "rack_chance": 0.623
+          "incidents": 718,
+          "precision": 0.281,
+          "rack_hit_rate": 0.694,
+          "rack_chance": 0.545
         }
       },
       "note": "Labels are used only here. 'chance' = picking a random affected rack/host/service of the same incident; the agent's choice is useful only where hit_rate clearly beats chance."
     },
     "definition_of_done": {
       "summary": {
-        "Pass": 6,
-        "Fail": 1,
+        "Pass": 7,
+        "Fail": 0,
         "Unverified": 0
       },
       "checks": [
         {
           "check": "every anomaly is in exactly one incident",
           "status": "Pass",
-          "evidence": "1488 anomalies, 1284 incidents, 0 not grouped, 0 grouped twice"
+          "evidence": "1481 anomalies, 1280 incidents, 0 not grouped, 0 grouped twice"
         },
         {
           "check": "every cited event_id exists in the events file",
           "status": "Pass",
-          "evidence": "4410 cited, 0 missing"
+          "evidence": "4391 cited, 0 missing"
         },
         {
           "check": "incidents with abnormal lines cite evidence",
           "status": "Pass",
-          "evidence": "0 incidents cite no event_id; 284 are statistical-only (no WARN/ERROR lines)"
+          "evidence": "0 incidents cite no event_id; 280 are statistical-only (no WARN/ERROR lines)"
         },
         {
           "check": "timelines built from the full events file",
@@ -126,18 +126,18 @@
         },
         {
           "check": "root-cause service beats picking a random affected service",
-          "status": "Fail",
-          "evidence": "hit 0.877 vs chance 0.898 on 625 scored incidents"
+          "status": "Pass",
+          "evidence": "hit 0.954 vs chance 0.898 on 625 scored incidents"
         },
         {
           "check": "root-cause rack beats picking a random affected rack",
           "status": "Pass",
-          "evidence": "hit 0.86 vs chance 0.805 on 602 incidents"
+          "evidence": "hit 0.895 vs chance 0.801 on 602 incidents"
         },
         {
           "check": "confidence is ordered: High more often real than Medium, Medium than Low",
           "status": "Pass",
-          "evidence": "precision High 0.901 / Medium 0.719 / Low 0.268"
+          "evidence": "precision High 0.946 / Medium 0.731 / Low 0.281"
         }
       ]
     }
@@ -147,25 +147,25 @@
     "horizon_minutes": 30,
     "incidents": 614,
     "positive_rate": 0.0101,
-    "threshold": 0.8315,
-    "medium_threshold": 0.8028,
+    "threshold": 0.89,
+    "medium_threshold": 0.7568,
     "split": {
       "train_validation": "2005-10-10 18:30:00+00:00",
       "validation_test": "2005-11-22 17:05:00+00:00",
       "embargo_minutes": "30"
     },
     "test_metrics": {
-      "precision": 0.0476,
-      "recall": 0.3111,
-      "f1": 0.0826,
-      "pr_auc": 0.0369,
-      "roc_auc": 0.7858,
-      "brier_score": 0.1582,
-      "false_alarms": 204,
-      "false_alarms_per_day": 4.7534,
-      "matched_incidents": 133,
-      "mean_lead_time_minutes": 26.5573,
-      "median_lead_time_minutes": 27.18
+      "precision": 0.0737,
+      "recall": 0.1175,
+      "f1": 0.0906,
+      "pr_auc": 0.0478,
+      "roc_auc": 0.8237,
+      "brier_score": 0.1622,
+      "false_alarms": 172,
+      "false_alarms_per_day": 4.0078,
+      "matched_incidents": 53,
+      "mean_lead_time_minutes": 26.0004,
+      "median_lead_time_minutes": 26.9391
     },
     "test_baselines": {
       "chance_pr_auc (= positive rate)": 0.011,
@@ -174,26 +174,28 @@
       "now_anomaly_pr_auc": 0.011
     },
     "time_to_failure": {
-      "n": 919,
-      "median_abs_error_s": 451.3,
+      "n": 929,
+      "median_abs_error_s": 450.8,
       "baseline_half_horizon_error_s": 451.3,
-      "actual_median_s": 898.8,
+      "actual_median_s": 905.0,
       "estimate_s": {
-        "High": 896.1,
-        "Medium": 910.4
-      }
+        "High": 931.0,
+        "Medium": 879.6
+      },
+      "claimed": false,
+      "note": "not claimed: the estimate is not 10% better than guessing half the horizon (incidents arrive about evenly within the horizon)"
     },
     "predictions_written": 420376,
     "predictions_by_level": {
-      "Low": 378131,
-      "High": 30106,
-      "Medium": 12139
+      "Low": 381889,
+      "Medium": 31193,
+      "High": 7294
     },
     "note": "predictions are written only after the training period; validation rows chose the threshold, test rows are the only ones scored",
     "definition_of_done": {
       "summary": {
-        "Pass": 5,
-        "Fail": 2,
+        "Pass": 7,
+        "Fail": 0,
         "Unverified": 0
       },
       "checks": [
@@ -215,86 +217,105 @@
         {
           "check": "beats chance",
           "status": "Pass",
-          "evidence": "test PR-AUC 0.0369 vs chance 0.011"
+          "evidence": "test PR-AUC 0.0478 vs chance 0.011"
         },
         {
           "check": "beats 'this component often fails' by >= 1.25x",
-          "status": "Fail",
-          "evidence": "test PR-AUC 0.0369 vs component base rate 0.035 (needs >= 0.0438)"
+          "status": "Pass",
+          "evidence": "test PR-AUC 0.0478 vs component base rate 0.035 (needs >= 0.0438)"
         },
         {
           "check": "false alarms per day <= 10",
           "status": "Pass",
-          "evidence": "4.7534 false alarms per day"
+          "evidence": "4.0078 false alarms per day"
         },
         {
-          "check": "time-to-failure beats guessing half the horizon",
-          "status": "Fail",
-          "evidence": "median error 451.3 s vs 451.3 s on 919 warned rows"
+          "check": "time-to-failure is withheld unless it beats guessing half the horizon by >= 10%",
+          "status": "Pass",
+          "evidence": "median error 450.8 s vs 451.3 s on 929 warned rows; not written to predictions.time_to_failure_s"
         }
       ]
     }
   },
   "recommendation": {
     "inputs": {
-      "anomalies": "data\\processed\\bgl\\anomalies.parquet",
+      "anomalies": "data/processed/bgl/anomalies.parquet",
       "events": "events_bgl.parquet",
       "events_coverage": "full",
       "topology": "data/metadata/topology/bgl_topology.yaml",
       "ground_truth_incidents": 614,
-      "predictions": 0,
-      "rca_linked_anomalies": 1488,
+      "predictions": 7294,
+      "rca_linked_anomalies": 1481,
       "recommendations_table_in_schema_py": true,
       "notes": [
-        "predictions ignored: held-out PR-AUC 0.0369 is not >= 1.25 x the best baseline 0.035"
+        "predictions used: held-out PR-AUC 0.0478 vs best baseline 0.035; acting on High risk only"
       ]
     },
     "counts": {
-      "anomalies": 1488,
-      "predicted_risk_episodes": 0,
-      "recommendations": 2549,
-      "sources_without_evidence": [],
+      "anomalies": 1481,
+      "predicted_risk_episodes": 421,
+      "recommendations": 3285,
+      "sources_without_evidence": [
+        "BGL-P00140",
+        "BGL-P00145",
+        "BGL-P00159",
+        "BGL-P00268",
+        "BGL-P00271",
+        "BGL-P00315",
+        "BGL-P00329",
+        "BGL-P00400",
+        "BGL-P00402",
+        "BGL-P00408"
+      ],
       "first_action_by_priority": {
-        "Low": 988,
-        "High": 276,
-        "Medium": 224
+        "Low": 1212,
+        "High": 414,
+        "Medium": 266
       },
       "by_category": {
-        "unclassified_error_burst": 344,
-        "log_volume_spike": 283,
-        "hardware_memory_error": 274,
-        "io_node_ciod_failure": 131,
-        "compute_kernel_crash": 129,
-        "filesystem_mount_failure": 85,
-        "job_launch_failure": 76,
-        "control_system_failure": 54,
-        "power_fault": 44,
-        "link_card_failure": 34,
-        "application_cpu_exception": 13,
-        "memory_address_fault": 9,
-        "control_process_restart": 5,
-        "interconnect_error": 3,
-        "node_boot_failure": 2,
-        "io_node_ethernet_down": 2
+        "hardware_memory_error": 421,
+        "unclassified_error_burst": 343,
+        "log_volume_spike": 281,
+        "io_node_ciod_failure": 177,
+        "compute_kernel_crash": 148,
+        "predicted_risk": 116,
+        "filesystem_mount_failure": 94,
+        "control_system_failure": 92,
+        "job_launch_failure": 87,
+        "power_fault": 48,
+        "link_card_failure": 36,
+        "application_cpu_exception": 21,
+        "memory_address_fault": 10,
+        "io_node_ethernet_down": 6,
+        "control_process_restart": 6,
+        "interconnect_error": 4,
+        "node_boot_failure": 2
       },
-      "needs_approval": 1318,
-      "linked_to_rca_incident": 1488
+      "needs_approval": 1800,
+      "linked_to_rca_incident": 1481
     },
     "split": {
       "train_end": "2005-10-10 18:41:12.077800",
       "note": "diagnosis precision learned before train_end; recovery history is past-only per recommendation"
     },
     "evidence_check": {
-      "cited": 10172,
+      "cited": 13149,
       "missing_from_events": 0,
       "rows_without_evidence": 0
     },
     "evaluation": {
       "held_out_from": "2005-10-10 18:41:12.077800",
-      "prevention": null,
+      "prevention": {
+        "recommendations": 411,
+        "followed_by_incident": 0.058,
+        "chance": 0.053,
+        "horizon": "30min",
+        "followed_High": 0.057,
+        "followed_Medium": 0.042
+      },
       "coverage": {
-        "anomalies": 1488,
-        "with_recommendation": 1488
+        "anomalies": 1481,
+        "with_recommendation": 1481
       },
       "diagnosis": {
         "anomalies_on_real_incidents": 229,
@@ -341,31 +362,31 @@
       },
       "confidence": {
         "mean_on_real_incidents": 0.503,
-        "mean_on_false_alarms": 0.084,
-        "auc_real_vs_false_alarm": 0.918
+        "mean_on_false_alarms": 0.074,
+        "auc_real_vs_false_alarm": 0.924
       },
       "priority": {
         "High": {
-          "n": 101,
-          "share_real": 0.97
+          "n": 116,
+          "share_real": 0.948
         },
         "Medium": {
-          "n": 66,
-          "share_real": 0.606
+          "n": 58,
+          "share_real": 0.586
         },
         "Low": {
-          "n": 408,
-          "share_real": 0.223
+          "n": 395,
+          "share_real": 0.215
         },
         "all": {
-          "n": 575,
-          "share_real": 0.398
+          "n": 569,
+          "share_real": 0.402
         }
       }
     },
     "definition_of_done": {
       "summary": {
-        "Pass": 8,
+        "Pass": 10,
         "Fail": 0,
         "Unverified": 0
       },
@@ -373,22 +394,27 @@
         {
           "check": "every recommendation cites log lines, and all of them exist",
           "status": "Pass",
-          "evidence": "10172 cited, 0 missing, 0 rows without evidence"
+          "evidence": "13149 cited, 0 missing, 0 rows without evidence"
         },
         {
-          "check": "every anomaly / predicted risk got at least one action",
+          "check": "every anomaly got at least one action",
           "status": "Pass",
-          "evidence": "0 sources without a recommendation"
+          "evidence": "1481 anomalies, 0 without a recommendation"
+        },
+        {
+          "check": "predicted risks get an action when there are log lines to cite (none is guessed)",
+          "status": "Pass",
+          "evidence": "411 of 421 episodes got an action; 10 had no log line in the look-back"
         },
         {
           "check": "actions that change the system need human approval",
           "status": "Pass",
-          "evidence": "1318 mitigate/fix actions, 1318 marked for approval"
+          "evidence": "1800 mitigate/fix actions, 1800 marked for approval"
         },
         {
           "check": "predictions are used only when they beat the baselines",
           "status": "Pass",
-          "evidence": "ignored: held-out PR-AUC 0.0369 is not >= 1.25 x the best baseline 0.035"
+          "evidence": "used: held-out PR-AUC 0.0478 vs best baseline 0.035; acting on High risk only"
         },
         {
           "check": "diagnosis beats always guessing the commonest fault",
@@ -403,12 +429,17 @@
         {
           "check": "confidence separates real incidents from false alarms",
           "status": "Pass",
-          "evidence": "AUC 0.918 (0.5 = chance)"
+          "evidence": "AUC 0.924 (0.5 = chance)"
         },
         {
           "check": "High-priority actions are more often real than average",
           "status": "Pass",
-          "evidence": "High 0.97 vs all 0.398 (n=101)"
+          "evidence": "High 0.948 vs all 0.402 (n=116)"
+        },
+        {
+          "check": "prediction-based actions are followed by incidents more often than chance",
+          "status": "Pass",
+          "evidence": "0.058 vs chance 0.053"
         }
       ]
     }

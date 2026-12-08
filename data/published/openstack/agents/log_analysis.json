@@ -1,0 +1,2250 @@
+{
+ "contract": "agent-report/1",
+ "id": "log_analysis",
+ "order": 1,
+ "name": "Log Analysis Agent",
+ "short": "Log Analysis",
+ "role": "Finds abnormal 5-minute windows and slow VM lifecycles; scores severity; cites log lines.",
+ "dataset": "openstack",
+ "status": "ok",
+ "error": null,
+ "ran_at": "2026-12-08T08:13:15Z",
+ "seconds": null,
+ "kpis": [
+  {
+   "label": "Log lines analysed",
+   "value": 207636.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "5-min windows",
+   "value": 357.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Anomalies",
+   "value": 11.0,
+   "format": "int",
+   "hint": "after the gate and merging"
+  },
+  {
+   "label": "High severity",
+   "value": 5.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Labelled failures",
+   "value": 4.0,
+   "format": "int",
+   "hint": "ground truth, used only for scoring"
+  }
+ ],
+ "tests": [
+  {
+   "id": "detected",
+   "name": "Failures detected",
+   "question": "What share of labelled failures does an anomaly overlap?",
+   "value": 100.0,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct100",
+   "higher_is_better": true,
+   "n": 4,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  },
+  {
+   "id": "early_all",
+   "name": "Early warning, any alert",
+   "question": "Does an alert come before a failure more often than at a random failure-free moment?",
+   "value": 0.0,
+   "baseline": 6.2,
+   "baseline_name": "random moment (chance)",
+   "format": "pct100",
+   "higher_is_better": true,
+   "n": 4,
+   "verdict": "fail",
+   "lift": 0.0,
+   "note": null
+  },
+  {
+   "id": "early_high",
+   "name": "Early warning, High alerts",
+   "question": "Do High-severity alerts come before failures more often than chance?",
+   "value": 0.0,
+   "baseline": 1.5,
+   "baseline_name": "random moment (chance)",
+   "format": "pct100",
+   "higher_is_better": true,
+   "n": 4,
+   "verdict": "fail",
+   "lift": 0.0,
+   "note": null
+  },
+  {
+   "id": "high_precision",
+   "name": "High alerts that are real",
+   "question": "Of the High-severity anomalies, how many overlap a labelled failure?",
+   "value": 0.8,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 5,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  },
+  {
+   "id": "window_precision",
+   "name": "Flagged windows that are real",
+   "question": "Of the windows the gate flags, how many contain a labelled failure?",
+   "value": 0.0,
+   "baseline": 0.008403,
+   "baseline_name": "random window",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 7,
+   "verdict": "fail",
+   "lift": 0.0,
+   "note": null
+  },
+  {
+   "id": "entity_f1",
+   "name": "Faulty VMs found (F1)",
+   "question": "Are the labelled faulty VMs the ones flagged?",
+   "value": 0.889,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 4,
+   "verdict": "info",
+   "lift": null,
+   "note": "precision 0.8, recall 1.0"
+  },
+  {
+   "id": "false_alarms",
+   "name": "False alarms per day",
+   "question": "How many anomalies overlap no labelled failure, per day?",
+   "value": 2.24,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "number",
+   "higher_is_better": false,
+   "n": null,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  }
+ ],
+ "checks": [
+  {
+   "name": "Every anomaly cites log lines",
+   "status": "pass",
+   "detail": "all 11 cite event_ids"
+  },
+  {
+   "name": "Cited log lines found in the events file",
+   "status": "pass",
+   "detail": "35 distinct event_ids cited, 0 not found"
+  }
+ ],
+ "unit_tests": {
+  "files": [
+   "tests/test_log_analysis_agent.py",
+   "tests/test_agent_fixes.py"
+  ],
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0,
+  "ran_at": "2026-12-08T08:21:23+00:00",
+  "cases": [
+   {
+    "name": "test_windows_follow_schema_and_keep_empty_windows",
+    "outcome": "passed",
+    "seconds": 0.03
+   },
+   {
+    "name": "test_robust_z_is_past_only_and_floored",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_severity_is_schema_enum_with_reasons",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_duration_detector_flags_slow_vm",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_partial_file_edge_window_is_not_a_volume_drop",
+    "outcome": "passed",
+    "seconds": 0.04
+   },
+   {
+    "name": "test_extreme_duration_is_high_severity",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_early_warning_and_chance_baseline",
+    "outcome": "passed",
+    "seconds": 0.03
+   },
+   {
+    "name": "test_history_only_counts_failures_settled_before_the_incident",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_history_ignores_incidents_without_a_labelled_failure",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_burst_is_low_for_a_service_that_always_logs_errors",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_prediction_history_features_never_see_the_labelled_future",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_time_to_failure_tie_is_withheld_not_claimed",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_log_analysis_definition_of_done",
+    "outcome": "passed",
+    "seconds": 0.01
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "kind": "timeseries",
+   "id": "activity",
+   "title": "Activity and High anomalies",
+   "subtitle": "Log lines and error lines per 5min; markers are High-severity anomalies",
+   "points": [
+    {
+     "t": "2017-05-14T19:35:00",
+     "events": 121,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T19:40:00",
+     "events": 660,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T19:45:00",
+     "events": 659,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T19:50:00",
+     "events": 685,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T19:55:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:00:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:05:00",
+     "events": 682,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:10:00",
+     "events": 651,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:15:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:20:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:25:00",
+     "events": 664,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:30:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:35:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:40:00",
+     "events": 667,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:45:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:50:00",
+     "events": 681,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T20:55:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:00:00",
+     "events": 675,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:05:00",
+     "events": 647,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:10:00",
+     "events": 654,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:15:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:20:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:25:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:30:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:35:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:40:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:45:00",
+     "events": 660,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:50:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-14T21:55:00",
+     "events": 165,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:00:00",
+     "events": 659,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:05:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:10:00",
+     "events": 659,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:15:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:20:00",
+     "events": 643,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:25:00",
+     "events": 696,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:30:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:35:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:40:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:45:00",
+     "events": 663,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:50:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T00:55:00",
+     "events": 680,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:00:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:05:00",
+     "events": 699,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:10:00",
+     "events": 700,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:15:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:20:00",
+     "events": 692,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:25:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:30:00",
+     "events": 695,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:35:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:40:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:45:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:50:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T01:55:00",
+     "events": 690,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:00:00",
+     "events": 662,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:05:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:10:00",
+     "events": 658,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:15:00",
+     "events": 686,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:20:00",
+     "events": 699,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:25:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:30:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:35:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:40:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:45:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:50:00",
+     "events": 702,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T02:55:00",
+     "events": 680,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:00:00",
+     "events": 697,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:05:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:10:00",
+     "events": 709,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:15:00",
+     "events": 671,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-16T03:20:00",
+     "events": 661,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:25:00",
+     "events": 664,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:30:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:35:00",
+     "events": 675,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:40:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:45:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:50:00",
+     "events": 691,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T03:55:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:00:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:05:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:10:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:15:00",
+     "events": 675,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:20:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:25:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:30:00",
+     "events": 675,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:35:00",
+     "events": 681,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:40:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:45:00",
+     "events": 681,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:50:00",
+     "events": 680,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T04:55:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:00:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:05:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:10:00",
+     "events": 664,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:15:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:20:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:25:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:30:00",
+     "events": 723,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:35:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:40:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:45:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:50:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T05:55:00",
+     "events": 682,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T06:00:00",
+     "events": 682,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T06:05:00",
+     "events": 665,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T06:10:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T06:15:00",
+     "events": 655,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T06:20:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T06:25:00",
+     "events": 10,
+     "errors": 2
+    },
+    {
+     "t": "2017-05-16T15:15:00",
+     "events": 564,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:20:00",
+     "events": 652,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:25:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:30:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:35:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:40:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:45:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:50:00",
+     "events": 681,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T15:55:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:00:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:05:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:10:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:15:00",
+     "events": 662,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:20:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:25:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:30:00",
+     "events": 674,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-16T16:35:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:40:00",
+     "events": 688,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:45:00",
+     "events": 697,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:50:00",
+     "events": 696,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T16:55:00",
+     "events": 661,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:00:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:05:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:10:00",
+     "events": 654,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:15:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:20:00",
+     "events": 667,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:25:00",
+     "events": 662,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:30:00",
+     "events": 682,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:35:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:40:00",
+     "events": 673,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-16T17:45:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:50:00",
+     "events": 688,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T17:55:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:00:00",
+     "events": 660,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:05:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:10:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:15:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:20:00",
+     "events": 665,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:25:00",
+     "events": 691,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:30:00",
+     "events": 654,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:35:00",
+     "events": 643,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:40:00",
+     "events": 704,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:45:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:50:00",
+     "events": 651,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T18:55:00",
+     "events": 698,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:00:00",
+     "events": 697,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:05:00",
+     "events": 667,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:10:00",
+     "events": 659,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:15:00",
+     "events": 660,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:20:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:25:00",
+     "events": 666,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:30:00",
+     "events": 701,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-16T19:35:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:40:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:45:00",
+     "events": 660,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:50:00",
+     "events": 691,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T19:55:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:00:00",
+     "events": 656,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:05:00",
+     "events": 662,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:10:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:15:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:20:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:25:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:30:00",
+     "events": 680,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-16T20:35:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:40:00",
+     "events": 703,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:45:00",
+     "events": 682,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:50:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T20:55:00",
+     "events": 684,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:00:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:05:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:10:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:15:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:20:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:25:00",
+     "events": 681,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:30:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:35:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:40:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:45:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:50:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T21:55:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:00:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:05:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:10:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:15:00",
+     "events": 680,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-16T22:20:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:25:00",
+     "events": 688,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:30:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:35:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:40:00",
+     "events": 658,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:45:00",
+     "events": 691,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:50:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T22:55:00",
+     "events": 680,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:00:00",
+     "events": 652,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:05:00",
+     "events": 681,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:10:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:15:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:20:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:25:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:30:00",
+     "events": 697,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:35:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:40:00",
+     "events": 713,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:45:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:50:00",
+     "events": 690,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-16T23:55:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:00:00",
+     "events": 652,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:05:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:10:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:15:00",
+     "events": 690,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-17T00:20:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:25:00",
+     "events": 689,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:30:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:35:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:40:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:45:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:50:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T00:55:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:00:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:05:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:10:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:15:00",
+     "events": 706,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:20:00",
+     "events": 686,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:25:00",
+     "events": 700,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:30:00",
+     "events": 687,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:35:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:40:00",
+     "events": 691,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:45:00",
+     "events": 685,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:50:00",
+     "events": 675,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T01:55:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:00:00",
+     "events": 695,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:05:00",
+     "events": 667,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:10:00",
+     "events": 691,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:15:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:20:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:25:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:30:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:35:00",
+     "events": 696,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:40:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:45:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:50:00",
+     "events": 680,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T02:55:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:00:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:05:00",
+     "events": 668,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:10:00",
+     "events": 659,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:15:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:20:00",
+     "events": 676,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:25:00",
+     "events": 688,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:30:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:35:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:40:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:45:00",
+     "events": 683,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:50:00",
+     "events": 642,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T03:55:00",
+     "events": 685,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:00:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:05:00",
+     "events": 660,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:10:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:15:00",
+     "events": 662,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:20:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:25:00",
+     "events": 696,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:30:00",
+     "events": 671,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:35:00",
+     "events": 694,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:40:00",
+     "events": 653,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:45:00",
+     "events": 690,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:50:00",
+     "events": 678,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T04:55:00",
+     "events": 699,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:00:00",
+     "events": 674,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:05:00",
+     "events": 666,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:10:00",
+     "events": 698,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:15:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:20:00",
+     "events": 664,
+     "errors": 1
+    },
+    {
+     "t": "2017-05-17T05:25:00",
+     "events": 656,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:30:00",
+     "events": 679,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:35:00",
+     "events": 682,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:40:00",
+     "events": 669,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:45:00",
+     "events": 663,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:50:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T05:55:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:00:00",
+     "events": 672,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:05:00",
+     "events": 707,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:10:00",
+     "events": 648,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:15:00",
+     "events": 673,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:20:00",
+     "events": 677,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:25:00",
+     "events": 248,
+     "errors": 2
+    },
+    {
+     "t": "2017-05-17T06:30:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:35:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:40:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:45:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:50:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T06:55:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:00:00",
+     "events": 205,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:05:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:10:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:15:00",
+     "events": 199,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:20:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:25:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:30:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:35:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:40:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:45:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:50:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T07:55:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:00:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:05:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:10:00",
+     "events": 199,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:15:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:20:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:25:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:30:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:35:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:40:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:45:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:50:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T08:55:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:00:00",
+     "events": 205,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:05:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:10:00",
+     "events": 200,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:15:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:20:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:25:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:30:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:35:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:40:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:45:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:50:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T09:55:00",
+     "events": 199,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:00:00",
+     "events": 205,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:05:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:10:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:15:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:20:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:25:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:30:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:35:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:40:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:45:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:50:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T10:55:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:00:00",
+     "events": 200,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:05:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:10:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:15:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:20:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:25:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:30:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:35:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:40:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:45:00",
+     "events": 203,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:50:00",
+     "events": 199,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T11:55:00",
+     "events": 204,
+     "errors": 0
+    },
+    {
+     "t": "2017-05-17T12:00:00",
+     "events": 110,
+     "errors": 0
+    }
+   ],
+   "series": [
+    {
+     "key": "events",
+     "label": "Log lines",
+     "style": "area",
+     "axis": "left",
+     "format": "int"
+    },
+    {
+     "key": "errors",
+     "label": "Error lines",
+     "style": "line",
+     "axis": "right",
+     "format": "int"
+    }
+   ],
+   "markers": [
+    {
+     "t": "2017-05-14T21:07:37",
+     "label": "OPENSTACK-A00003: duration:spawn",
+     "tone": "high"
+    },
+    {
+     "t": "2017-05-14T21:08:40",
+     "label": "OPENSTACK-A00005: duration:spawn",
+     "tone": "high"
+    },
+    {
+     "t": "2017-05-14T21:42:42",
+     "label": "OPENSTACK-A00002: duration:spawn",
+     "tone": "high"
+    },
+    {
+     "t": "2017-05-14T21:46:48",
+     "label": "OPENSTACK-A00004: duration:spawn",
+     "tone": "high"
+    },
+    {
+     "t": "2017-05-17T06:25:00",
+     "label": "OPENSTACK-A00001: latency",
+     "tone": "high"
+    }
+   ],
+   "thresholds": [],
+   "bands": []
+  },
+  {
+   "kind": "bars",
+   "id": "precision_by_severity",
+   "title": "Precision by severity",
+   "subtitle": "Share of anomalies of each severity that overlap a labelled failure",
+   "format": "pct",
+   "rows": [
+    {
+     "label": "High",
+     "value": 0.8,
+     "tone": "high"
+    },
+    {
+     "label": "Medium",
+     "value": 0.25,
+     "tone": "medium"
+    },
+    {
+     "label": "Low",
+     "value": 0.0,
+     "tone": "low"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "early_vs_chance",
+   "title": "Early warning vs chance",
+   "subtitle": "% of failures with an alert before them; the tick is the chance rate",
+   "format": "pct100",
+   "rows": [
+    {
+     "label": "Any alert",
+     "value": 0.0,
+     "baseline": 6.2
+    },
+    {
+     "label": "High alerts",
+     "value": 0.0,
+     "baseline": 1.5
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "Alerts in general barely beat chance as early warnings: this agent detects failures as they happen. Prediction is the Prediction Agent's job."
+ ],
+ "findings": {
+  "title": "Anomalies",
+  "count": 11,
+  "id_key": "id",
+  "title_key": "explanation",
+  "evidence_key": "evidence",
+  "columns": [
+   {
+    "key": "id",
+    "label": "Anomaly",
+    "type": "mono",
+    "width": 130
+   },
+   {
+    "key": "severity",
+    "label": "Severity",
+    "type": "severity",
+    "width": 96
+   },
+   {
+    "key": "start",
+    "label": "Start",
+    "type": "datetime",
+    "width": 150
+   },
+   {
+    "key": "scope",
+    "label": "Where",
+    "type": "text",
+    "width": 160
+   },
+   {
+    "key": "signal",
+    "label": "Signal",
+    "type": "mono",
+    "width": 130
+   },
+   {
+    "key": "explanation",
+    "label": "What happened",
+    "type": "text",
+    "width": null
+   }
+  ],
+  "fields": [
+   {
+    "key": "detector",
+    "label": "Detectors",
+    "type": "mono",
+    "width": null
+   },
+   {
+    "key": "score",
+    "label": "Score",
+    "type": "number",
+    "width": null
+   },
+   {
+    "key": "end",
+    "label": "End",
+    "type": "datetime",
+    "width": null
+   },
+   {
+    "key": "early_warning_for",
+    "label": "Came before",
+    "type": "tags",
+    "width": null
+   }
+  ],
+  "file": "agents/log_analysis.findings.json"
+ },
+ "playbook": {
+  "file": "playbooks/log_analysis.md",
+  "source": "summary.json",
+  "checks": [
+   {
+    "name": "every anomaly cites real log lines (event_ids that exist in the events file)",
+    "status": "pass",
+    "detail": "11 anomalies, 0 without evidence, 35 cited, 0 missing"
+   },
+   {
+    "name": "every anomaly has a severity (High / Medium / Low) and an explanation",
+    "status": "pass",
+    "detail": "0 without a valid severity, 0 without an explanation"
+   },
+   {
+    "name": "no volume / rate / latency anomaly comes from a half-empty file-edge window alone",
+    "status": "pass",
+    "detail": "0 such anomalies (min coverage 0.5)"
+   },
+   {
+    "name": "early warnings are presented only when they beat chance",
+    "status": "pass",
+    "detail": "precursor rate 0.0% vs chance 12.8%: no precursor alerts"
+   },
+   {
+    "name": "detects >= 80% of labelled failures",
+    "status": "pass",
+    "detail": "100.0% of 4 labelled failures overlap an anomaly"
+   },
+   {
+    "name": "High alerts are more often real than Medium, Medium than Low",
+    "status": "pass",
+    "detail": "precision High 0.8 / Medium 0.25 / Low 0.0"
+   },
+   {
+    "name": "High alerts are rare false alarms (<= 1 per day)",
+    "status": "pass",
+    "detail": "0.37 false High alerts per day"
+   },
+   {
+    "name": "High alerts come before failures more often than chance",
+    "status": "unverified",
+    "detail": "too few labelled failures to compare (4)"
+   }
+  ],
+  "summary": {
+   "pass": 7,
+   "fail": 0,
+   "unverified": 1
+  }
+ },
+ "summary": {
+  "pass": 0,
+  "weak": 0,
+  "fail": 3,
+  "info": 4,
+  "missing": 0
+ }
+}

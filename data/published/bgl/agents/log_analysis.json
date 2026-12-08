@@ -1,0 +1,6151 @@
+{
+ "contract": "agent-report/1",
+ "id": "log_analysis",
+ "order": 1,
+ "name": "Log Analysis Agent",
+ "short": "Log Analysis",
+ "role": "Finds abnormal 5-minute windows and slow VM lifecycles; scores severity; cites log lines.",
+ "dataset": "bgl",
+ "status": "ok",
+ "error": null,
+ "ran_at": "2026-12-08T08:16:49Z",
+ "seconds": null,
+ "kpis": [
+  {
+   "label": "Log lines analysed",
+   "value": 4747950.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "5-min windows",
+   "value": 61841.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Anomalies",
+   "value": 1481.0,
+   "format": "int",
+   "hint": "after the gate and merging"
+  },
+  {
+   "label": "High severity",
+   "value": 321.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Labelled failures",
+   "value": 614.0,
+   "format": "int",
+   "hint": "ground truth, used only for scoring"
+  }
+ ],
+ "tests": [
+  {
+   "id": "detected",
+   "name": "Failures detected",
+   "question": "What share of labelled failures does an anomaly overlap?",
+   "value": 96.4,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct100",
+   "higher_is_better": true,
+   "n": 614,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  },
+  {
+   "id": "early_all",
+   "name": "Early warning, any alert",
+   "question": "Does an alert come before a failure more often than at a random failure-free moment?",
+   "value": 13.4,
+   "baseline": 11.7,
+   "baseline_name": "random moment (chance)",
+   "format": "pct100",
+   "higher_is_better": true,
+   "n": 614,
+   "verdict": "weak",
+   "lift": 1.145,
+   "note": null
+  },
+  {
+   "id": "early_high",
+   "name": "Early warning, High alerts",
+   "question": "Do High-severity alerts come before failures more often than chance?",
+   "value": 6.4,
+   "baseline": 1.6,
+   "baseline_name": "random moment (chance)",
+   "format": "pct100",
+   "higher_is_better": true,
+   "n": 614,
+   "verdict": "pass",
+   "lift": 4.0,
+   "note": null
+  },
+  {
+   "id": "high_precision",
+   "name": "High alerts that are real",
+   "question": "Of the High-severity anomalies, how many overlap a labelled failure?",
+   "value": 0.86,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 321,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  },
+  {
+   "id": "window_precision",
+   "name": "Flagged windows that are real",
+   "question": "Of the windows the gate flags, how many contain a labelled failure?",
+   "value": 0.412,
+   "baseline": 0.017044,
+   "baseline_name": "random window",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 2288,
+   "verdict": "pass",
+   "lift": 24.173,
+   "note": null
+  },
+  {
+   "id": "false_alarms",
+   "name": "False alarms per day",
+   "question": "How many anomalies overlap no labelled failure, per day?",
+   "value": 3.4,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "number",
+   "higher_is_better": false,
+   "n": null,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  }
+ ],
+ "checks": [
+  {
+   "name": "Every anomaly cites log lines",
+   "status": "pass",
+   "detail": "all 1481 cite event_ids"
+  },
+  {
+   "name": "Cited log lines found in the events file",
+   "status": "pass",
+   "detail": "5,591 distinct event_ids cited, 0 not found"
+  }
+ ],
+ "unit_tests": {
+  "files": [
+   "tests/test_log_analysis_agent.py",
+   "tests/test_agent_fixes.py"
+  ],
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0,
+  "ran_at": "2026-12-08T08:21:01+00:00",
+  "cases": [
+   {
+    "name": "test_windows_follow_schema_and_keep_empty_windows",
+    "outcome": "passed",
+    "seconds": 0.03
+   },
+   {
+    "name": "test_robust_z_is_past_only_and_floored",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_severity_is_schema_enum_with_reasons",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_duration_detector_flags_slow_vm",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_partial_file_edge_window_is_not_a_volume_drop",
+    "outcome": "passed",
+    "seconds": 0.04
+   },
+   {
+    "name": "test_extreme_duration_is_high_severity",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_early_warning_and_chance_baseline",
+    "outcome": "passed",
+    "seconds": 0.03
+   },
+   {
+    "name": "test_history_only_counts_failures_settled_before_the_incident",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_history_ignores_incidents_without_a_labelled_failure",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_burst_is_low_for_a_service_that_always_logs_errors",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_prediction_history_features_never_see_the_labelled_future",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_time_to_failure_tie_is_withheld_not_claimed",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_log_analysis_definition_of_done",
+    "outcome": "passed",
+    "seconds": 0.01
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "kind": "timeseries",
+   "id": "activity",
+   "title": "Activity and High anomalies",
+   "subtitle": "Log lines and error lines per 6h; markers are High-severity anomalies",
+   "points": [
+    {
+     "t": "2005-06-03T18:00:00",
+     "events": 9829,
+     "errors": 40
+    },
+    {
+     "t": "2005-06-04T00:00:00",
+     "events": 4864,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-04T06:00:00",
+     "events": 2086,
+     "errors": 2048
+    },
+    {
+     "t": "2005-06-04T12:00:00",
+     "events": 57,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-04T18:00:00",
+     "events": 190,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-05T00:00:00",
+     "events": 273,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-05T06:00:00",
+     "events": 17603,
+     "errors": 771
+    },
+    {
+     "t": "2005-06-05T12:00:00",
+     "events": 83900,
+     "errors": 3403
+    },
+    {
+     "t": "2005-06-05T18:00:00",
+     "events": 26,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-06T00:00:00",
+     "events": 4,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-06T06:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-06T12:00:00",
+     "events": 13461,
+     "errors": 1
+    },
+    {
+     "t": "2005-06-06T18:00:00",
+     "events": 12025,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-07T00:00:00",
+     "events": 13566,
+     "errors": 4
+    },
+    {
+     "t": "2005-06-07T06:00:00",
+     "events": 409,
+     "errors": 8
+    },
+    {
+     "t": "2005-06-07T12:00:00",
+     "events": 6623,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-07T18:00:00",
+     "events": 18546,
+     "errors": 523
+    },
+    {
+     "t": "2005-06-08T00:00:00",
+     "events": 6346,
+     "errors": 1504
+    },
+    {
+     "t": "2005-06-08T06:00:00",
+     "events": 593,
+     "errors": 123
+    },
+    {
+     "t": "2005-06-08T12:00:00",
+     "events": 2541,
+     "errors": 65
+    },
+    {
+     "t": "2005-06-08T18:00:00",
+     "events": 930,
+     "errors": 4
+    },
+    {
+     "t": "2005-06-09T00:00:00",
+     "events": 7021,
+     "errors": 128
+    },
+    {
+     "t": "2005-06-09T06:00:00",
+     "events": 1815,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-09T12:00:00",
+     "events": 374,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-09T18:00:00",
+     "events": 10505,
+     "errors": 110
+    },
+    {
+     "t": "2005-06-10T00:00:00",
+     "events": 7589,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-10T06:00:00",
+     "events": 57,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-10T12:00:00",
+     "events": 118,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-10T18:00:00",
+     "events": 1249,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-11T00:00:00",
+     "events": 38,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-11T06:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-11T12:00:00",
+     "events": 44,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-11T18:00:00",
+     "events": 15,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-12T00:00:00",
+     "events": 136629,
+     "errors": 136209
+    },
+    {
+     "t": "2005-06-12T06:00:00",
+     "events": 16257,
+     "errors": 15974
+    },
+    {
+     "t": "2005-06-12T12:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-12T18:00:00",
+     "events": 3,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-13T00:00:00",
+     "events": 3136,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-13T06:00:00",
+     "events": 99,
+     "errors": 92
+    },
+    {
+     "t": "2005-06-13T12:00:00",
+     "events": 222,
+     "errors": 63
+    },
+    {
+     "t": "2005-06-13T18:00:00",
+     "events": 3864,
+     "errors": 1028
+    },
+    {
+     "t": "2005-06-14T00:00:00",
+     "events": 32877,
+     "errors": 32776
+    },
+    {
+     "t": "2005-06-14T06:00:00",
+     "events": 7861,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-14T12:00:00",
+     "events": 256241,
+     "errors": 251685
+    },
+    {
+     "t": "2005-06-14T18:00:00",
+     "events": 95090,
+     "errors": 92651
+    },
+    {
+     "t": "2005-06-15T00:00:00",
+     "events": 22370,
+     "errors": 62
+    },
+    {
+     "t": "2005-06-15T06:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-15T12:00:00",
+     "events": 9375,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-15T18:00:00",
+     "events": 4744,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-16T00:00:00",
+     "events": 146,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-16T06:00:00",
+     "events": 12881,
+     "errors": 354
+    },
+    {
+     "t": "2005-06-16T12:00:00",
+     "events": 1095,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-16T18:00:00",
+     "events": 11021,
+     "errors": 2048
+    },
+    {
+     "t": "2005-06-17T00:00:00",
+     "events": 70,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-17T06:00:00",
+     "events": 229,
+     "errors": 123
+    },
+    {
+     "t": "2005-06-17T12:00:00",
+     "events": 133,
+     "errors": 30
+    },
+    {
+     "t": "2005-06-17T18:00:00",
+     "events": 144,
+     "errors": 4
+    },
+    {
+     "t": "2005-06-18T00:00:00",
+     "events": 3796,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-18T06:00:00",
+     "events": 48,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-18T12:00:00",
+     "events": 1326,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-18T18:00:00",
+     "events": 11,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-19T00:00:00",
+     "events": 3916,
+     "errors": 1
+    },
+    {
+     "t": "2005-06-19T06:00:00",
+     "events": 3213,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-19T12:00:00",
+     "events": 7,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-19T18:00:00",
+     "events": 139,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-20T06:00:00",
+     "events": 1038,
+     "errors": 814
+    },
+    {
+     "t": "2005-06-20T12:00:00",
+     "events": 848,
+     "errors": 322
+    },
+    {
+     "t": "2005-06-20T18:00:00",
+     "events": 19105,
+     "errors": 1350
+    },
+    {
+     "t": "2005-06-21T00:00:00",
+     "events": 2833,
+     "errors": 256
+    },
+    {
+     "t": "2005-06-21T06:00:00",
+     "events": 179,
+     "errors": 123
+    },
+    {
+     "t": "2005-06-21T12:00:00",
+     "events": 1690,
+     "errors": 22
+    },
+    {
+     "t": "2005-06-21T18:00:00",
+     "events": 8774,
+     "errors": 16
+    },
+    {
+     "t": "2005-06-22T00:00:00",
+     "events": 1397,
+     "errors": 305
+    },
+    {
+     "t": "2005-06-22T06:00:00",
+     "events": 10,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-22T12:00:00",
+     "events": 1374,
+     "errors": 128
+    },
+    {
+     "t": "2005-06-22T18:00:00",
+     "events": 18810,
+     "errors": 42
+    },
+    {
+     "t": "2005-06-23T00:00:00",
+     "events": 934,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-23T06:00:00",
+     "events": 597,
+     "errors": 352
+    },
+    {
+     "t": "2005-06-23T12:00:00",
+     "events": 2227,
+     "errors": 46
+    },
+    {
+     "t": "2005-06-23T18:00:00",
+     "events": 7208,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-24T00:00:00",
+     "events": 9386,
+     "errors": 24
+    },
+    {
+     "t": "2005-06-24T06:00:00",
+     "events": 88,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-24T12:00:00",
+     "events": 1792,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-24T18:00:00",
+     "events": 953,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-25T00:00:00",
+     "events": 862,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-25T06:00:00",
+     "events": 25497,
+     "errors": 1
+    },
+    {
+     "t": "2005-06-25T12:00:00",
+     "events": 37599,
+     "errors": 1
+    },
+    {
+     "t": "2005-06-25T18:00:00",
+     "events": 32631,
+     "errors": 513
+    },
+    {
+     "t": "2005-06-26T00:00:00",
+     "events": 273,
+     "errors": 2
+    },
+    {
+     "t": "2005-06-26T06:00:00",
+     "events": 6,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-26T12:00:00",
+     "events": 63170,
+     "errors": 512
+    },
+    {
+     "t": "2005-06-26T18:00:00",
+     "events": 1336,
+     "errors": 23
+    },
+    {
+     "t": "2005-06-27T00:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-27T06:00:00",
+     "events": 1133,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-27T12:00:00",
+     "events": 2020,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-27T18:00:00",
+     "events": 4252,
+     "errors": 251
+    },
+    {
+     "t": "2005-06-28T00:00:00",
+     "events": 332,
+     "errors": 96
+    },
+    {
+     "t": "2005-06-28T12:00:00",
+     "events": 4294,
+     "errors": 2639
+    },
+    {
+     "t": "2005-06-28T18:00:00",
+     "events": 3647,
+     "errors": 1439
+    },
+    {
+     "t": "2005-06-29T00:00:00",
+     "events": 530,
+     "errors": 4
+    },
+    {
+     "t": "2005-06-29T06:00:00",
+     "events": 1228,
+     "errors": 1
+    },
+    {
+     "t": "2005-06-29T12:00:00",
+     "events": 882,
+     "errors": 81
+    },
+    {
+     "t": "2005-06-29T18:00:00",
+     "events": 1745,
+     "errors": 3
+    },
+    {
+     "t": "2005-06-30T00:00:00",
+     "events": 49799,
+     "errors": 1
+    },
+    {
+     "t": "2005-06-30T06:00:00",
+     "events": 1521,
+     "errors": 0
+    },
+    {
+     "t": "2005-06-30T12:00:00",
+     "events": 70793,
+     "errors": 129
+    },
+    {
+     "t": "2005-06-30T18:00:00",
+     "events": 5180,
+     "errors": 1071
+    },
+    {
+     "t": "2005-07-01T00:00:00",
+     "events": 3297,
+     "errors": 601
+    },
+    {
+     "t": "2005-07-01T06:00:00",
+     "events": 45957,
+     "errors": 6
+    },
+    {
+     "t": "2005-07-01T12:00:00",
+     "events": 2876,
+     "errors": 580
+    },
+    {
+     "t": "2005-07-01T18:00:00",
+     "events": 48247,
+     "errors": 1274
+    },
+    {
+     "t": "2005-07-02T00:00:00",
+     "events": 46330,
+     "errors": 257
+    },
+    {
+     "t": "2005-07-02T06:00:00",
+     "events": 83,
+     "errors": 48
+    },
+    {
+     "t": "2005-07-02T12:00:00",
+     "events": 547,
+     "errors": 291
+    },
+    {
+     "t": "2005-07-02T18:00:00",
+     "events": 4,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-03T00:00:00",
+     "events": 8534,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-03T06:00:00",
+     "events": 3,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-03T12:00:00",
+     "events": 1195,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-03T18:00:00",
+     "events": 233,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-04T00:00:00",
+     "events": 52516,
+     "errors": 93
+    },
+    {
+     "t": "2005-07-04T06:00:00",
+     "events": 23018,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-04T12:00:00",
+     "events": 37889,
+     "errors": 47
+    },
+    {
+     "t": "2005-07-04T18:00:00",
+     "events": 239,
+     "errors": 8
+    },
+    {
+     "t": "2005-07-05T00:00:00",
+     "events": 67,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-05T06:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-05T12:00:00",
+     "events": 305,
+     "errors": 38
+    },
+    {
+     "t": "2005-07-05T18:00:00",
+     "events": 2185,
+     "errors": 1097
+    },
+    {
+     "t": "2005-07-06T00:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-06T06:00:00",
+     "events": 4,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-06T12:00:00",
+     "events": 2795,
+     "errors": 128
+    },
+    {
+     "t": "2005-07-06T18:00:00",
+     "events": 307,
+     "errors": 97
+    },
+    {
+     "t": "2005-07-07T00:00:00",
+     "events": 191,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-07T06:00:00",
+     "events": 32,
+     "errors": 4
+    },
+    {
+     "t": "2005-07-07T12:00:00",
+     "events": 9962,
+     "errors": 107
+    },
+    {
+     "t": "2005-07-07T18:00:00",
+     "events": 25852,
+     "errors": 66
+    },
+    {
+     "t": "2005-07-08T00:00:00",
+     "events": 26853,
+     "errors": 161
+    },
+    {
+     "t": "2005-07-08T06:00:00",
+     "events": 1127,
+     "errors": 512
+    },
+    {
+     "t": "2005-07-08T12:00:00",
+     "events": 237,
+     "errors": 24
+    },
+    {
+     "t": "2005-07-08T18:00:00",
+     "events": 635,
+     "errors": 388
+    },
+    {
+     "t": "2005-07-09T00:00:00",
+     "events": 145,
+     "errors": 58
+    },
+    {
+     "t": "2005-07-09T06:00:00",
+     "events": 2531,
+     "errors": 1066
+    },
+    {
+     "t": "2005-07-09T12:00:00",
+     "events": 66830,
+     "errors": 724
+    },
+    {
+     "t": "2005-07-09T18:00:00",
+     "events": 177254,
+     "errors": 18
+    },
+    {
+     "t": "2005-07-10T00:00:00",
+     "events": 133078,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-10T06:00:00",
+     "events": 2329,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-10T12:00:00",
+     "events": 33110,
+     "errors": 47
+    },
+    {
+     "t": "2005-07-10T18:00:00",
+     "events": 151,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-11T00:00:00",
+     "events": 250,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-11T06:00:00",
+     "events": 62,
+     "errors": 20
+    },
+    {
+     "t": "2005-07-11T12:00:00",
+     "events": 400,
+     "errors": 30
+    },
+    {
+     "t": "2005-07-11T18:00:00",
+     "events": 2612,
+     "errors": 1399
+    },
+    {
+     "t": "2005-07-12T00:00:00",
+     "events": 822,
+     "errors": 601
+    },
+    {
+     "t": "2005-07-12T06:00:00",
+     "events": 151,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-12T12:00:00",
+     "events": 24685,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-12T18:00:00",
+     "events": 1612,
+     "errors": 48
+    },
+    {
+     "t": "2005-07-13T00:00:00",
+     "events": 408,
+     "errors": 9
+    },
+    {
+     "t": "2005-07-13T06:00:00",
+     "events": 22475,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-13T12:00:00",
+     "events": 24638,
+     "errors": 567
+    },
+    {
+     "t": "2005-07-13T18:00:00",
+     "events": 288,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-14T00:00:00",
+     "events": 151655,
+     "errors": 56
+    },
+    {
+     "t": "2005-07-14T06:00:00",
+     "events": 177,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-14T12:00:00",
+     "events": 782,
+     "errors": 272
+    },
+    {
+     "t": "2005-07-14T18:00:00",
+     "events": 3191,
+     "errors": 1500
+    },
+    {
+     "t": "2005-07-15T00:00:00",
+     "events": 811,
+     "errors": 125
+    },
+    {
+     "t": "2005-07-15T06:00:00",
+     "events": 2184,
+     "errors": 1024
+    },
+    {
+     "t": "2005-07-15T12:00:00",
+     "events": 8214,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-15T18:00:00",
+     "events": 3671,
+     "errors": 1575
+    },
+    {
+     "t": "2005-07-16T00:00:00",
+     "events": 859,
+     "errors": 317
+    },
+    {
+     "t": "2005-07-16T06:00:00",
+     "events": 68798,
+     "errors": 2
+    },
+    {
+     "t": "2005-07-16T12:00:00",
+     "events": 542,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-16T18:00:00",
+     "events": 899,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-17T00:00:00",
+     "events": 216,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-17T06:00:00",
+     "events": 65585,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-17T12:00:00",
+     "events": 82,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-17T18:00:00",
+     "events": 81,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-18T00:00:00",
+     "events": 262,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-18T06:00:00",
+     "events": 7,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-18T12:00:00",
+     "events": 27436,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-18T18:00:00",
+     "events": 3006,
+     "errors": 2589
+    },
+    {
+     "t": "2005-07-19T00:00:00",
+     "events": 1481,
+     "errors": 3
+    },
+    {
+     "t": "2005-07-19T06:00:00",
+     "events": 101,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-19T12:00:00",
+     "events": 854,
+     "errors": 402
+    },
+    {
+     "t": "2005-07-19T18:00:00",
+     "events": 2752,
+     "errors": 1100
+    },
+    {
+     "t": "2005-07-20T00:00:00",
+     "events": 1324,
+     "errors": 743
+    },
+    {
+     "t": "2005-07-20T06:00:00",
+     "events": 228,
+     "errors": 144
+    },
+    {
+     "t": "2005-07-20T12:00:00",
+     "events": 241,
+     "errors": 49
+    },
+    {
+     "t": "2005-07-20T18:00:00",
+     "events": 57856,
+     "errors": 9
+    },
+    {
+     "t": "2005-07-21T00:00:00",
+     "events": 8244,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-21T06:00:00",
+     "events": 186,
+     "errors": 20
+    },
+    {
+     "t": "2005-07-21T12:00:00",
+     "events": 297,
+     "errors": 31
+    },
+    {
+     "t": "2005-07-21T18:00:00",
+     "events": 254,
+     "errors": 107
+    },
+    {
+     "t": "2005-07-22T00:00:00",
+     "events": 168,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-22T06:00:00",
+     "events": 35,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-22T12:00:00",
+     "events": 55,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-22T18:00:00",
+     "events": 183,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-23T00:00:00",
+     "events": 474,
+     "errors": 2
+    },
+    {
+     "t": "2005-07-23T06:00:00",
+     "events": 9,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-23T12:00:00",
+     "events": 36757,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-23T18:00:00",
+     "events": 50630,
+     "errors": 2
+    },
+    {
+     "t": "2005-07-24T00:00:00",
+     "events": 113161,
+     "errors": 48
+    },
+    {
+     "t": "2005-07-24T06:00:00",
+     "events": 252,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-24T12:00:00",
+     "events": 161,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-24T18:00:00",
+     "events": 493,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-25T00:00:00",
+     "events": 38218,
+     "errors": 373
+    },
+    {
+     "t": "2005-07-25T06:00:00",
+     "events": 11,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-25T12:00:00",
+     "events": 538,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-25T18:00:00",
+     "events": 4351,
+     "errors": 141
+    },
+    {
+     "t": "2005-07-26T00:00:00",
+     "events": 55,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-26T06:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-26T12:00:00",
+     "events": 2559,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-26T18:00:00",
+     "events": 4752,
+     "errors": 307
+    },
+    {
+     "t": "2005-07-27T00:00:00",
+     "events": 48436,
+     "errors": 47
+    },
+    {
+     "t": "2005-07-27T06:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-27T12:00:00",
+     "events": 266,
+     "errors": 48
+    },
+    {
+     "t": "2005-07-27T18:00:00",
+     "events": 3102,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-28T00:00:00",
+     "events": 863,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-28T06:00:00",
+     "events": 576,
+     "errors": 46
+    },
+    {
+     "t": "2005-07-28T12:00:00",
+     "events": 399,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-28T18:00:00",
+     "events": 115930,
+     "errors": 5
+    },
+    {
+     "t": "2005-07-29T06:00:00",
+     "events": 865,
+     "errors": 512
+    },
+    {
+     "t": "2005-07-29T12:00:00",
+     "events": 45,
+     "errors": 3
+    },
+    {
+     "t": "2005-07-30T00:00:00",
+     "events": 9,
+     "errors": 1
+    },
+    {
+     "t": "2005-07-30T18:00:00",
+     "events": 36,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-31T00:00:00",
+     "events": 31,
+     "errors": 0
+    },
+    {
+     "t": "2005-07-31T06:00:00",
+     "events": 108,
+     "errors": 27
+    },
+    {
+     "t": "2005-07-31T18:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-02T18:00:00",
+     "events": 5028,
+     "errors": 2045
+    },
+    {
+     "t": "2005-08-03T00:00:00",
+     "events": 15989,
+     "errors": 7621
+    },
+    {
+     "t": "2005-08-03T06:00:00",
+     "events": 4150,
+     "errors": 1560
+    },
+    {
+     "t": "2005-08-03T12:00:00",
+     "events": 42,
+     "errors": 14
+    },
+    {
+     "t": "2005-08-03T18:00:00",
+     "events": 22452,
+     "errors": 21233
+    },
+    {
+     "t": "2005-08-04T00:00:00",
+     "events": 310,
+     "errors": 266
+    },
+    {
+     "t": "2005-08-04T12:00:00",
+     "events": 7910,
+     "errors": 2852
+    },
+    {
+     "t": "2005-08-04T18:00:00",
+     "events": 10870,
+     "errors": 6520
+    },
+    {
+     "t": "2005-08-05T00:00:00",
+     "events": 601,
+     "errors": 423
+    },
+    {
+     "t": "2005-08-05T06:00:00",
+     "events": 1903,
+     "errors": 2
+    },
+    {
+     "t": "2005-08-05T12:00:00",
+     "events": 753,
+     "errors": 234
+    },
+    {
+     "t": "2005-08-05T18:00:00",
+     "events": 1150,
+     "errors": 808
+    },
+    {
+     "t": "2005-08-06T00:00:00",
+     "events": 1351,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-06T12:00:00",
+     "events": 279,
+     "errors": 273
+    },
+    {
+     "t": "2005-08-06T18:00:00",
+     "events": 584,
+     "errors": 230
+    },
+    {
+     "t": "2005-08-07T00:00:00",
+     "events": 230,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-07T06:00:00",
+     "events": 1325,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-07T12:00:00",
+     "events": 104,
+     "errors": 57
+    },
+    {
+     "t": "2005-08-07T18:00:00",
+     "events": 830,
+     "errors": 67
+    },
+    {
+     "t": "2005-08-08T00:00:00",
+     "events": 1067,
+     "errors": 767
+    },
+    {
+     "t": "2005-08-08T06:00:00",
+     "events": 641,
+     "errors": 45
+    },
+    {
+     "t": "2005-08-08T18:00:00",
+     "events": 1112,
+     "errors": 379
+    },
+    {
+     "t": "2005-08-09T00:00:00",
+     "events": 377,
+     "errors": 160
+    },
+    {
+     "t": "2005-08-09T06:00:00",
+     "events": 319,
+     "errors": 23
+    },
+    {
+     "t": "2005-08-09T12:00:00",
+     "events": 7564,
+     "errors": 2455
+    },
+    {
+     "t": "2005-08-09T18:00:00",
+     "events": 4110,
+     "errors": 2424
+    },
+    {
+     "t": "2005-08-10T00:00:00",
+     "events": 2227,
+     "errors": 48
+    },
+    {
+     "t": "2005-08-10T06:00:00",
+     "events": 3241,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-10T12:00:00",
+     "events": 2388,
+     "errors": 3
+    },
+    {
+     "t": "2005-08-10T18:00:00",
+     "events": 1612,
+     "errors": 262
+    },
+    {
+     "t": "2005-08-11T00:00:00",
+     "events": 354,
+     "errors": 16
+    },
+    {
+     "t": "2005-08-11T06:00:00",
+     "events": 2079,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-11T12:00:00",
+     "events": 1332,
+     "errors": 100
+    },
+    {
+     "t": "2005-08-11T18:00:00",
+     "events": 8,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-12T00:00:00",
+     "events": 670,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-12T12:00:00",
+     "events": 774,
+     "errors": 62
+    },
+    {
+     "t": "2005-08-12T18:00:00",
+     "events": 37,
+     "errors": 18
+    },
+    {
+     "t": "2005-08-13T00:00:00",
+     "events": 2997,
+     "errors": 2846
+    },
+    {
+     "t": "2005-08-13T06:00:00",
+     "events": 22678,
+     "errors": 22599
+    },
+    {
+     "t": "2005-08-13T12:00:00",
+     "events": 321,
+     "errors": 199
+    },
+    {
+     "t": "2005-08-13T18:00:00",
+     "events": 3211,
+     "errors": 3072
+    },
+    {
+     "t": "2005-08-14T00:00:00",
+     "events": 1924,
+     "errors": 777
+    },
+    {
+     "t": "2005-08-14T12:00:00",
+     "events": 67,
+     "errors": 30
+    },
+    {
+     "t": "2005-08-14T18:00:00",
+     "events": 1215,
+     "errors": 175
+    },
+    {
+     "t": "2005-08-15T00:00:00",
+     "events": 446,
+     "errors": 407
+    },
+    {
+     "t": "2005-08-15T06:00:00",
+     "events": 693,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-15T12:00:00",
+     "events": 706,
+     "errors": 553
+    },
+    {
+     "t": "2005-08-15T18:00:00",
+     "events": 2072,
+     "errors": 1026
+    },
+    {
+     "t": "2005-08-16T00:00:00",
+     "events": 959,
+     "errors": 837
+    },
+    {
+     "t": "2005-08-16T06:00:00",
+     "events": 1938,
+     "errors": 1934
+    },
+    {
+     "t": "2005-08-16T12:00:00",
+     "events": 111,
+     "errors": 4
+    },
+    {
+     "t": "2005-08-16T18:00:00",
+     "events": 147,
+     "errors": 52
+    },
+    {
+     "t": "2005-08-17T00:00:00",
+     "events": 672,
+     "errors": 423
+    },
+    {
+     "t": "2005-08-17T06:00:00",
+     "events": 3125,
+     "errors": 3092
+    },
+    {
+     "t": "2005-08-17T12:00:00",
+     "events": 127,
+     "errors": 71
+    },
+    {
+     "t": "2005-08-17T18:00:00",
+     "events": 4233,
+     "errors": 2130
+    },
+    {
+     "t": "2005-08-18T00:00:00",
+     "events": 611,
+     "errors": 504
+    },
+    {
+     "t": "2005-08-18T06:00:00",
+     "events": 1809,
+     "errors": 1755
+    },
+    {
+     "t": "2005-08-18T12:00:00",
+     "events": 205,
+     "errors": 12
+    },
+    {
+     "t": "2005-08-18T18:00:00",
+     "events": 3189,
+     "errors": 2
+    },
+    {
+     "t": "2005-08-19T00:00:00",
+     "events": 98,
+     "errors": 76
+    },
+    {
+     "t": "2005-08-19T12:00:00",
+     "events": 56,
+     "errors": 32
+    },
+    {
+     "t": "2005-08-19T18:00:00",
+     "events": 1039,
+     "errors": 1026
+    },
+    {
+     "t": "2005-08-20T00:00:00",
+     "events": 1148,
+     "errors": 1024
+    },
+    {
+     "t": "2005-08-20T06:00:00",
+     "events": 131,
+     "errors": 12
+    },
+    {
+     "t": "2005-08-20T12:00:00",
+     "events": 2670,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-20T18:00:00",
+     "events": 2502,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-21T00:00:00",
+     "events": 480,
+     "errors": 380
+    },
+    {
+     "t": "2005-08-21T06:00:00",
+     "events": 1430,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-21T12:00:00",
+     "events": 242,
+     "errors": 54
+    },
+    {
+     "t": "2005-08-21T18:00:00",
+     "events": 571,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-22T00:00:00",
+     "events": 819,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-22T06:00:00",
+     "events": 1175,
+     "errors": 330
+    },
+    {
+     "t": "2005-08-22T12:00:00",
+     "events": 7565,
+     "errors": 5661
+    },
+    {
+     "t": "2005-08-22T18:00:00",
+     "events": 10697,
+     "errors": 1039
+    },
+    {
+     "t": "2005-08-23T00:00:00",
+     "events": 128,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-23T06:00:00",
+     "events": 3135,
+     "errors": 3093
+    },
+    {
+     "t": "2005-08-23T12:00:00",
+     "events": 3199,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-23T18:00:00",
+     "events": 7,
+     "errors": 5
+    },
+    {
+     "t": "2005-08-24T00:00:00",
+     "events": 1947,
+     "errors": 1856
+    },
+    {
+     "t": "2005-08-24T06:00:00",
+     "events": 1322,
+     "errors": 1319
+    },
+    {
+     "t": "2005-08-24T12:00:00",
+     "events": 127,
+     "errors": 56
+    },
+    {
+     "t": "2005-08-24T18:00:00",
+     "events": 27,
+     "errors": 1
+    },
+    {
+     "t": "2005-08-25T00:00:00",
+     "events": 277,
+     "errors": 183
+    },
+    {
+     "t": "2005-08-25T06:00:00",
+     "events": 193,
+     "errors": 148
+    },
+    {
+     "t": "2005-08-25T12:00:00",
+     "events": 306,
+     "errors": 177
+    },
+    {
+     "t": "2005-08-25T18:00:00",
+     "events": 129,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-26T00:00:00",
+     "events": 734,
+     "errors": 670
+    },
+    {
+     "t": "2005-08-26T06:00:00",
+     "events": 169,
+     "errors": 46
+    },
+    {
+     "t": "2005-08-26T12:00:00",
+     "events": 382,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-26T18:00:00",
+     "events": 92161,
+     "errors": 4
+    },
+    {
+     "t": "2005-08-27T00:00:00",
+     "events": 2022,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-27T06:00:00",
+     "events": 298,
+     "errors": 11
+    },
+    {
+     "t": "2005-08-27T12:00:00",
+     "events": 999,
+     "errors": 1
+    },
+    {
+     "t": "2005-08-27T18:00:00",
+     "events": 337,
+     "errors": 18
+    },
+    {
+     "t": "2005-08-28T00:00:00",
+     "events": 492,
+     "errors": 101
+    },
+    {
+     "t": "2005-08-28T06:00:00",
+     "events": 89612,
+     "errors": 2
+    },
+    {
+     "t": "2005-08-28T12:00:00",
+     "events": 677,
+     "errors": 1
+    },
+    {
+     "t": "2005-08-28T18:00:00",
+     "events": 7,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-29T00:00:00",
+     "events": 917,
+     "errors": 140
+    },
+    {
+     "t": "2005-08-29T06:00:00",
+     "events": 240,
+     "errors": 233
+    },
+    {
+     "t": "2005-08-29T12:00:00",
+     "events": 1702,
+     "errors": 1634
+    },
+    {
+     "t": "2005-08-29T18:00:00",
+     "events": 830,
+     "errors": 393
+    },
+    {
+     "t": "2005-08-30T00:00:00",
+     "events": 2464,
+     "errors": 0
+    },
+    {
+     "t": "2005-08-30T06:00:00",
+     "events": 554,
+     "errors": 29
+    },
+    {
+     "t": "2005-08-30T12:00:00",
+     "events": 653,
+     "errors": 2
+    },
+    {
+     "t": "2005-08-30T18:00:00",
+     "events": 795,
+     "errors": 32
+    },
+    {
+     "t": "2005-08-31T00:00:00",
+     "events": 1295,
+     "errors": 4
+    },
+    {
+     "t": "2005-08-31T06:00:00",
+     "events": 2203,
+     "errors": 707
+    },
+    {
+     "t": "2005-08-31T12:00:00",
+     "events": 220,
+     "errors": 1
+    },
+    {
+     "t": "2005-08-31T18:00:00",
+     "events": 33,
+     "errors": 1
+    },
+    {
+     "t": "2005-09-01T00:00:00",
+     "events": 1906,
+     "errors": 1851
+    },
+    {
+     "t": "2005-09-01T06:00:00",
+     "events": 2581,
+     "errors": 2454
+    },
+    {
+     "t": "2005-09-01T12:00:00",
+     "events": 1567,
+     "errors": 168
+    },
+    {
+     "t": "2005-09-01T18:00:00",
+     "events": 185,
+     "errors": 64
+    },
+    {
+     "t": "2005-09-02T00:00:00",
+     "events": 84,
+     "errors": 15
+    },
+    {
+     "t": "2005-09-02T06:00:00",
+     "events": 115,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-02T12:00:00",
+     "events": 5162,
+     "errors": 5039
+    },
+    {
+     "t": "2005-09-02T18:00:00",
+     "events": 5662,
+     "errors": 4056
+    },
+    {
+     "t": "2005-09-03T00:00:00",
+     "events": 510,
+     "errors": 340
+    },
+    {
+     "t": "2005-09-03T06:00:00",
+     "events": 1143,
+     "errors": 574
+    },
+    {
+     "t": "2005-09-03T12:00:00",
+     "events": 1268,
+     "errors": 1216
+    },
+    {
+     "t": "2005-09-03T18:00:00",
+     "events": 3369,
+     "errors": 3200
+    },
+    {
+     "t": "2005-09-04T00:00:00",
+     "events": 281,
+     "errors": 144
+    },
+    {
+     "t": "2005-09-04T06:00:00",
+     "events": 1341,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-04T12:00:00",
+     "events": 252,
+     "errors": 162
+    },
+    {
+     "t": "2005-09-04T18:00:00",
+     "events": 1702,
+     "errors": 1655
+    },
+    {
+     "t": "2005-09-05T00:00:00",
+     "events": 2289,
+     "errors": 1950
+    },
+    {
+     "t": "2005-09-05T12:00:00",
+     "events": 15,
+     "errors": 10
+    },
+    {
+     "t": "2005-09-05T18:00:00",
+     "events": 2113,
+     "errors": 1866
+    },
+    {
+     "t": "2005-09-06T06:00:00",
+     "events": 84,
+     "errors": 33
+    },
+    {
+     "t": "2005-09-06T12:00:00",
+     "events": 661,
+     "errors": 442
+    },
+    {
+     "t": "2005-09-06T18:00:00",
+     "events": 2042,
+     "errors": 1805
+    },
+    {
+     "t": "2005-09-07T00:00:00",
+     "events": 1558,
+     "errors": 1457
+    },
+    {
+     "t": "2005-09-07T06:00:00",
+     "events": 1191,
+     "errors": 22
+    },
+    {
+     "t": "2005-09-07T12:00:00",
+     "events": 3284,
+     "errors": 931
+    },
+    {
+     "t": "2005-09-07T18:00:00",
+     "events": 99,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-08T00:00:00",
+     "events": 117,
+     "errors": 70
+    },
+    {
+     "t": "2005-09-08T06:00:00",
+     "events": 1707,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-08T12:00:00",
+     "events": 2964,
+     "errors": 2728
+    },
+    {
+     "t": "2005-09-08T18:00:00",
+     "events": 2329,
+     "errors": 1903
+    },
+    {
+     "t": "2005-09-09T00:00:00",
+     "events": 98,
+     "errors": 19
+    },
+    {
+     "t": "2005-09-09T06:00:00",
+     "events": 500,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-09T12:00:00",
+     "events": 1197,
+     "errors": 32
+    },
+    {
+     "t": "2005-09-09T18:00:00",
+     "events": 91,
+     "errors": 53
+    },
+    {
+     "t": "2005-09-10T00:00:00",
+     "events": 4253,
+     "errors": 4142
+    },
+    {
+     "t": "2005-09-10T06:00:00",
+     "events": 1293,
+     "errors": 1082
+    },
+    {
+     "t": "2005-09-10T12:00:00",
+     "events": 131,
+     "errors": 8
+    },
+    {
+     "t": "2005-09-10T18:00:00",
+     "events": 916,
+     "errors": 2
+    },
+    {
+     "t": "2005-09-11T00:00:00",
+     "events": 234,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-11T06:00:00",
+     "events": 2969,
+     "errors": 2849
+    },
+    {
+     "t": "2005-09-11T12:00:00",
+     "events": 205,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-11T18:00:00",
+     "events": 792,
+     "errors": 720
+    },
+    {
+     "t": "2005-09-12T00:00:00",
+     "events": 579,
+     "errors": 151
+    },
+    {
+     "t": "2005-09-12T06:00:00",
+     "events": 881,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-12T12:00:00",
+     "events": 1472,
+     "errors": 1361
+    },
+    {
+     "t": "2005-09-12T18:00:00",
+     "events": 107,
+     "errors": 21
+    },
+    {
+     "t": "2005-09-13T00:00:00",
+     "events": 511,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-13T06:00:00",
+     "events": 1512,
+     "errors": 1059
+    },
+    {
+     "t": "2005-09-13T12:00:00",
+     "events": 1957,
+     "errors": 1596
+    },
+    {
+     "t": "2005-09-13T18:00:00",
+     "events": 951,
+     "errors": 893
+    },
+    {
+     "t": "2005-09-14T00:00:00",
+     "events": 9,
+     "errors": 9
+    },
+    {
+     "t": "2005-09-14T12:00:00",
+     "events": 84,
+     "errors": 10
+    },
+    {
+     "t": "2005-09-14T18:00:00",
+     "events": 399,
+     "errors": 31
+    },
+    {
+     "t": "2005-09-15T00:00:00",
+     "events": 58,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-15T06:00:00",
+     "events": 38,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-15T12:00:00",
+     "events": 571,
+     "errors": 389
+    },
+    {
+     "t": "2005-09-15T18:00:00",
+     "events": 479,
+     "errors": 423
+    },
+    {
+     "t": "2005-09-16T00:00:00",
+     "events": 60,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-16T06:00:00",
+     "events": 69,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-16T12:00:00",
+     "events": 284,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-16T18:00:00",
+     "events": 310,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-17T00:00:00",
+     "events": 889,
+     "errors": 859
+    },
+    {
+     "t": "2005-09-17T06:00:00",
+     "events": 141,
+     "errors": 46
+    },
+    {
+     "t": "2005-09-17T12:00:00",
+     "events": 3033,
+     "errors": 1308
+    },
+    {
+     "t": "2005-09-17T18:00:00",
+     "events": 398,
+     "errors": 199
+    },
+    {
+     "t": "2005-09-18T00:00:00",
+     "events": 206,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-18T06:00:00",
+     "events": 2084,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-18T12:00:00",
+     "events": 23,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-18T18:00:00",
+     "events": 2751,
+     "errors": 256
+    },
+    {
+     "t": "2005-09-19T00:00:00",
+     "events": 776,
+     "errors": 768
+    },
+    {
+     "t": "2005-09-19T06:00:00",
+     "events": 38,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-19T12:00:00",
+     "events": 1197,
+     "errors": 1034
+    },
+    {
+     "t": "2005-09-19T18:00:00",
+     "events": 2265,
+     "errors": 1794
+    },
+    {
+     "t": "2005-09-20T00:00:00",
+     "events": 216,
+     "errors": 91
+    },
+    {
+     "t": "2005-09-20T06:00:00",
+     "events": 103,
+     "errors": 32
+    },
+    {
+     "t": "2005-09-20T12:00:00",
+     "events": 878,
+     "errors": 18
+    },
+    {
+     "t": "2005-09-20T18:00:00",
+     "events": 74963,
+     "errors": 68779
+    },
+    {
+     "t": "2005-09-21T00:00:00",
+     "events": 24083,
+     "errors": 23791
+    },
+    {
+     "t": "2005-09-21T06:00:00",
+     "events": 408,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-21T12:00:00",
+     "events": 1272,
+     "errors": 46
+    },
+    {
+     "t": "2005-09-21T18:00:00",
+     "events": 573,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-22T00:00:00",
+     "events": 975,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-22T06:00:00",
+     "events": 58,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-22T12:00:00",
+     "events": 38,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-22T18:00:00",
+     "events": 43,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-23T00:00:00",
+     "events": 861,
+     "errors": 1
+    },
+    {
+     "t": "2005-09-23T06:00:00",
+     "events": 1132,
+     "errors": 71
+    },
+    {
+     "t": "2005-09-23T12:00:00",
+     "events": 833,
+     "errors": 74
+    },
+    {
+     "t": "2005-09-23T18:00:00",
+     "events": 742,
+     "errors": 48
+    },
+    {
+     "t": "2005-09-24T00:00:00",
+     "events": 388,
+     "errors": 72
+    },
+    {
+     "t": "2005-09-24T06:00:00",
+     "events": 467,
+     "errors": 22
+    },
+    {
+     "t": "2005-09-24T12:00:00",
+     "events": 1022,
+     "errors": 111
+    },
+    {
+     "t": "2005-09-24T18:00:00",
+     "events": 374,
+     "errors": 1
+    },
+    {
+     "t": "2005-09-25T00:00:00",
+     "events": 909,
+     "errors": 69
+    },
+    {
+     "t": "2005-09-25T06:00:00",
+     "events": 728,
+     "errors": 13
+    },
+    {
+     "t": "2005-09-25T12:00:00",
+     "events": 917,
+     "errors": 26
+    },
+    {
+     "t": "2005-09-25T18:00:00",
+     "events": 860,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-26T00:00:00",
+     "events": 754,
+     "errors": 138
+    },
+    {
+     "t": "2005-09-26T06:00:00",
+     "events": 169,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-26T12:00:00",
+     "events": 601,
+     "errors": 46
+    },
+    {
+     "t": "2005-09-26T18:00:00",
+     "events": 268,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-27T00:00:00",
+     "events": 1130,
+     "errors": 517
+    },
+    {
+     "t": "2005-09-27T12:00:00",
+     "events": 260,
+     "errors": 3
+    },
+    {
+     "t": "2005-09-27T18:00:00",
+     "events": 3599,
+     "errors": 1024
+    },
+    {
+     "t": "2005-09-28T00:00:00",
+     "events": 1659,
+     "errors": 200
+    },
+    {
+     "t": "2005-09-28T12:00:00",
+     "events": 10,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-28T18:00:00",
+     "events": 514,
+     "errors": 46
+    },
+    {
+     "t": "2005-09-29T00:00:00",
+     "events": 3096,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-29T06:00:00",
+     "events": 2105,
+     "errors": 2105
+    },
+    {
+     "t": "2005-09-29T12:00:00",
+     "events": 1085,
+     "errors": 1056
+    },
+    {
+     "t": "2005-09-29T18:00:00",
+     "events": 4104,
+     "errors": 2234
+    },
+    {
+     "t": "2005-09-30T00:00:00",
+     "events": 824,
+     "errors": 0
+    },
+    {
+     "t": "2005-09-30T06:00:00",
+     "events": 1580,
+     "errors": 689
+    },
+    {
+     "t": "2005-09-30T12:00:00",
+     "events": 1207,
+     "errors": 2
+    },
+    {
+     "t": "2005-09-30T18:00:00",
+     "events": 2333,
+     "errors": 928
+    },
+    {
+     "t": "2005-10-01T00:00:00",
+     "events": 14,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-01T12:00:00",
+     "events": 1065,
+     "errors": 1025
+    },
+    {
+     "t": "2005-10-01T18:00:00",
+     "events": 233,
+     "errors": 124
+    },
+    {
+     "t": "2005-10-02T00:00:00",
+     "events": 60,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-02T12:00:00",
+     "events": 2437,
+     "errors": 1337
+    },
+    {
+     "t": "2005-10-02T18:00:00",
+     "events": 305,
+     "errors": 106
+    },
+    {
+     "t": "2005-10-03T00:00:00",
+     "events": 15,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-03T06:00:00",
+     "events": 21,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-03T12:00:00",
+     "events": 1339,
+     "errors": 674
+    },
+    {
+     "t": "2005-10-03T18:00:00",
+     "events": 3711,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-04T00:00:00",
+     "events": 562,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-04T06:00:00",
+     "events": 17,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-04T12:00:00",
+     "events": 2458,
+     "errors": 207
+    },
+    {
+     "t": "2005-10-04T18:00:00",
+     "events": 1341,
+     "errors": 76
+    },
+    {
+     "t": "2005-10-05T06:00:00",
+     "events": 6017,
+     "errors": 5120
+    },
+    {
+     "t": "2005-10-05T12:00:00",
+     "events": 980,
+     "errors": 12
+    },
+    {
+     "t": "2005-10-05T18:00:00",
+     "events": 1522,
+     "errors": 1085
+    },
+    {
+     "t": "2005-10-06T06:00:00",
+     "events": 476,
+     "errors": 312
+    },
+    {
+     "t": "2005-10-06T12:00:00",
+     "events": 2058,
+     "errors": 141
+    },
+    {
+     "t": "2005-10-06T18:00:00",
+     "events": 1252,
+     "errors": 1025
+    },
+    {
+     "t": "2005-10-07T00:00:00",
+     "events": 65,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-07T06:00:00",
+     "events": 88,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-07T12:00:00",
+     "events": 1227,
+     "errors": 25
+    },
+    {
+     "t": "2005-10-07T18:00:00",
+     "events": 677,
+     "errors": 103
+    },
+    {
+     "t": "2005-10-08T00:00:00",
+     "events": 1412,
+     "errors": 14
+    },
+    {
+     "t": "2005-10-08T06:00:00",
+     "events": 8,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-08T12:00:00",
+     "events": 33,
+     "errors": 21
+    },
+    {
+     "t": "2005-10-08T18:00:00",
+     "events": 889,
+     "errors": 43
+    },
+    {
+     "t": "2005-10-09T00:00:00",
+     "events": 1709,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-09T06:00:00",
+     "events": 817,
+     "errors": 43
+    },
+    {
+     "t": "2005-10-09T12:00:00",
+     "events": 513,
+     "errors": 46
+    },
+    {
+     "t": "2005-10-09T18:00:00",
+     "events": 477,
+     "errors": 20
+    },
+    {
+     "t": "2005-10-10T00:00:00",
+     "events": 5,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-10T06:00:00",
+     "events": 1686,
+     "errors": 537
+    },
+    {
+     "t": "2005-10-10T12:00:00",
+     "events": 2207,
+     "errors": 1267
+    },
+    {
+     "t": "2005-10-10T18:00:00",
+     "events": 1064,
+     "errors": 1035
+    },
+    {
+     "t": "2005-10-11T06:00:00",
+     "events": 21,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-11T12:00:00",
+     "events": 238,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-11T18:00:00",
+     "events": 666,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-12T00:00:00",
+     "events": 295,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-12T06:00:00",
+     "events": 391,
+     "errors": 13
+    },
+    {
+     "t": "2005-10-12T12:00:00",
+     "events": 448,
+     "errors": 30
+    },
+    {
+     "t": "2005-10-12T18:00:00",
+     "events": 3175,
+     "errors": 46
+    },
+    {
+     "t": "2005-10-13T00:00:00",
+     "events": 3473,
+     "errors": 2048
+    },
+    {
+     "t": "2005-10-13T06:00:00",
+     "events": 556,
+     "errors": 23
+    },
+    {
+     "t": "2005-10-13T12:00:00",
+     "events": 3221,
+     "errors": 3075
+    },
+    {
+     "t": "2005-10-13T18:00:00",
+     "events": 632,
+     "errors": 57
+    },
+    {
+     "t": "2005-10-14T00:00:00",
+     "events": 47,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-14T06:00:00",
+     "events": 4977,
+     "errors": 866
+    },
+    {
+     "t": "2005-10-14T12:00:00",
+     "events": 989,
+     "errors": 580
+    },
+    {
+     "t": "2005-10-14T18:00:00",
+     "events": 100,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-15T00:00:00",
+     "events": 1849,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-15T06:00:00",
+     "events": 8,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-15T12:00:00",
+     "events": 4026,
+     "errors": 2050
+    },
+    {
+     "t": "2005-10-15T18:00:00",
+     "events": 1029,
+     "errors": 770
+    },
+    {
+     "t": "2005-10-16T00:00:00",
+     "events": 1635,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-16T06:00:00",
+     "events": 1622,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-16T12:00:00",
+     "events": 1128,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-16T18:00:00",
+     "events": 3022,
+     "errors": 945
+    },
+    {
+     "t": "2005-10-17T00:00:00",
+     "events": 17,
+     "errors": 2
+    },
+    {
+     "t": "2005-10-17T06:00:00",
+     "events": 6319,
+     "errors": 1077
+    },
+    {
+     "t": "2005-10-17T12:00:00",
+     "events": 10000,
+     "errors": 30
+    },
+    {
+     "t": "2005-10-17T18:00:00",
+     "events": 317,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-18T00:00:00",
+     "events": 1392,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-18T06:00:00",
+     "events": 128,
+     "errors": 4
+    },
+    {
+     "t": "2005-10-18T12:00:00",
+     "events": 854,
+     "errors": 243
+    },
+    {
+     "t": "2005-10-18T18:00:00",
+     "events": 853,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-19T00:00:00",
+     "events": 1013,
+     "errors": 3
+    },
+    {
+     "t": "2005-10-19T06:00:00",
+     "events": 302,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-19T12:00:00",
+     "events": 810,
+     "errors": 58
+    },
+    {
+     "t": "2005-10-19T18:00:00",
+     "events": 1131,
+     "errors": 560
+    },
+    {
+     "t": "2005-10-20T00:00:00",
+     "events": 374,
+     "errors": 14
+    },
+    {
+     "t": "2005-10-20T06:00:00",
+     "events": 407,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-20T12:00:00",
+     "events": 1189,
+     "errors": 1025
+    },
+    {
+     "t": "2005-10-20T18:00:00",
+     "events": 82,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-21T00:00:00",
+     "events": 3170,
+     "errors": 3
+    },
+    {
+     "t": "2005-10-21T06:00:00",
+     "events": 2105,
+     "errors": 467
+    },
+    {
+     "t": "2005-10-21T12:00:00",
+     "events": 2728,
+     "errors": 1581
+    },
+    {
+     "t": "2005-10-21T18:00:00",
+     "events": 1643,
+     "errors": 1400
+    },
+    {
+     "t": "2005-10-22T00:00:00",
+     "events": 86,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-22T06:00:00",
+     "events": 270,
+     "errors": 78
+    },
+    {
+     "t": "2005-10-22T12:00:00",
+     "events": 1029,
+     "errors": 92
+    },
+    {
+     "t": "2005-10-22T18:00:00",
+     "events": 857,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-23T00:00:00",
+     "events": 811,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-23T06:00:00",
+     "events": 765,
+     "errors": 62
+    },
+    {
+     "t": "2005-10-23T12:00:00",
+     "events": 2847,
+     "errors": 2108
+    },
+    {
+     "t": "2005-10-23T18:00:00",
+     "events": 262,
+     "errors": 82
+    },
+    {
+     "t": "2005-10-24T00:00:00",
+     "events": 1516,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-24T06:00:00",
+     "events": 885,
+     "errors": 524
+    },
+    {
+     "t": "2005-10-24T12:00:00",
+     "events": 1742,
+     "errors": 1024
+    },
+    {
+     "t": "2005-10-24T18:00:00",
+     "events": 484,
+     "errors": 36
+    },
+    {
+     "t": "2005-10-25T00:00:00",
+     "events": 582,
+     "errors": 56
+    },
+    {
+     "t": "2005-10-25T06:00:00",
+     "events": 540,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-25T12:00:00",
+     "events": 3226,
+     "errors": 2086
+    },
+    {
+     "t": "2005-10-25T18:00:00",
+     "events": 1147,
+     "errors": 26
+    },
+    {
+     "t": "2005-10-26T00:00:00",
+     "events": 14,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-26T06:00:00",
+     "events": 603,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-26T12:00:00",
+     "events": 118,
+     "errors": 2
+    },
+    {
+     "t": "2005-10-26T18:00:00",
+     "events": 197,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-27T00:00:00",
+     "events": 64,
+     "errors": 53
+    },
+    {
+     "t": "2005-10-27T06:00:00",
+     "events": 432,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-27T12:00:00",
+     "events": 733,
+     "errors": 240
+    },
+    {
+     "t": "2005-10-27T18:00:00",
+     "events": 983,
+     "errors": 674
+    },
+    {
+     "t": "2005-10-28T00:00:00",
+     "events": 635,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-28T06:00:00",
+     "events": 626,
+     "errors": 46
+    },
+    {
+     "t": "2005-10-28T12:00:00",
+     "events": 1207,
+     "errors": 4
+    },
+    {
+     "t": "2005-10-28T18:00:00",
+     "events": 2305,
+     "errors": 2141
+    },
+    {
+     "t": "2005-10-29T00:00:00",
+     "events": 68,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-29T06:00:00",
+     "events": 728,
+     "errors": 284
+    },
+    {
+     "t": "2005-10-29T12:00:00",
+     "events": 337,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-29T18:00:00",
+     "events": 2672,
+     "errors": 1774
+    },
+    {
+     "t": "2005-10-30T00:00:00",
+     "events": 1400,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-30T06:00:00",
+     "events": 606,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-30T12:00:00",
+     "events": 4647,
+     "errors": 1024
+    },
+    {
+     "t": "2005-10-30T18:00:00",
+     "events": 1302,
+     "errors": 1060
+    },
+    {
+     "t": "2005-10-31T00:00:00",
+     "events": 260,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-31T06:00:00",
+     "events": 211,
+     "errors": 0
+    },
+    {
+     "t": "2005-10-31T12:00:00",
+     "events": 8097,
+     "errors": 1
+    },
+    {
+     "t": "2005-10-31T18:00:00",
+     "events": 196,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-01T00:00:00",
+     "events": 535,
+     "errors": 93
+    },
+    {
+     "t": "2005-11-01T06:00:00",
+     "events": 951,
+     "errors": 92
+    },
+    {
+     "t": "2005-11-01T12:00:00",
+     "events": 3080,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-01T18:00:00",
+     "events": 215,
+     "errors": 1
+    },
+    {
+     "t": "2005-11-02T00:00:00",
+     "events": 233,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-02T06:00:00",
+     "events": 205,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-02T12:00:00",
+     "events": 236,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-02T18:00:00",
+     "events": 1671,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-03T00:00:00",
+     "events": 313,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-03T06:00:00",
+     "events": 1467,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-03T12:00:00",
+     "events": 6136,
+     "errors": 4996
+    },
+    {
+     "t": "2005-11-03T18:00:00",
+     "events": 154779,
+     "errors": 589
+    },
+    {
+     "t": "2005-11-04T00:00:00",
+     "events": 38646,
+     "errors": 69
+    },
+    {
+     "t": "2005-11-04T06:00:00",
+     "events": 13,
+     "errors": 1
+    },
+    {
+     "t": "2005-11-04T12:00:00",
+     "events": 53125,
+     "errors": 1
+    },
+    {
+     "t": "2005-11-04T18:00:00",
+     "events": 97300,
+     "errors": 125
+    },
+    {
+     "t": "2005-11-05T00:00:00",
+     "events": 427,
+     "errors": 26
+    },
+    {
+     "t": "2005-11-05T06:00:00",
+     "events": 890,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-05T12:00:00",
+     "events": 1841,
+     "errors": 26
+    },
+    {
+     "t": "2005-11-05T18:00:00",
+     "events": 955,
+     "errors": 1
+    },
+    {
+     "t": "2005-11-06T00:00:00",
+     "events": 571,
+     "errors": 1
+    },
+    {
+     "t": "2005-11-06T06:00:00",
+     "events": 134,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-06T12:00:00",
+     "events": 345,
+     "errors": 22
+    },
+    {
+     "t": "2005-11-06T18:00:00",
+     "events": 58,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-07T00:00:00",
+     "events": 77,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-07T06:00:00",
+     "events": 908,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-07T12:00:00",
+     "events": 7153,
+     "errors": 2105
+    },
+    {
+     "t": "2005-11-07T18:00:00",
+     "events": 541,
+     "errors": 505
+    },
+    {
+     "t": "2005-11-08T00:00:00",
+     "events": 15549,
+     "errors": 80
+    },
+    {
+     "t": "2005-11-08T06:00:00",
+     "events": 99,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-08T12:00:00",
+     "events": 2606,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-08T18:00:00",
+     "events": 42014,
+     "errors": 2107
+    },
+    {
+     "t": "2005-11-09T00:00:00",
+     "events": 1562,
+     "errors": 1028
+    },
+    {
+     "t": "2005-11-09T06:00:00",
+     "events": 65,
+     "errors": 54
+    },
+    {
+     "t": "2005-11-09T12:00:00",
+     "events": 136,
+     "errors": 1
+    },
+    {
+     "t": "2005-11-09T18:00:00",
+     "events": 10399,
+     "errors": 3
+    },
+    {
+     "t": "2005-11-10T00:00:00",
+     "events": 37539,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-10T06:00:00",
+     "events": 101,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-10T12:00:00",
+     "events": 4760,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-10T18:00:00",
+     "events": 868,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-11T00:00:00",
+     "events": 1450,
+     "errors": 1085
+    },
+    {
+     "t": "2005-11-11T06:00:00",
+     "events": 10513,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-11T12:00:00",
+     "events": 4175,
+     "errors": 256
+    },
+    {
+     "t": "2005-11-11T18:00:00",
+     "events": 820,
+     "errors": 725
+    },
+    {
+     "t": "2005-11-12T00:00:00",
+     "events": 2025,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-12T06:00:00",
+     "events": 635,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-12T12:00:00",
+     "events": 293,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-12T18:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-13T00:00:00",
+     "events": 4,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-13T06:00:00",
+     "events": 64,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-13T12:00:00",
+     "events": 1833,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-13T18:00:00",
+     "events": 2,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-14T00:00:00",
+     "events": 728,
+     "errors": 114
+    },
+    {
+     "t": "2005-11-14T06:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-14T12:00:00",
+     "events": 1990,
+     "errors": 88
+    },
+    {
+     "t": "2005-11-14T18:00:00",
+     "events": 122,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-15T00:00:00",
+     "events": 1362,
+     "errors": 1142
+    },
+    {
+     "t": "2005-11-15T06:00:00",
+     "events": 267,
+     "errors": 75
+    },
+    {
+     "t": "2005-11-15T12:00:00",
+     "events": 8711,
+     "errors": 1829
+    },
+    {
+     "t": "2005-11-15T18:00:00",
+     "events": 383,
+     "errors": 322
+    },
+    {
+     "t": "2005-11-16T00:00:00",
+     "events": 4187,
+     "errors": 4161
+    },
+    {
+     "t": "2005-11-16T06:00:00",
+     "events": 141,
+     "errors": 32
+    },
+    {
+     "t": "2005-11-16T12:00:00",
+     "events": 326,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-16T18:00:00",
+     "events": 1334,
+     "errors": 1073
+    },
+    {
+     "t": "2005-11-17T00:00:00",
+     "events": 431,
+     "errors": 78
+    },
+    {
+     "t": "2005-11-17T06:00:00",
+     "events": 9,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-17T12:00:00",
+     "events": 5100,
+     "errors": 2011
+    },
+    {
+     "t": "2005-11-17T18:00:00",
+     "events": 394,
+     "errors": 216
+    },
+    {
+     "t": "2005-11-18T00:00:00",
+     "events": 186,
+     "errors": 92
+    },
+    {
+     "t": "2005-11-18T06:00:00",
+     "events": 8,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-18T12:00:00",
+     "events": 6528,
+     "errors": 1904
+    },
+    {
+     "t": "2005-11-18T18:00:00",
+     "events": 1105,
+     "errors": 1024
+    },
+    {
+     "t": "2005-11-19T00:00:00",
+     "events": 33,
+     "errors": 3
+    },
+    {
+     "t": "2005-11-19T06:00:00",
+     "events": 36,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-19T12:00:00",
+     "events": 1224,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-19T18:00:00",
+     "events": 546,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-20T00:00:00",
+     "events": 409,
+     "errors": 65
+    },
+    {
+     "t": "2005-11-20T06:00:00",
+     "events": 692,
+     "errors": 92
+    },
+    {
+     "t": "2005-11-20T12:00:00",
+     "events": 150,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-20T18:00:00",
+     "events": 276,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-21T00:00:00",
+     "events": 3763,
+     "errors": 62
+    },
+    {
+     "t": "2005-11-21T06:00:00",
+     "events": 92,
+     "errors": 46
+    },
+    {
+     "t": "2005-11-21T12:00:00",
+     "events": 19465,
+     "errors": 1359
+    },
+    {
+     "t": "2005-11-21T18:00:00",
+     "events": 5282,
+     "errors": 3750
+    },
+    {
+     "t": "2005-11-22T00:00:00",
+     "events": 565,
+     "errors": 193
+    },
+    {
+     "t": "2005-11-22T06:00:00",
+     "events": 622,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-22T12:00:00",
+     "events": 4437,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-22T18:00:00",
+     "events": 3184,
+     "errors": 185
+    },
+    {
+     "t": "2005-11-23T00:00:00",
+     "events": 1777,
+     "errors": 99
+    },
+    {
+     "t": "2005-11-23T06:00:00",
+     "events": 32,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-23T12:00:00",
+     "events": 768,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-23T18:00:00",
+     "events": 1721,
+     "errors": 32
+    },
+    {
+     "t": "2005-11-24T00:00:00",
+     "events": 94,
+     "errors": 14
+    },
+    {
+     "t": "2005-11-24T06:00:00",
+     "events": 120,
+     "errors": 112
+    },
+    {
+     "t": "2005-11-24T12:00:00",
+     "events": 3224,
+     "errors": 1264
+    },
+    {
+     "t": "2005-11-24T18:00:00",
+     "events": 2018,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-25T00:00:00",
+     "events": 1000,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-25T06:00:00",
+     "events": 3898,
+     "errors": 2045
+    },
+    {
+     "t": "2005-11-25T12:00:00",
+     "events": 2998,
+     "errors": 1023
+    },
+    {
+     "t": "2005-11-25T18:00:00",
+     "events": 2603,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-26T00:00:00",
+     "events": 1051,
+     "errors": 8
+    },
+    {
+     "t": "2005-11-26T12:00:00",
+     "events": 2398,
+     "errors": 915
+    },
+    {
+     "t": "2005-11-26T18:00:00",
+     "events": 1541,
+     "errors": 624
+    },
+    {
+     "t": "2005-11-27T00:00:00",
+     "events": 5024,
+     "errors": 2528
+    },
+    {
+     "t": "2005-11-27T06:00:00",
+     "events": 122,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-27T12:00:00",
+     "events": 161,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-27T18:00:00",
+     "events": 1156,
+     "errors": 630
+    },
+    {
+     "t": "2005-11-28T00:00:00",
+     "events": 1272,
+     "errors": 632
+    },
+    {
+     "t": "2005-11-28T06:00:00",
+     "events": 90,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-28T12:00:00",
+     "events": 268,
+     "errors": 197
+    },
+    {
+     "t": "2005-11-28T18:00:00",
+     "events": 2066,
+     "errors": 1483
+    },
+    {
+     "t": "2005-11-29T00:00:00",
+     "events": 587,
+     "errors": 150
+    },
+    {
+     "t": "2005-11-29T12:00:00",
+     "events": 96,
+     "errors": 3
+    },
+    {
+     "t": "2005-11-29T18:00:00",
+     "events": 4904,
+     "errors": 671
+    },
+    {
+     "t": "2005-11-30T00:00:00",
+     "events": 4057,
+     "errors": 1095
+    },
+    {
+     "t": "2005-11-30T06:00:00",
+     "events": 1179,
+     "errors": 0
+    },
+    {
+     "t": "2005-11-30T12:00:00",
+     "events": 2684,
+     "errors": 76
+    },
+    {
+     "t": "2005-11-30T18:00:00",
+     "events": 767,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-01T00:00:00",
+     "events": 3472,
+     "errors": 3137
+    },
+    {
+     "t": "2005-12-01T06:00:00",
+     "events": 1385,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-01T12:00:00",
+     "events": 266932,
+     "errors": 67
+    },
+    {
+     "t": "2005-12-01T18:00:00",
+     "events": 3245,
+     "errors": 8
+    },
+    {
+     "t": "2005-12-02T00:00:00",
+     "events": 1164,
+     "errors": 679
+    },
+    {
+     "t": "2005-12-02T06:00:00",
+     "events": 686,
+     "errors": 622
+    },
+    {
+     "t": "2005-12-02T12:00:00",
+     "events": 207,
+     "errors": 96
+    },
+    {
+     "t": "2005-12-02T18:00:00",
+     "events": 1470,
+     "errors": 1032
+    },
+    {
+     "t": "2005-12-03T00:00:00",
+     "events": 1780,
+     "errors": 302
+    },
+    {
+     "t": "2005-12-03T06:00:00",
+     "events": 229,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-03T12:00:00",
+     "events": 3332,
+     "errors": 756
+    },
+    {
+     "t": "2005-12-03T18:00:00",
+     "events": 4778,
+     "errors": 835
+    },
+    {
+     "t": "2005-12-04T00:00:00",
+     "events": 1444,
+     "errors": 532
+    },
+    {
+     "t": "2005-12-04T06:00:00",
+     "events": 726,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-04T12:00:00",
+     "events": 5988,
+     "errors": 164
+    },
+    {
+     "t": "2005-12-04T18:00:00",
+     "events": 2746,
+     "errors": 2620
+    },
+    {
+     "t": "2005-12-05T00:00:00",
+     "events": 13,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-05T18:00:00",
+     "events": 4644,
+     "errors": 129
+    },
+    {
+     "t": "2005-12-06T00:00:00",
+     "events": 1530,
+     "errors": 1235
+    },
+    {
+     "t": "2005-12-06T06:00:00",
+     "events": 16,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-06T12:00:00",
+     "events": 2535,
+     "errors": 1663
+    },
+    {
+     "t": "2005-12-06T18:00:00",
+     "events": 259,
+     "errors": 60
+    },
+    {
+     "t": "2005-12-07T00:00:00",
+     "events": 21670,
+     "errors": 1200
+    },
+    {
+     "t": "2005-12-07T06:00:00",
+     "events": 17,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-07T12:00:00",
+     "events": 1749,
+     "errors": 1025
+    },
+    {
+     "t": "2005-12-07T18:00:00",
+     "events": 101,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-08T00:00:00",
+     "events": 96,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-08T06:00:00",
+     "events": 117,
+     "errors": 65
+    },
+    {
+     "t": "2005-12-08T12:00:00",
+     "events": 292,
+     "errors": 117
+    },
+    {
+     "t": "2005-12-08T18:00:00",
+     "events": 268,
+     "errors": 16
+    },
+    {
+     "t": "2005-12-09T00:00:00",
+     "events": 232,
+     "errors": 50
+    },
+    {
+     "t": "2005-12-09T06:00:00",
+     "events": 3134,
+     "errors": 2048
+    },
+    {
+     "t": "2005-12-09T12:00:00",
+     "events": 1026,
+     "errors": 624
+    },
+    {
+     "t": "2005-12-09T18:00:00",
+     "events": 13298,
+     "errors": 12814
+    },
+    {
+     "t": "2005-12-10T00:00:00",
+     "events": 437,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-10T06:00:00",
+     "events": 750,
+     "errors": 249
+    },
+    {
+     "t": "2005-12-10T12:00:00",
+     "events": 534,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-10T18:00:00",
+     "events": 543,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-11T00:00:00",
+     "events": 526,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-11T06:00:00",
+     "events": 541,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-11T12:00:00",
+     "events": 426,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-11T18:00:00",
+     "events": 662,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-12T00:00:00",
+     "events": 1069,
+     "errors": 1024
+    },
+    {
+     "t": "2005-12-12T06:00:00",
+     "events": 367,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-12T12:00:00",
+     "events": 1476,
+     "errors": 1023
+    },
+    {
+     "t": "2005-12-12T18:00:00",
+     "events": 135,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-13T00:00:00",
+     "events": 1159,
+     "errors": 957
+    },
+    {
+     "t": "2005-12-13T06:00:00",
+     "events": 663,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-13T12:00:00",
+     "events": 1557,
+     "errors": 1025
+    },
+    {
+     "t": "2005-12-13T18:00:00",
+     "events": 378,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-14T00:00:00",
+     "events": 356,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-14T06:00:00",
+     "events": 107,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-14T12:00:00",
+     "events": 1131,
+     "errors": 1025
+    },
+    {
+     "t": "2005-12-14T18:00:00",
+     "events": 2718,
+     "errors": 2048
+    },
+    {
+     "t": "2005-12-15T00:00:00",
+     "events": 776,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-15T06:00:00",
+     "events": 1733,
+     "errors": 1117
+    },
+    {
+     "t": "2005-12-15T12:00:00",
+     "events": 143,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-15T18:00:00",
+     "events": 30,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-16T00:00:00",
+     "events": 3372,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-16T06:00:00",
+     "events": 904,
+     "errors": 771
+    },
+    {
+     "t": "2005-12-16T12:00:00",
+     "events": 367,
+     "errors": 30
+    },
+    {
+     "t": "2005-12-16T18:00:00",
+     "events": 1076,
+     "errors": 872
+    },
+    {
+     "t": "2005-12-17T00:00:00",
+     "events": 373,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-17T12:00:00",
+     "events": 17,
+     "errors": 17
+    },
+    {
+     "t": "2005-12-17T18:00:00",
+     "events": 139,
+     "errors": 1
+    },
+    {
+     "t": "2005-12-18T00:00:00",
+     "events": 141,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-18T06:00:00",
+     "events": 458,
+     "errors": 96
+    },
+    {
+     "t": "2005-12-18T12:00:00",
+     "events": 43,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-18T18:00:00",
+     "events": 1381,
+     "errors": 1161
+    },
+    {
+     "t": "2005-12-19T00:00:00",
+     "events": 891,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-19T06:00:00",
+     "events": 402,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-19T12:00:00",
+     "events": 435,
+     "errors": 271
+    },
+    {
+     "t": "2005-12-19T18:00:00",
+     "events": 14,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-20T00:00:00",
+     "events": 147,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-20T06:00:00",
+     "events": 439,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-20T12:00:00",
+     "events": 2387,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-20T18:00:00",
+     "events": 310,
+     "errors": 144
+    },
+    {
+     "t": "2005-12-21T00:00:00",
+     "events": 222,
+     "errors": 9
+    },
+    {
+     "t": "2005-12-21T06:00:00",
+     "events": 279,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-21T12:00:00",
+     "events": 112,
+     "errors": 64
+    },
+    {
+     "t": "2005-12-21T18:00:00",
+     "events": 195,
+     "errors": 16
+    },
+    {
+     "t": "2005-12-22T00:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-22T06:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-22T12:00:00",
+     "events": 615,
+     "errors": 292
+    },
+    {
+     "t": "2005-12-22T18:00:00",
+     "events": 233,
+     "errors": 24
+    },
+    {
+     "t": "2005-12-23T00:00:00",
+     "events": 570,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-23T06:00:00",
+     "events": 68,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-23T12:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-24T00:00:00",
+     "events": 3,
+     "errors": 2
+    },
+    {
+     "t": "2005-12-24T06:00:00",
+     "events": 180,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-24T12:00:00",
+     "events": 271,
+     "errors": 152
+    },
+    {
+     "t": "2005-12-24T18:00:00",
+     "events": 247,
+     "errors": 184
+    },
+    {
+     "t": "2005-12-25T00:00:00",
+     "events": 206,
+     "errors": 137
+    },
+    {
+     "t": "2005-12-25T06:00:00",
+     "events": 4,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-25T12:00:00",
+     "events": 186,
+     "errors": 184
+    },
+    {
+     "t": "2005-12-25T18:00:00",
+     "events": 303,
+     "errors": 33
+    },
+    {
+     "t": "2005-12-26T00:00:00",
+     "events": 141,
+     "errors": 136
+    },
+    {
+     "t": "2005-12-26T06:00:00",
+     "events": 1112,
+     "errors": 1042
+    },
+    {
+     "t": "2005-12-26T12:00:00",
+     "events": 962,
+     "errors": 855
+    },
+    {
+     "t": "2005-12-26T18:00:00",
+     "events": 3686,
+     "errors": 948
+    },
+    {
+     "t": "2005-12-27T00:00:00",
+     "events": 15957,
+     "errors": 212
+    },
+    {
+     "t": "2005-12-27T06:00:00",
+     "events": 12350,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-27T12:00:00",
+     "events": 3862,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-27T18:00:00",
+     "events": 119,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-28T00:00:00",
+     "events": 74,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-28T06:00:00",
+     "events": 100,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-28T12:00:00",
+     "events": 503,
+     "errors": 419
+    },
+    {
+     "t": "2005-12-28T18:00:00",
+     "events": 207,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-29T00:00:00",
+     "events": 1,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-29T06:00:00",
+     "events": 142,
+     "errors": 16
+    },
+    {
+     "t": "2005-12-29T12:00:00",
+     "events": 1,
+     "errors": 1
+    },
+    {
+     "t": "2005-12-29T18:00:00",
+     "events": 126,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-30T00:00:00",
+     "events": 145,
+     "errors": 46
+    },
+    {
+     "t": "2005-12-30T06:00:00",
+     "events": 96,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-30T12:00:00",
+     "events": 589,
+     "errors": 511
+    },
+    {
+     "t": "2005-12-30T18:00:00",
+     "events": 6,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-31T00:00:00",
+     "events": 150,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-31T06:00:00",
+     "events": 104,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-31T12:00:00",
+     "events": 3,
+     "errors": 0
+    },
+    {
+     "t": "2005-12-31T18:00:00",
+     "events": 172,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-01T00:00:00",
+     "events": 3,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-01T06:00:00",
+     "events": 100,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-01T12:00:00",
+     "events": 197,
+     "errors": 32
+    },
+    {
+     "t": "2006-01-01T18:00:00",
+     "events": 74,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-02T00:00:00",
+     "events": 198,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-02T06:00:00",
+     "events": 97,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-02T12:00:00",
+     "events": 109,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-02T18:00:00",
+     "events": 188,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-03T00:00:00",
+     "events": 556,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-03T06:00:00",
+     "events": 388,
+     "errors": 264
+    },
+    {
+     "t": "2006-01-03T12:00:00",
+     "events": 467,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-03T18:00:00",
+     "events": 524,
+     "errors": 336
+    },
+    {
+     "t": "2006-01-04T00:00:00",
+     "events": 77,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-04T06:00:00",
+     "events": 32,
+     "errors": 0
+    },
+    {
+     "t": "2006-01-04T12:00:00",
+     "events": 62,
+     "errors": 8
+    }
+   ],
+   "series": [
+    {
+     "key": "events",
+     "label": "Log lines",
+     "style": "area",
+     "axis": "left",
+     "format": "int"
+    },
+    {
+     "key": "errors",
+     "label": "Error lines",
+     "style": "line",
+     "axis": "right",
+     "format": "int"
+    }
+   ],
+   "markers": [
+    {
+     "t": "2005-06-03T23:15:00",
+     "label": "BGL-A00314: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-05T08:50:00",
+     "label": "BGL-A00271: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-05T11:20:00",
+     "label": "BGL-A00156: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-05T12:05:00",
+     "label": "BGL-A00199: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-05T13:45:00",
+     "label": "BGL-A00045: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-05T15:05:00",
+     "label": "BGL-A00085: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-08T01:15:00",
+     "label": "BGL-A00173: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-08T03:20:00",
+     "label": "BGL-A00288: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-13T21:20:00",
+     "label": "BGL-A00148: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-14T00:35:00",
+     "label": "BGL-A00078: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-14T16:05:00",
+     "label": "BGL-A00014: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-16T21:50:00",
+     "label": "BGL-A00091: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-17T06:20:00",
+     "label": "BGL-A00249: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-20T08:25:00",
+     "label": "BGL-A00244: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-20T23:20:00",
+     "label": "BGL-A00037: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-23T07:00:00",
+     "label": "BGL-A00267: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-25T21:50:00",
+     "label": "BGL-A00144: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-26T22:40:00",
+     "label": "BGL-A00262: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-28T15:00:00",
+     "label": "BGL-A00067: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-30T14:05:00",
+     "label": "BGL-A00286: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-06-30T23:20:00",
+     "label": "BGL-A00090: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-01T00:25:00",
+     "label": "BGL-A00151: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-01T14:05:00",
+     "label": "BGL-A00296: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-01T16:35:00",
+     "label": "BGL-A00272: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-01T23:20:00",
+     "label": "BGL-A00081: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-03T22:15:00",
+     "label": "BGL-A00264: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-05T14:20:00",
+     "label": "BGL-A00270: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-07T20:10:00",
+     "label": "BGL-A00251: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-08T23:45:00",
+     "label": "BGL-A00048: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-09T05:55:00",
+     "label": "BGL-A00066: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-10T14:45:00",
+     "label": "BGL-A00079: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-11T21:00:00",
+     "label": "BGL-A00171: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-11T23:10:00",
+     "label": "BGL-A00057: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-14T15:40:00",
+     "label": "BGL-A00071: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-14T16:50:00",
+     "label": "BGL-A00309: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-14T18:40:00",
+     "label": "BGL-A00265: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-14T23:15:00",
+     "label": "BGL-A00153: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-15T00:50:00",
+     "label": "BGL-A00287: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-15T21:45:00",
+     "label": "BGL-A00136: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-15T22:50:00",
+     "label": "BGL-A00170: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-18T16:35:00",
+     "label": "BGL-A00205: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-18T20:55:00",
+     "label": "BGL-A00230: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-18T21:50:00",
+     "label": "BGL-A00059: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-18T22:50:00",
+     "label": "BGL-A00093: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-18T23:25:00",
+     "label": "BGL-A00195: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-19T12:25:00",
+     "label": "BGL-A00047: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-19T17:20:00",
+     "label": "BGL-A00070: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-19T17:55:00",
+     "label": "BGL-A00319: volume",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-20T00:55:00",
+     "label": "BGL-A00293: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-20T16:25:00",
+     "label": "BGL-A00074: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-26T19:20:00",
+     "label": "BGL-A00192: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-07-29T08:45:00",
+     "label": "BGL-A00145: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-02T23:20:00",
+     "label": "BGL-A00046: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-03T00:55:00",
+     "label": "BGL-A00003: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-03T03:20:00",
+     "label": "BGL-A00068: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-03T22:30:00",
+     "label": "BGL-A00002: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-03T23:30:00",
+     "label": "BGL-A00187: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-04T17:15:00",
+     "label": "BGL-A00039: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-05T01:55:00",
+     "label": "BGL-A00065: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-05T16:10:00",
+     "label": "BGL-A00194: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-05T19:20:00",
+     "label": "BGL-A00044: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-06T16:30:00",
+     "label": "BGL-A00189: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-06T22:40:00",
+     "label": "BGL-A00289: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-07T23:50:00",
+     "label": "BGL-A00277: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-08T02:35:00",
+     "label": "BGL-A00252: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-08T05:30:00",
+     "label": "BGL-A00157: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-08T07:00:00",
+     "label": "BGL-A00241: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-08T11:20:00",
+     "label": "BGL-A00223: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-08T20:25:00",
+     "label": "BGL-A00297: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-09T02:30:00",
+     "label": "BGL-A00316: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-09T09:35:00",
+     "label": "BGL-A00235: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-09T19:05:00",
+     "label": "BGL-A00020: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-09T21:25:00",
+     "label": "BGL-A00254: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-10T22:05:00",
+     "label": "BGL-A00317: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-10T22:45:00",
+     "label": "BGL-A00076: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-11T03:25:00",
+     "label": "BGL-A00234: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-12T14:20:00",
+     "label": "BGL-A00318: error_rate",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-13T01:15:00",
+     "label": "BGL-A00063: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-13T05:25:00",
+     "label": "BGL-A00174: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-13T06:20:00",
+     "label": "BGL-A00080: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-13T12:35:00",
+     "label": "BGL-A00209: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-13T20:50:00",
+     "label": "BGL-A00126: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-14T04:25:00",
+     "label": "BGL-A00029: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-14T04:40:00",
+     "label": "BGL-A00308: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-14T18:50:00",
+     "label": "BGL-A00218: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-15T02:00:00",
+     "label": "BGL-A00158: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-18T14:10:00",
+     "label": "BGL-A00273: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-20T06:25:00",
+     "label": "BGL-A00284: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-21T00:25:00",
+     "label": "BGL-A00163: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-22T11:25:00",
+     "label": "BGL-A00168: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-22T14:35:00",
+     "label": "BGL-A00084: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-22T18:05:00",
+     "label": "BGL-A00096: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-24T04:30:00",
+     "label": "BGL-A00311: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-24T17:30:00",
+     "label": "BGL-A00075: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-25T11:55:00",
+     "label": "BGL-A00232: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-27T07:10:00",
+     "label": "BGL-A00240: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-27T22:55:00",
+     "label": "BGL-A00227: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-28T01:45:00",
+     "label": "BGL-A00312: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-28T02:55:00",
+     "label": "BGL-A00310: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-29T11:30:00",
+     "label": "BGL-A00196: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-29T14:25:00",
+     "label": "BGL-A00004: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-29T19:10:00",
+     "label": "BGL-A00159: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-08-31T11:15:00",
+     "label": "BGL-A00140: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-01T06:15:00",
+     "label": "BGL-A00022: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-01T11:45:00",
+     "label": "BGL-A00124: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-01T13:35:00",
+     "label": "BGL-A00246: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-02T12:50:00",
+     "label": "BGL-A00108: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-02T20:50:00",
+     "label": "BGL-A00102: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-02T22:40:00",
+     "label": "BGL-A00036: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-02T23:50:00",
+     "label": "BGL-A00300: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-03T00:45:00",
+     "label": "BGL-A00294: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-03T03:20:00",
+     "label": "BGL-A00176: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-03T08:05:00",
+     "label": "BGL-A00137: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-03T21:05:00",
+     "label": "BGL-A00104: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-03T21:35:00",
+     "label": "BGL-A00105: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-04T01:35:00",
+     "label": "BGL-A00237: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-05T00:10:00",
+     "label": "BGL-A00034: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-05T02:00:00",
+     "label": "BGL-A00040: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-05T18:35:00",
+     "label": "BGL-A00031: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-05T19:05:00",
+     "label": "BGL-A00155: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-05T19:30:00",
+     "label": "BGL-A00177: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-06T12:30:00",
+     "label": "BGL-A00191: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-06T17:20:00",
+     "label": "BGL-A00307: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-06T18:40:00",
+     "label": "BGL-A00143: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-06T19:25:00",
+     "label": "BGL-A00041: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-06T21:40:00",
+     "label": "BGL-A00305: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-08T22:30:00",
+     "label": "BGL-A00099: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-10T03:30:00",
+     "label": "BGL-A00018: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-10T21:45:00",
+     "label": "BGL-A00069: volume",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-11T10:20:00",
+     "label": "BGL-A00181: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-11T22:10:00",
+     "label": "BGL-A00121: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-12T01:15:00",
+     "label": "BGL-A00295: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-12T12:40:00",
+     "label": "BGL-A00139: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-13T11:20:00",
+     "label": "BGL-A00106: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-13T12:20:00",
+     "label": "BGL-A00228: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-13T15:45:00",
+     "label": "BGL-A00027: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-15T15:25:00",
+     "label": "BGL-A00162: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-18T21:15:00",
+     "label": "BGL-A00028: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-19T20:50:00",
+     "label": "BGL-A00007: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-20T20:35:00",
+     "label": "BGL-A00019: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-21T00:55:00",
+     "label": "BGL-A00015: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-21T15:10:00",
+     "label": "BGL-A00190: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-23T06:20:00",
+     "label": "BGL-A00180: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-23T15:40:00",
+     "label": "BGL-A00242: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-24T04:55:00",
+     "label": "BGL-A00313: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-24T06:55:00",
+     "label": "BGL-A00207: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-24T12:55:00",
+     "label": "BGL-A00056: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-24T16:30:00",
+     "label": "BGL-A00215: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-25T00:55:00",
+     "label": "BGL-A00178: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-25T01:55:00",
+     "label": "BGL-A00278: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-25T09:20:00",
+     "label": "BGL-A00166: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-26T02:30:00",
+     "label": "BGL-A00222: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-26T02:45:00",
+     "label": "BGL-A00229: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-26T17:30:00",
+     "label": "BGL-A00243: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-27T00:20:00",
+     "label": "BGL-A00152: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-28T05:15:00",
+     "label": "BGL-A00064: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-28T20:10:00",
+     "label": "BGL-A00282: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-29T09:40:00",
+     "label": "BGL-A00005: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-29T19:35:00",
+     "label": "BGL-A00114: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-29T20:15:00",
+     "label": "BGL-A00049: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-29T20:50:00",
+     "label": "BGL-A00304: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-09-30T10:05:00",
+     "label": "BGL-A00128: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-02T15:30:00",
+     "label": "BGL-A00109: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-02T16:10:00",
+     "label": "BGL-A00175: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-03T14:05:00",
+     "label": "BGL-A00256: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-03T16:40:00",
+     "label": "BGL-A00035: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-04T15:50:00",
+     "label": "BGL-A00217: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-05T10:35:00",
+     "label": "BGL-A00082: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-05T11:05:00",
+     "label": "BGL-A00097: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-05T19:20:00",
+     "label": "BGL-A00224: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-05T20:35:00",
+     "label": "BGL-A00299: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-06T11:20:00",
+     "label": "BGL-A00186: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-07T16:25:00",
+     "label": "BGL-A00202: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-07T18:25:00",
+     "label": "BGL-A00298: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-08T05:05:00",
+     "label": "BGL-A00211: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-08T17:55:00",
+     "label": "BGL-A00184: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-08T19:45:00",
+     "label": "BGL-A00216: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-09T07:45:00",
+     "label": "BGL-A00219: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-09T10:45:00",
+     "label": "BGL-A00203: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-09T14:20:00",
+     "label": "BGL-A00197: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-09T21:50:00",
+     "label": "BGL-A00206: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-10T06:15:00",
+     "label": "BGL-A00200: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-10T11:30:00",
+     "label": "BGL-A00012: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-10T18:55:00",
+     "label": "BGL-A00110: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-12T06:10:00",
+     "label": "BGL-A00060: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-13T01:10:00",
+     "label": "BGL-A00101: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-13T07:50:00",
+     "label": "BGL-A00221: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-13T23:10:00",
+     "label": "BGL-A00212: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-13T23:35:00",
+     "label": "BGL-A00281: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-14T14:35:00",
+     "label": "BGL-A00315: error_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-15T15:55:00",
+     "label": "BGL-A00087: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-16T22:00:00",
+     "label": "BGL-A00280: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-16T22:20:00",
+     "label": "BGL-A00150: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-16T23:45:00",
+     "label": "BGL-A00276: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-17T10:55:00",
+     "label": "BGL-A00025: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-18T07:40:00",
+     "label": "BGL-A00072: volume",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-20T02:35:00",
+     "label": "BGL-A00263: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-21T19:20:00",
+     "label": "BGL-A00043: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-22T11:35:00",
+     "label": "BGL-A00255: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-22T14:00:00",
+     "label": "BGL-A00198: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-23T13:35:00",
+     "label": "BGL-A00302: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-23T17:20:00",
+     "label": "BGL-A00238: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-23T18:10:00",
+     "label": "BGL-A00301: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-24T06:55:00",
+     "label": "BGL-A00268: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-25T15:55:00",
+     "label": "BGL-A00290: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-27T12:05:00",
+     "label": "BGL-A00236: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-28T19:55:00",
+     "label": "BGL-A00006: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-29T07:20:00",
+     "label": "BGL-A00231: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-29T09:25:00",
+     "label": "BGL-A00253: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-10-29T18:50:00",
+     "label": "BGL-A00183: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-01T08:30:00",
+     "label": "BGL-A00260: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-03T16:20:00",
+     "label": "BGL-A00147: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-04T22:35:00",
+     "label": "BGL-A00303: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-04T23:40:00",
+     "label": "BGL-A00274: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-05T15:55:00",
+     "label": "BGL-A00167: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-06T12:30:00",
+     "label": "BGL-A00257: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-07T12:30:00",
+     "label": "BGL-A00088: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-07T20:25:00",
+     "label": "BGL-A00011: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-07T22:30:00",
+     "label": "BGL-A00073: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-07T23:45:00",
+     "label": "BGL-A00083: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-08T13:15:00",
+     "label": "BGL-A00259: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-08T20:50:00",
+     "label": "BGL-A00021: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-11T03:05:00",
+     "label": "BGL-A00239: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-11T03:35:00",
+     "label": "BGL-A00100: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-11T18:35:00",
+     "label": "BGL-A00250: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-11T19:05:00",
+     "label": "BGL-A00061: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-12T09:30:00",
+     "label": "BGL-A00275: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-14T00:15:00",
+     "label": "BGL-A00204: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-14T05:15:00",
+     "label": "BGL-A00266: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-15T19:55:00",
+     "label": "BGL-A00055: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-16T03:10:00",
+     "label": "BGL-A00016: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-17T12:05:00",
+     "label": "BGL-A00261: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-17T12:20:00",
+     "label": "BGL-A00210: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-17T13:00:00",
+     "label": "BGL-A00053: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-17T13:30:00",
+     "label": "BGL-A00001: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-17T23:30:00",
+     "label": "BGL-A00248: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-18T13:25:00",
+     "label": "BGL-A00038: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-18T15:55:00",
+     "label": "BGL-A00010: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-18T19:10:00",
+     "label": "BGL-A00023: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-20T00:55:00",
+     "label": "BGL-A00258: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-20T02:45:00",
+     "label": "BGL-A00291: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-20T09:10:00",
+     "label": "BGL-A00185: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-20T11:35:00",
+     "label": "BGL-A00283: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-21T05:30:00",
+     "label": "BGL-A00279: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-21T12:05:00",
+     "label": "BGL-A00058: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-21T14:35:00",
+     "label": "BGL-A00026: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-21T19:05:00",
+     "label": "BGL-A00008: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-21T22:45:00",
+     "label": "BGL-A00030: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-22T22:50:00",
+     "label": "BGL-A00062: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-23T00:45:00",
+     "label": "BGL-A00321: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-24T14:05:00",
+     "label": "BGL-A00009: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-24T17:35:00",
+     "label": "BGL-A00131: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-25T06:05:00",
+     "label": "BGL-A00098: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-25T09:45:00",
+     "label": "BGL-A00115: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-25T17:40:00",
+     "label": "BGL-A00138: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-26T12:45:00",
+     "label": "BGL-A00134: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-26T22:40:00",
+     "label": "BGL-A00119: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-27T00:35:00",
+     "label": "BGL-A00129: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-27T02:50:00",
+     "label": "BGL-A00130: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-27T03:35:00",
+     "label": "BGL-A00165: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-27T04:30:00",
+     "label": "BGL-A00149: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-27T23:45:00",
+     "label": "BGL-A00132: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-28T04:00:00",
+     "label": "BGL-A00160: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-28T17:45:00",
+     "label": "BGL-A00107: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-28T18:50:00",
+     "label": "BGL-A00154: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-29T00:00:00",
+     "label": "BGL-A00292: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-29T16:15:00",
+     "label": "BGL-A00320: error_rate",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-29T18:00:00",
+     "label": "BGL-A00077: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-29T21:30:00",
+     "label": "BGL-A00120: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-29T23:25:00",
+     "label": "BGL-A00208: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-30T01:30:00",
+     "label": "BGL-A00117: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-11-30T15:05:00",
+     "label": "BGL-A00285: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-01T03:50:00",
+     "label": "BGL-A00089: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-01T17:15:00",
+     "label": "BGL-A00141: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-02T03:30:00",
+     "label": "BGL-A00125: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-02T09:45:00",
+     "label": "BGL-A00135: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-02T20:30:00",
+     "label": "BGL-A00116: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-03T01:35:00",
+     "label": "BGL-A00054: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-03T15:00:00",
+     "label": "BGL-A00122: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-03T15:55:00",
+     "label": "BGL-A00013: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-03T22:50:00",
+     "label": "BGL-A00193: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-04T02:35:00",
+     "label": "BGL-A00051: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-04T16:55:00",
+     "label": "BGL-A00024: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-04T19:00:00",
+     "label": "BGL-A00042: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-04T19:30:00",
+     "label": "BGL-A00050: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-05T21:10:00",
+     "label": "BGL-A00033: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-06T02:10:00",
+     "label": "BGL-A00169: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-06T13:30:00",
+     "label": "BGL-A00161: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-06T13:50:00",
+     "label": "BGL-A00103: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-07T01:40:00",
+     "label": "BGL-A00052: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-07T04:20:00",
+     "label": "BGL-A00182: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-07T16:05:00",
+     "label": "BGL-A00032: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-09T01:55:00",
+     "label": "BGL-A00306: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-09T06:15:00",
+     "label": "BGL-A00112: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-09T17:50:00",
+     "label": "BGL-A00133: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-09T20:05:00",
+     "label": "BGL-A00017: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-10T06:30:00",
+     "label": "BGL-A00188: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-12T16:05:00",
+     "label": "BGL-A00127: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-13T05:15:00",
+     "label": "BGL-A00142: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-13T17:50:00",
+     "label": "BGL-A00113: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-14T15:15:00",
+     "label": "BGL-A00094: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-14T22:25:00",
+     "label": "BGL-A00086: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-15T07:15:00",
+     "label": "BGL-A00092: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-16T09:20:00",
+     "label": "BGL-A00118: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-18T20:30:00",
+     "label": "BGL-A00095: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-19T15:35:00",
+     "label": "BGL-A00247: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-19T16:05:00",
+     "label": "BGL-A00245: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-22T13:25:00",
+     "label": "BGL-A00172: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-24T14:30:00",
+     "label": "BGL-A00225: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-24T20:40:00",
+     "label": "BGL-A00213: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-25T13:25:00",
+     "label": "BGL-A00214: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-25T22:50:00",
+     "label": "BGL-A00269: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-26T06:05:00",
+     "label": "BGL-A00111: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-26T13:10:00",
+     "label": "BGL-A00233: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-26T17:55:00",
+     "label": "BGL-A00123: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-26T19:15:00",
+     "label": "BGL-A00164: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-27T02:15:00",
+     "label": "BGL-A00201: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-28T14:25:00",
+     "label": "BGL-A00226: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-28T15:10:00",
+     "label": "BGL-A00179: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2005-12-30T15:40:00",
+     "label": "BGL-A00146: fatal_events",
+     "tone": "high"
+    },
+    {
+     "t": "2006-01-03T11:20:00",
+     "label": "BGL-A00220: fatal_events",
+     "tone": "high"
+    }
+   ],
+   "thresholds": [],
+   "bands": []
+  },
+  {
+   "kind": "bars",
+   "id": "precision_by_severity",
+   "title": "Precision by severity",
+   "subtitle": "Share of anomalies of each severity that overlap a labelled failure",
+   "format": "pct",
+   "rows": [
+    {
+     "label": "High",
+     "value": 0.86,
+     "tone": "high"
+    },
+    {
+     "label": "Medium",
+     "value": 0.619,
+     "tone": "medium"
+    },
+    {
+     "label": "Low",
+     "value": 0.128,
+     "tone": "low"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "early_vs_chance",
+   "title": "Early warning vs chance",
+   "subtitle": "% of failures with an alert before them; the tick is the chance rate",
+   "format": "pct100",
+   "rows": [
+    {
+     "label": "Any alert",
+     "value": 13.4,
+     "baseline": 11.7
+    },
+    {
+     "label": "High alerts",
+     "value": 6.4,
+     "baseline": 1.6
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "Alerts in general barely beat chance as early warnings: this agent detects failures as they happen. Prediction is the Prediction Agent's job."
+ ],
+ "findings": {
+  "title": "Anomalies",
+  "count": 1481,
+  "id_key": "id",
+  "title_key": "explanation",
+  "evidence_key": "evidence",
+  "columns": [
+   {
+    "key": "id",
+    "label": "Anomaly",
+    "type": "mono",
+    "width": 130
+   },
+   {
+    "key": "severity",
+    "label": "Severity",
+    "type": "severity",
+    "width": 96
+   },
+   {
+    "key": "start",
+    "label": "Start",
+    "type": "datetime",
+    "width": 150
+   },
+   {
+    "key": "scope",
+    "label": "Where",
+    "type": "text",
+    "width": 160
+   },
+   {
+    "key": "signal",
+    "label": "Signal",
+    "type": "mono",
+    "width": 130
+   },
+   {
+    "key": "explanation",
+    "label": "What happened",
+    "type": "text",
+    "width": null
+   }
+  ],
+  "fields": [
+   {
+    "key": "detector",
+    "label": "Detectors",
+    "type": "mono",
+    "width": null
+   },
+   {
+    "key": "score",
+    "label": "Score",
+    "type": "number",
+    "width": null
+   },
+   {
+    "key": "end",
+    "label": "End",
+    "type": "datetime",
+    "width": null
+   },
+   {
+    "key": "early_warning_for",
+    "label": "Came before",
+    "type": "tags",
+    "width": null
+   }
+  ],
+  "file": "agents/log_analysis.findings.json"
+ },
+ "playbook": {
+  "file": "playbooks/log_analysis.md",
+  "source": "summary.json",
+  "checks": [
+   {
+    "name": "every anomaly cites real log lines (event_ids that exist in the events file)",
+    "status": "pass",
+    "detail": "1481 anomalies, 0 without evidence, 5591 cited, 0 missing"
+   },
+   {
+    "name": "every anomaly has a severity (High / Medium / Low) and an explanation",
+    "status": "pass",
+    "detail": "0 without a valid severity, 0 without an explanation"
+   },
+   {
+    "name": "no volume / rate / latency anomaly comes from a half-empty file-edge window alone",
+    "status": "pass",
+    "detail": "0 such anomalies (min coverage 0.5)"
+   },
+   {
+    "name": "early warnings are presented only when they beat chance",
+    "status": "pass",
+    "detail": "precursor rate 14.2% vs chance 22.1%: precursor alerts are NOT better than chance: do not present them as early warnings"
+   },
+   {
+    "name": "detects >= 80% of labelled failures",
+    "status": "pass",
+    "detail": "96.4% of 614 labelled failures overlap an anomaly"
+   },
+   {
+    "name": "High alerts are more often real than Medium, Medium than Low",
+    "status": "pass",
+    "detail": "precision High 0.86 / Medium 0.619 / Low 0.128"
+   },
+   {
+    "name": "High alerts are rare false alarms (<= 1 per day)",
+    "status": "pass",
+    "detail": "0.21 false High alerts per day"
+   },
+   {
+    "name": "High alerts come before failures more often than chance",
+    "status": "pass",
+    "detail": "6.4% of failures had a High alert before them vs 1.6% of random moments"
+   }
+  ],
+  "summary": {
+   "pass": 8,
+   "fail": 0,
+   "unverified": 0
+  }
+ },
+ "summary": {
+  "pass": 2,
+  "weak": 1,
+  "fail": 0,
+  "info": 3,
+  "missing": 0
+ }
+}

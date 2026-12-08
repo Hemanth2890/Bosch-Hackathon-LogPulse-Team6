@@ -1,0 +1,28 @@
+{
+ "contract": "agent-report/1",
+ "id": "advisor",
+ "order": 5,
+ "name": "Advisor Agent",
+ "short": "Advisor",
+ "role": "Answers questions in plain language, citing the other agents' evidence.",
+ "dataset": "openstack",
+ "status": "planned",
+ "error": null,
+ "ran_at": null,
+ "seconds": null,
+ "kpis": [],
+ "tests": [],
+ "checks": [],
+ "unit_tests": null,
+ "visuals": [],
+ "notes": [],
+ "findings": null,
+ "playbook": null,
+ "summary": {
+  "pass": 0,
+  "weak": 0,
+  "fail": 0,
+  "info": 0,
+  "missing": 0
+ }
+}

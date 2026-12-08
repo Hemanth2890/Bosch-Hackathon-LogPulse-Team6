@@ -1,0 +1,840 @@
+{
+ "contract": "agent-report/1",
+ "id": "prediction",
+ "order": 3,
+ "name": "Incident Prediction Agent",
+ "short": "Prediction",
+ "role": "Scores the risk of an incident in the next 30 minutes for every component and window.",
+ "dataset": "openstack",
+ "status": "ok",
+ "error": null,
+ "ran_at": "2026-12-08T08:02:34Z",
+ "seconds": 0.4,
+ "kpis": [
+  {
+   "label": "Windows scored",
+   "value": 1404.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Horizon",
+   "value": "30 min",
+   "format": "text",
+   "hint": null
+  },
+  {
+   "label": "Failures warned",
+   "value": 0.0,
+   "format": "int",
+   "hint": "test period"
+  },
+  {
+   "label": "Median lead",
+   "value": null,
+   "format": "minutes",
+   "hint": null
+  },
+  {
+   "label": "False alarms / day",
+   "value": 0.0,
+   "format": "number",
+   "hint": null
+  }
+ ],
+ "tests": [
+  {
+   "id": "scorable",
+   "name": "Scored on held-out failures",
+   "question": "Does the test period contain labelled failures to predict?",
+   "value": null,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct",
+   "higher_is_better": true,
+   "n": null,
+   "verdict": "missing",
+   "lift": null,
+   "note": "the test period holds no labelled failures, so prediction skill cannot be measured"
+  }
+ ],
+ "checks": [
+  {
+   "name": "Chronological train / validation / test split",
+   "status": "pass",
+   "detail": "train before 2017-05-16 23:55, test from 2017-05-17 05:45, embargo 30 min"
+  },
+  {
+   "name": "Scored on held-out test period",
+   "status": "warn",
+   "detail": "no labelled failures in the test period"
+  },
+  {
+   "name": "Only post-training windows published",
+   "status": "pass",
+   "detail": "predictions are written only after the training period; validation rows chose the threshold, test rows are the only ones scored"
+  }
+ ],
+ "unit_tests": {
+  "files": [
+   "tests/test_prediction_agent.py",
+   "tests/test_prediction_features.py",
+   "tests/test_prediction_labels.py",
+   "tests/test_prediction_schema_adapter.py",
+   "tests/test_temporal_split.py",
+   "tests/test_agent_fixes.py"
+  ],
+  "passed": 17,
+  "failed": 0,
+  "skipped": 0,
+  "ran_at": "2026-12-08T08:21:23+00:00",
+  "cases": [
+   {
+    "name": "test_prediction_agent_end_to_end",
+    "outcome": "passed",
+    "seconds": 0.12
+   },
+   {
+    "name": "test_features_are_created",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_historical_feature_does_not_use_future_rows",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_incident_within_future_horizon_is_positive",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_incident_for_another_component_is_not_positive",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_incomplete_future_horizon_is_removed",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_schema_tables_are_translated_for_the_agent",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_adapter_writes_schema_predictions_only_after_training",
+    "outcome": "passed",
+    "seconds": 0.5
+   },
+   {
+    "name": "test_seconds_to_next_incident_is_per_component",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_no_incidents_means_no_predictions",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_temporal_split_is_chronological",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_history_only_counts_failures_settled_before_the_incident",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_history_ignores_incidents_without_a_labelled_failure",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_burst_is_low_for_a_service_that_always_logs_errors",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_prediction_history_features_never_see_the_labelled_future",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_time_to_failure_tie_is_withheld_not_claimed",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_log_analysis_definition_of_done",
+    "outcome": "passed",
+    "seconds": 0.01
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "kind": "timeseries",
+   "id": "risk",
+   "title": "Predicted risk, whole system",
+   "subtitle": "Highest risk score per 5min after training; red ticks are labelled failures",
+   "points": [
+    {
+     "t": "2017-05-17T00:25:00",
+     "risk": 0.0005
+    },
+    {
+     "t": "2017-05-17T00:30:00",
+     "risk": 0.0003
+    },
+    {
+     "t": "2017-05-17T00:35:00",
+     "risk": 0.0005
+    },
+    {
+     "t": "2017-05-17T00:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T00:45:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T00:50:00",
+     "risk": 0.0004
+    },
+    {
+     "t": "2017-05-17T00:55:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T01:00:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T01:05:00",
+     "risk": 0.0003
+    },
+    {
+     "t": "2017-05-17T01:10:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T01:15:00",
+     "risk": 0.0003
+    },
+    {
+     "t": "2017-05-17T01:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T01:25:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T01:30:00",
+     "risk": 0.0003
+    },
+    {
+     "t": "2017-05-17T01:35:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T01:40:00",
+     "risk": 0.0003
+    },
+    {
+     "t": "2017-05-17T01:45:00",
+     "risk": 0.0004
+    },
+    {
+     "t": "2017-05-17T01:50:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T01:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T02:00:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T02:05:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T02:10:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T02:15:00",
+     "risk": 0.0003
+    },
+    {
+     "t": "2017-05-17T02:20:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T02:25:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T02:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T02:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T02:40:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T02:45:00",
+     "risk": 0.0002
+    },
+    {
+     "t": "2017-05-17T02:50:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T02:55:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T03:00:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T03:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:30:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T03:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T03:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:20:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T04:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T04:45:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T04:50:00",
+     "risk": 0.0001
+    },
+    {
+     "t": "2017-05-17T04:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T05:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T06:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T07:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T08:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T09:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:35:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:40:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:45:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:50:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T10:55:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:00:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:05:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:10:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:15:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:20:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:25:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:30:00",
+     "risk": 0.0
+    },
+    {
+     "t": "2017-05-17T11:35:00",
+     "risk": 0.0
+    }
+   ],
+   "series": [
+    {
+     "key": "risk",
+     "label": "Risk score",
+     "style": "line",
+     "axis": "left",
+     "format": "pct"
+    }
+   ],
+   "markers": [],
+   "bands": [
+    {
+     "from": "2017-05-17T00:25:00",
+     "to": "2017-05-17T05:45:00",
+     "label": "validation (chose the threshold)"
+    }
+   ],
+   "thresholds": [
+    {
+     "value": 0.5,
+     "label": "High",
+     "axis": "left"
+    },
+    {
+     "value": 0.0021,
+     "label": "Medium",
+     "axis": "left"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "levels",
+   "title": "Risk levels published",
+   "subtitle": "Windows per risk level after the training period",
+   "format": "int",
+   "rows": [
+    {
+     "label": "High",
+     "value": 0,
+     "tone": "high"
+    },
+    {
+     "label": "Medium",
+     "value": 24,
+     "tone": "medium"
+    },
+    {
+     "label": "Low",
+     "value": 516,
+     "tone": "low"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "The test period holds no labelled failures, so prediction cannot be scored on this dataset.",
+  "Time to failure is not estimated (column empty)."
+ ],
+ "findings": null,
+ "playbook": {
+  "file": "playbooks/prediction.md",
+  "source": "prediction_report.json",
+  "checks": [
+   {
+    "name": "split is time-ordered (train < validation < test) with an embargo >= the horizon",
+    "status": "pass",
+    "detail": "train ends 2017-05-16 23:55:00+00:00, test starts 2017-05-17 05:45:00+00:00, embargo 30 min"
+   },
+   {
+    "name": "no prediction is written for a time the model trained on",
+    "status": "pass",
+    "detail": "first as_of 2017-05-17 00:25:00; training ends 2017-05-16 23:55:00+00:00 + 30 min"
+   },
+   {
+    "name": "test period has incidents to score against",
+    "status": "unverified",
+    "detail": "no incident in the test period: skill cannot be measured"
+   },
+   {
+    "name": "beats chance",
+    "status": "unverified",
+    "detail": "no incidents in the test period"
+   },
+   {
+    "name": "beats 'this component often fails'",
+    "status": "unverified",
+    "detail": "no incidents in the test period"
+   },
+   {
+    "name": "false alarms per day usable",
+    "status": "unverified",
+    "detail": "no incidents in the test period"
+   },
+   {
+    "name": "time-to-failure beats guessing half the horizon",
+    "status": "unverified",
+    "detail": "no incidents in the test period"
+   }
+  ],
+  "summary": {
+   "pass": 2,
+   "fail": 0,
+   "unverified": 5
+  }
+ },
+ "summary": {
+  "pass": 0,
+  "weak": 0,
+  "fail": 0,
+  "info": 0,
+  "missing": 1
+ }
+}

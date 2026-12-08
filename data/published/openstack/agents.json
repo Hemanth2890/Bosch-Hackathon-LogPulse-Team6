@@ -1,7 +1,7 @@
 {
   "correlation": {
     "inputs": {
-      "anomalies": "data\\processed\\openstack\\anomalies.parquet",
+      "anomalies": "data/processed/openstack/anomalies.parquet",
       "events": "events.parquet",
       "events_coverage": "full",
       "topology": "data/metadata/topology/openstack_topology.yaml",
@@ -127,7 +127,7 @@
     "incidents": 4,
     "positive_rate": 0.0185,
     "threshold": 0.5,
-    "medium_threshold": 0.037,
+    "medium_threshold": 0.0021,
     "split": {
       "train_validation": "2017-05-16 23:55:00+00:00",
       "validation_test": "2017-05-17 05:45:00+00:00",
@@ -154,7 +154,8 @@
     },
     "time_to_failure": {
       "n": 0,
-      "note": "no Medium/High test row was followed by an incident"
+      "note": "not claimed: the estimate is not 10% better than guessing half the horizon",
+      "claimed": false
     },
     "predictions_written": 540,
     "predictions_by_level": {
@@ -209,7 +210,7 @@
   },
   "recommendation": {
     "inputs": {
-      "anomalies": "data\\processed\\openstack\\anomalies.parquet",
+      "anomalies": "data/processed/openstack/anomalies.parquet",
       "events": "events.parquet",
       "events_coverage": "full",
       "topology": "data/metadata/topology/openstack_topology.yaml",
@@ -297,9 +298,9 @@
           "evidence": "54 cited, 0 missing, 0 rows without evidence"
         },
         {
-          "check": "every anomaly / predicted risk got at least one action",
+          "check": "every anomaly got at least one action",
           "status": "Pass",
-          "evidence": "0 sources without a recommendation"
+          "evidence": "11 anomalies, 0 without a recommendation"
         },
         {
           "check": "actions that change the system need human approval",

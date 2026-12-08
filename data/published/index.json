@@ -1,0 +1,208 @@
+{
+ "contract": "agent-report/1",
+ "published_at": "2026-12-08T08:21:24+00:00",
+ "datasets": [
+  {
+   "id": "bgl",
+   "name": "BGL",
+   "domain": "BlueGene/L supercomputer RAS log",
+   "labels": "Every line is labelled, so every agent can be scored.",
+   "published_at": "2026-12-08T08:21:24+00:00",
+   "agents": {
+    "orchestrator": {
+     "status": "planned",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 0,
+     "playbook": null
+    },
+    "log_analysis": {
+     "status": "ok",
+     "pass": 2,
+     "weak": 1,
+     "fail": 0,
+     "info": 3,
+     "missing": 0,
+     "playbook": {
+      "pass": 8,
+      "fail": 0,
+      "unverified": 0
+     }
+    },
+    "correlation": {
+     "status": "ok",
+     "pass": 4,
+     "weak": 0,
+     "fail": 0,
+     "info": 1,
+     "missing": 0,
+     "playbook": {
+      "pass": 7,
+      "fail": 0,
+      "unverified": 0
+     }
+    },
+    "prediction": {
+     "status": "ok",
+     "pass": 5,
+     "weak": 1,
+     "fail": 0,
+     "info": 1,
+     "missing": 0,
+     "playbook": {
+      "pass": 7,
+      "fail": 0,
+      "unverified": 0
+     }
+    },
+    "recommendation": {
+     "status": "ok",
+     "pass": 5,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 0,
+     "playbook": {
+      "pass": 10,
+      "fail": 0,
+      "unverified": 0
+     }
+    },
+    "advisor": {
+     "status": "planned",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 0,
+     "playbook": null
+    }
+   }
+  },
+  {
+   "id": "openstack",
+   "name": "OpenStack",
+   "domain": "Nova compute service logs",
+   "labels": "4 VMs with injected faults are labelled; too few failures to score prediction.",
+   "published_at": "2026-12-08T08:21:24+00:00",
+   "agents": {
+    "orchestrator": {
+     "status": "planned",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 0,
+     "playbook": null
+    },
+    "log_analysis": {
+     "status": "ok",
+     "pass": 0,
+     "weak": 0,
+     "fail": 3,
+     "info": 4,
+     "missing": 0,
+     "playbook": {
+      "pass": 7,
+      "fail": 0,
+      "unverified": 1
+     }
+    },
+    "correlation": {
+     "status": "ok",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 3,
+     "missing": 0,
+     "playbook": {
+      "pass": 4,
+      "fail": 0,
+      "unverified": 3
+     }
+    },
+    "prediction": {
+     "status": "ok",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 1,
+     "playbook": {
+      "pass": 2,
+      "fail": 0,
+      "unverified": 5
+     }
+    },
+    "recommendation": {
+     "status": "ok",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 1,
+     "playbook": {
+      "pass": 4,
+      "fail": 0,
+      "unverified": 4
+     }
+    },
+    "advisor": {
+     "status": "planned",
+     "pass": 0,
+     "weak": 0,
+     "fail": 0,
+     "info": 0,
+     "missing": 0,
+     "playbook": null
+    }
+   }
+  }
+ ],
+ "agents": [
+  {
+   "id": "orchestrator",
+   "order": 0,
+   "name": "Orchestrator",
+   "short": "Orchestrator",
+   "role": "Runs the agents in order and passes each one's outputs to the next."
+  },
+  {
+   "id": "log_analysis",
+   "order": 1,
+   "name": "Log Analysis Agent",
+   "short": "Log Analysis",
+   "role": "Finds abnormal 5-minute windows and slow VM lifecycles; scores severity; cites log lines."
+  },
+  {
+   "id": "correlation",
+   "order": 2,
+   "name": "Correlation / Root-cause Agent",
+   "short": "Correlation",
+   "role": "Groups related anomalies into incidents, builds a timeline and ranks likely root causes."
+  },
+  {
+   "id": "prediction",
+   "order": 3,
+   "name": "Incident Prediction Agent",
+   "short": "Prediction",
+   "role": "Scores the risk of an incident in the next 30 minutes for every component and window."
+  },
+  {
+   "id": "recommendation",
+   "order": 4,
+   "name": "Recommendation Agent",
+   "short": "Recommendation",
+   "role": "Matches each problem to a playbook rule and proposes ranked actions with confidence and recovery time."
+  },
+  {
+   "id": "advisor",
+   "order": 5,
+   "name": "Advisor Agent",
+   "short": "Advisor",
+   "role": "Answers questions in plain language, citing the other agents' evidence."
+  }
+ ]
+}

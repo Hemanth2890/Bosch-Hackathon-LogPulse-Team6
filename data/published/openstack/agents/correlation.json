@@ -1,0 +1,408 @@
+{
+ "contract": "agent-report/1",
+ "id": "correlation",
+ "order": 2,
+ "name": "Correlation / Root-cause Agent",
+ "short": "Correlation",
+ "role": "Groups related anomalies into incidents, builds a timeline and ranks likely root causes.",
+ "dataset": "openstack",
+ "status": "ok",
+ "error": null,
+ "ran_at": "2026-12-08T08:02:31Z",
+ "seconds": 1.2,
+ "kpis": [
+  {
+   "label": "Anomalies in",
+   "value": 11.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Incidents out",
+   "value": 8.0,
+   "format": "int",
+   "hint": "related anomalies grouped together"
+  },
+  {
+   "label": "High confidence",
+   "value": null,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Anomalies per incident",
+   "value": 1.38,
+   "format": "number",
+   "hint": null
+  },
+  {
+   "label": "Log lines cited",
+   "value": 13.0,
+   "format": "int",
+   "hint": null
+  }
+ ],
+ "tests": [
+  {
+   "id": "coverage",
+   "name": "Failures covered",
+   "question": "What share of labelled failures fall inside an incident?",
+   "value": 1.0,
+   "baseline": null,
+   "baseline_name": null,
+   "format": "pct",
+   "higher_is_better": true,
+   "n": null,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  },
+  {
+   "id": "rc_service",
+   "name": "Root-cause service",
+   "question": "Is the ranked root-cause service the failing one?",
+   "value": 1.0,
+   "baseline": null,
+   "baseline_name": "random affected service",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 2,
+   "verdict": "info",
+   "lift": null,
+   "note": "only one affected service per failure, so chance is 100%"
+  },
+  {
+   "id": "rc_entity",
+   "name": "Root-cause VM",
+   "question": "Is the root-cause entity the faulty VM?",
+   "value": 1.0,
+   "baseline": null,
+   "baseline_name": "random affected VM",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 2,
+   "verdict": "info",
+   "lift": null,
+   "note": null
+  }
+ ],
+ "checks": [
+  {
+   "name": "Cited log lines exist",
+   "status": "pass",
+   "detail": "13 cited, 0 missing"
+  },
+  {
+   "name": "`rca` table defined in schema.py",
+   "status": "pass",
+   "detail": "registered at run time instead (project rule 1: schema first)"
+  },
+  {
+   "name": "Used the full events file",
+   "status": "pass",
+   "detail": "events coverage: full"
+  },
+  {
+   "name": "Cited log lines found in the events file",
+   "status": "pass",
+   "detail": "13 distinct event_ids cited, 0 not found"
+  }
+ ],
+ "unit_tests": {
+  "files": [
+   "tests/test_correlation_agent.py",
+   "tests/test_agent_fixes.py"
+  ],
+  "passed": 17,
+  "failed": 0,
+  "skipped": 0,
+  "ran_at": "2026-12-08T08:21:23+00:00",
+  "cases": [
+   {
+    "name": "test_close_related_anomalies_form_one_incident_and_distant_ones_do_not",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_unrelated_context_keeps_anomalies_apart_even_when_close_in_time",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_root_cause_is_the_earliest_upstream_component_with_its_location_and_real_evidence",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_a_cause_spread_over_many_racks_is_not_high_confidence",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_first_failing_node_with_few_lines_keeps_high_confidence",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_incident_without_warning_or_error_lines_is_statistical_and_low_confidence",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_latency_incident_blames_where_the_slow_requests_are",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_rca_table_follows_the_schema_and_graph_links_evidence",
+    "outcome": "passed",
+    "seconds": 0.03
+   },
+   {
+    "name": "test_evaluation_uses_labels_only_for_scoring_and_reports_chance",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_run_is_a_langgraph_node_that_reports_errors_instead_of_crashing",
+    "outcome": "passed",
+    "seconds": 0.07
+   },
+   {
+    "name": "test_slow_vm_incident_ignores_routine_warnings_of_other_lines",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_history_only_counts_failures_settled_before_the_incident",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_history_ignores_incidents_without_a_labelled_failure",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_burst_is_low_for_a_service_that_always_logs_errors",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_prediction_history_features_never_see_the_labelled_future",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_time_to_failure_tie_is_withheld_not_claimed",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_log_analysis_definition_of_done",
+    "outcome": "passed",
+    "seconds": 0.01
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "kind": "bars",
+   "id": "precision_by_confidence",
+   "title": "Precision by confidence",
+   "subtitle": "Share of incidents at each confidence level that are real failures",
+   "format": "pct",
+   "rows": [
+    {
+     "label": "Medium",
+     "value": 0.667,
+     "tone": "medium",
+     "note": "3 incidents"
+    },
+    {
+     "label": "Low",
+     "value": 0.0,
+     "tone": "low",
+     "note": "5 incidents"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "top_causes",
+   "title": "Most frequent root causes",
+   "subtitle": "Incidents per ranked root-cause component",
+   "format": "int",
+   "rows": [
+    {
+     "label": "nova-api",
+     "value": 5
+    },
+    {
+     "label": "nova-compute",
+     "value": 3
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "rc_vs_chance",
+   "title": "Root cause vs chance",
+   "subtitle": "Hit rate of the ranked root cause; the tick is a random affected one",
+   "format": "pct",
+   "rows": [
+    {
+     "label": "Service",
+     "value": 1.0,
+     "baseline": 1.0
+    }
+   ]
+  }
+ ],
+ "notes": [],
+ "findings": {
+  "title": "Incidents",
+  "count": 8,
+  "id_key": "id",
+  "title_key": "explanation",
+  "evidence_key": "evidence",
+  "graph_key": "graph",
+  "timeline_key": "timeline",
+  "columns": [
+   {
+    "key": "id",
+    "label": "Incident",
+    "type": "mono",
+    "width": 120
+   },
+   {
+    "key": "severity",
+    "label": "Severity",
+    "type": "severity",
+    "width": 96
+   },
+   {
+    "key": "confidence",
+    "label": "Confidence",
+    "type": "level",
+    "width": 104
+   },
+   {
+    "key": "start",
+    "label": "Start",
+    "type": "datetime",
+    "width": 150
+   },
+   {
+    "key": "cause",
+    "label": "Root cause",
+    "type": "mono",
+    "width": 120
+   },
+   {
+    "key": "where",
+    "label": "Where",
+    "type": "text",
+    "width": 170
+   },
+   {
+    "key": "anomalies",
+    "label": "Anomalies",
+    "type": "int",
+    "width": 90
+   }
+  ],
+  "fields": [
+   {
+    "key": "explanation",
+    "label": "Explanation",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "score",
+    "label": "Cause score",
+    "type": "number",
+    "width": null
+   },
+   {
+    "key": "evidence_strength",
+    "label": "Evidence",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "suspected_dependencies",
+    "label": "Also check",
+    "type": "tags",
+    "width": null
+   },
+   {
+    "key": "anomaly_ids",
+    "label": "Anomalies grouped",
+    "type": "tags",
+    "width": null
+   },
+   {
+    "key": "root_causes",
+    "label": "Ranked causes",
+    "type": "causes",
+    "width": null
+   }
+  ],
+  "file": "agents/correlation.findings.json"
+ },
+ "playbook": {
+  "file": "playbooks/correlation.md",
+  "source": "rca_report.json",
+  "checks": [
+   {
+    "name": "every anomaly is in exactly one incident",
+    "status": "pass",
+    "detail": "11 anomalies, 8 incidents, 0 not grouped, 0 grouped twice"
+   },
+   {
+    "name": "every cited event_id exists in the events file",
+    "status": "pass",
+    "detail": "13 cited, 0 missing"
+   },
+   {
+    "name": "incidents with abnormal lines cite evidence",
+    "status": "pass",
+    "detail": "0 incidents cite no event_id; 3 are statistical-only (no WARN/ERROR lines)"
+   },
+   {
+    "name": "timelines built from the full events file",
+    "status": "pass",
+    "detail": "events coverage: full (events.parquet)"
+   },
+   {
+    "name": "root-cause service beats picking a random affected service",
+    "status": "unverified",
+    "detail": "every scored incident had one affected service: nothing to beat"
+   },
+   {
+    "name": "root-cause rack beats picking a random affected rack",
+    "status": "unverified",
+    "detail": "no rack-level labels"
+   },
+   {
+    "name": "confidence is ordered",
+    "status": "unverified",
+    "detail": "a confidence level has no incidents: [None, 0.667, 0.0]"
+   }
+  ],
+  "summary": {
+   "pass": 4,
+   "fail": 0,
+   "unverified": 3
+  }
+ },
+ "summary": {
+  "pass": 0,
+  "weak": 0,
+  "fail": 0,
+  "info": 3,
+  "missing": 0
+ }
+}

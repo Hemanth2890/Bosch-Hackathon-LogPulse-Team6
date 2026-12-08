@@ -1,0 +1,584 @@
+{
+ "contract": "agent-report/1",
+ "id": "recommendation",
+ "order": 4,
+ "name": "Recommendation Agent",
+ "short": "Recommendation",
+ "role": "Matches each problem to a playbook rule and proposes ranked actions with confidence and recovery time.",
+ "dataset": "bgl",
+ "status": "ok",
+ "error": null,
+ "ran_at": "2026-12-08T08:12:58Z",
+ "seconds": 21.2,
+ "kpis": [
+  {
+   "label": "Problems covered",
+   "value": 1481.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Actions proposed",
+   "value": 3285.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "High priority first actions",
+   "value": 414.0,
+   "format": "int",
+   "hint": null
+  },
+  {
+   "label": "Need human approval",
+   "value": 1800.0,
+   "format": "int",
+   "hint": "mitigate / fix actions"
+  },
+  {
+   "label": "Fault categories",
+   "value": 17.0,
+   "format": "int",
+   "hint": null
+  }
+ ],
+ "tests": [
+  {
+   "id": "diagnosis",
+   "name": "Diagnoses the right fault",
+   "question": "Does the matched playbook rule name the labelled fault type (held-out period)?",
+   "value": 0.86,
+   "baseline": 0.275,
+   "baseline_name": "always 'hardware_memory_error'",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 229,
+   "verdict": "pass",
+   "lift": 3.127,
+   "note": null
+  },
+  {
+   "id": "recovery_error",
+   "name": "Recovery-time estimate error",
+   "question": "How far off is the expected recovery time (median, times off; lower is better)?",
+   "value": 5.03,
+   "baseline": 9.22,
+   "baseline_name": "one global median",
+   "format": "ratio",
+   "higher_is_better": false,
+   "n": 197,
+   "verdict": "pass",
+   "lift": 1.833,
+   "note": null
+  },
+  {
+   "id": "recovery_3x",
+   "name": "Recovery estimate within 3x",
+   "question": "How often is the estimate within 3x of the real duration?",
+   "value": 0.386,
+   "baseline": 0.228,
+   "baseline_name": "one global median",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 197,
+   "verdict": "pass",
+   "lift": 1.693,
+   "note": null
+  },
+  {
+   "id": "confidence_auc",
+   "name": "Confidence separates real from false alarms",
+   "question": "Is confidence higher on real failures than on false alarms (AUC)?",
+   "value": 0.924,
+   "baseline": 0.5,
+   "baseline_name": "coin flip",
+   "format": "number",
+   "higher_is_better": true,
+   "n": null,
+   "verdict": "pass",
+   "lift": 1.848,
+   "note": null
+  },
+  {
+   "id": "priority",
+   "name": "High priority is real",
+   "question": "Are High-priority actions about real failures more often than all actions?",
+   "value": 0.948,
+   "baseline": 0.402,
+   "baseline_name": "all actions",
+   "format": "pct",
+   "higher_is_better": true,
+   "n": 116,
+   "verdict": "pass",
+   "lift": 2.358,
+   "note": null
+  }
+ ],
+ "checks": [
+  {
+   "name": "Cited log lines exist",
+   "status": "pass",
+   "detail": "13149 cited, 0 missing"
+  },
+  {
+   "name": "Every action cites evidence",
+   "status": "pass",
+   "detail": "0 actions without evidence"
+  },
+  {
+   "name": "`recommendations` table defined in schema.py",
+   "status": "pass",
+   "detail": "registered at run time instead (project rule 1: schema first)"
+  },
+  {
+   "name": "Uses predictions only if they proved themselves",
+   "status": "pass",
+   "detail": "predictions used: held-out PR-AUC 0.0478 vs best baseline 0.035; acting on High risk only"
+  },
+  {
+   "name": "Cited log lines found in the events file",
+   "status": "pass",
+   "detail": "6,197 distinct event_ids cited, 0 not found"
+  }
+ ],
+ "unit_tests": {
+  "files": [
+   "tests/test_recommendation_agent.py"
+  ],
+  "passed": 16,
+  "failed": 0,
+  "skipped": 0,
+  "ran_at": "2026-12-08T08:21:20+00:00",
+  "cases": [
+   {
+    "name": "test_playbook_is_valid_and_check_catches_mistakes",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_messages_match_the_right_fault_and_routine_lines_do_not",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_one_node_gets_node_action_many_nodes_get_shared_cause",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_rows_follow_schema_and_cite_real_events",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_schema_rejects_bad_recommendations",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_unknown_error_burst_is_generic_and_low_confidence",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_no_evidence_means_no_recommendation",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_precision_is_learned_only_before_the_cut",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_recovery_uses_only_incidents_that_ended_before",
+    "outcome": "passed",
+    "seconds": 0.0
+   },
+   {
+    "name": "test_slow_vm_names_the_slow_step_and_routine_warnings_do_not_win",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_prediction_episodes_become_one_preventive_trigger_each",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_a_foreseen_anomaly_gets_more_urgent",
+    "outcome": "passed",
+    "seconds": 0.01
+   },
+   {
+    "name": "test_agent_end_to_end_writes_schema_tables",
+    "outcome": "passed",
+    "seconds": 0.11
+   },
+   {
+    "name": "test_rca_incident_is_linked_and_explained",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_run_reports_errors_instead_of_crashing",
+    "outcome": "passed",
+    "seconds": 0.02
+   },
+   {
+    "name": "test_predictions_are_used_only_when_they_beat_the_baselines",
+    "outcome": "passed",
+    "seconds": 0.01
+   }
+  ]
+ },
+ "visuals": [
+  {
+   "kind": "bars",
+   "id": "rule_precision",
+   "title": "Playbook rules: how often they were right",
+   "subtitle": "Share of a rule's diagnoses (training period) that were real faults",
+   "format": "pct",
+   "rows": [
+    {
+     "label": "bgl.ciod_stream",
+     "value": 1.0,
+     "note": "45/45"
+    },
+    {
+     "label": "bgl.kernel_termination",
+     "value": 1.0,
+     "note": "110/110"
+    },
+    {
+     "label": "bgl.cpu_exception",
+     "value": 1.0,
+     "note": "5/5"
+    },
+    {
+     "label": "bgl.tree_torus",
+     "value": 1.0,
+     "note": "1/1"
+    },
+    {
+     "label": "bgl.control_system",
+     "value": 1.0,
+     "note": "34/34"
+    },
+    {
+     "label": "bgl.control_restart",
+     "value": 1.0,
+     "note": "5/5"
+    },
+    {
+     "label": "bgl.lustre_mount",
+     "value": 1.0,
+     "note": "75/75"
+    },
+    {
+     "label": "bgl.boot_failure",
+     "value": 1.0,
+     "note": "2/2"
+    },
+    {
+     "label": "bgl.memory_tlb",
+     "value": 0.888889,
+     "note": "8/9"
+    },
+    {
+     "label": "bgl.machine_check",
+     "value": 0.827586,
+     "note": "144/174"
+    },
+    {
+     "label": "bgl.link_card",
+     "value": 0.676471,
+     "note": "23/34"
+    },
+    {
+     "label": "bgl.power",
+     "value": 0.315789,
+     "note": "12/38"
+    },
+    {
+     "label": "bgl.job_launch",
+     "value": 0.272727,
+     "note": "15/55"
+    },
+    {
+     "label": "generic.error_burst",
+     "value": 0.0,
+     "note": "0/180"
+    },
+    {
+     "label": "generic.log_storm",
+     "value": 0.0,
+     "note": "0/145"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "priority_real",
+   "title": "Real failures by priority",
+   "subtitle": "Share of actions at each priority that address a labelled failure",
+   "format": "pct",
+   "rows": [
+    {
+     "label": "High",
+     "value": 0.948,
+     "tone": "high",
+     "note": "n=116"
+    },
+    {
+     "label": "Medium",
+     "value": 0.586,
+     "tone": "medium",
+     "note": "n=58"
+    },
+    {
+     "label": "Low",
+     "value": 0.215,
+     "tone": "low",
+     "note": "n=395"
+    }
+   ]
+  },
+  {
+   "kind": "bars",
+   "id": "categories",
+   "title": "Fault categories diagnosed",
+   "subtitle": "Problems per playbook category",
+   "format": "int",
+   "rows": [
+    {
+     "label": "hardware_memory_error",
+     "value": 421
+    },
+    {
+     "label": "unclassified_error_burst",
+     "value": 343
+    },
+    {
+     "label": "log_volume_spike",
+     "value": 281
+    },
+    {
+     "label": "io_node_ciod_failure",
+     "value": 177
+    },
+    {
+     "label": "compute_kernel_crash",
+     "value": 148
+    },
+    {
+     "label": "predicted_risk",
+     "value": 116
+    },
+    {
+     "label": "filesystem_mount_failure",
+     "value": 94
+    },
+    {
+     "label": "control_system_failure",
+     "value": 92
+    },
+    {
+     "label": "job_launch_failure",
+     "value": 87
+    },
+    {
+     "label": "power_fault",
+     "value": 48
+    },
+    {
+     "label": "link_card_failure",
+     "value": 36
+    },
+    {
+     "label": "application_cpu_exception",
+     "value": 21
+    }
+   ]
+  }
+ ],
+ "notes": [
+  "predictions used: held-out PR-AUC 0.0478 vs best baseline 0.035; acting on High risk only"
+ ],
+ "findings": {
+  "title": "Recommended actions",
+  "count": 3285,
+  "id_key": "id",
+  "title_key": "action",
+  "evidence_key": "evidence",
+  "columns": [
+   {
+    "key": "priority",
+    "label": "Priority",
+    "type": "severity",
+    "width": 96
+   },
+   {
+    "key": "action",
+    "label": "Action",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "action_type",
+    "label": "Type",
+    "type": "mono",
+    "width": 96
+   },
+   {
+    "key": "confidence",
+    "label": "Confidence",
+    "type": "pct",
+    "width": 104
+   },
+   {
+    "key": "recovery_s",
+    "label": "Recovery",
+    "type": "duration_s",
+    "width": 96
+   },
+   {
+    "key": "approval",
+    "label": "Approval",
+    "type": "approval",
+    "width": 140
+   }
+  ],
+  "fields": [
+   {
+    "key": "id",
+    "label": "Action id",
+    "type": "mono",
+    "width": null
+   },
+   {
+    "key": "category",
+    "label": "Fault category",
+    "type": "mono",
+    "width": null
+   },
+   {
+    "key": "target",
+    "label": "Target",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "as_of",
+    "label": "Raised",
+    "type": "datetime",
+    "width": null
+   },
+   {
+    "key": "source",
+    "label": "Triggered by",
+    "type": "mono",
+    "width": null
+   },
+   {
+    "key": "incident",
+    "label": "Incident",
+    "type": "mono",
+    "width": null
+   },
+   {
+    "key": "impact",
+    "label": "Expected impact",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "recovery_basis",
+    "label": "Recovery estimate from",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "reason",
+    "label": "Why",
+    "type": "text",
+    "width": null
+   },
+   {
+    "key": "invalidated_if",
+    "label": "Wrong if",
+    "type": "text",
+    "width": null
+   }
+  ],
+  "file": "agents/recommendation.findings.json"
+ },
+ "playbook": {
+  "file": "playbooks/recommendation.md",
+  "source": "recommendation_report.json",
+  "checks": [
+   {
+    "name": "every recommendation cites log lines, and all of them exist",
+    "status": "pass",
+    "detail": "13149 cited, 0 missing, 0 rows without evidence"
+   },
+   {
+    "name": "every anomaly got at least one action",
+    "status": "pass",
+    "detail": "1481 anomalies, 0 without a recommendation"
+   },
+   {
+    "name": "predicted risks get an action when there are log lines to cite (none is guessed)",
+    "status": "pass",
+    "detail": "411 of 421 episodes got an action; 10 had no log line in the look-back"
+   },
+   {
+    "name": "actions that change the system need human approval",
+    "status": "pass",
+    "detail": "1800 mitigate/fix actions, 1800 marked for approval"
+   },
+   {
+    "name": "predictions are used only when they beat the baselines",
+    "status": "pass",
+    "detail": "used: held-out PR-AUC 0.0478 vs best baseline 0.035; acting on High risk only"
+   },
+   {
+    "name": "diagnosis beats always guessing the commonest fault",
+    "status": "pass",
+    "detail": "0.86 vs 0.275 on 229 anomalies"
+   },
+   {
+    "name": "recovery estimate beats the overall median",
+    "status": "pass",
+    "detail": "off by 5.03x vs 9.22x on 197 incidents"
+   },
+   {
+    "name": "confidence separates real incidents from false alarms",
+    "status": "pass",
+    "detail": "AUC 0.924 (0.5 = chance)"
+   },
+   {
+    "name": "High-priority actions are more often real than average",
+    "status": "pass",
+    "detail": "High 0.948 vs all 0.402 (n=116)"
+   },
+   {
+    "name": "prediction-based actions are followed by incidents more often than chance",
+    "status": "pass",
+    "detail": "0.058 vs chance 0.053"
+   }
+  ],
+  "summary": {
+   "pass": 10,
+   "fail": 0,
+   "unverified": 0
+  }
+ },
+ "summary": {
+  "pass": 5,
+  "weak": 0,
+  "fail": 0,
+  "info": 0,
+  "missing": 0
+ }
+}
