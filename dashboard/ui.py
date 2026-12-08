@@ -353,3 +353,23 @@ def early_warning_verdict(ew: dict) -> None:
               " The Agent's verdict: do not present these as early warnings.")
     verdict(title, f'<span class="lp-note" style="font-size:0.9rem;color:{INK2}">{esc(pre + chance + other + advice)}</span>',
             "good" if beats else ("" if none else "bad"))
+
+
+# ---------------------------------------------------------------- Day 2 agents
+
+DONE = {"Pass": ("#0e7a5f", "#e1f3ed"), "Fail": ("#b42318", "#fbe9e7"), "Unverified": (INK2, WELL)}
+
+
+def definition_of_done(report: dict, playbook: str) -> None:
+    """The agent's own definition-of-done checks: Pass / Fail / Unverified with the evidence for each."""
+    d = (report or {}).get("definition_of_done")
+    if not d:
+        return
+    s = d["summary"]
+    with st.expander(f"Definition of done ({playbook}): {s['Pass']} pass, {s['Fail']} fail, "
+                     f"{s['Unverified']} unverified", expanded=bool(s["Fail"])):
+        md('<dl class="lp-kv">' + "".join(
+            f"<dt>{pill(c['status'], *DONE[c['status']])}</dt><dd><b>{esc(c['check'])}</b><br>{esc(c['evidence'])}</dd>"
+            for c in d["checks"]) + "</dl>")
+        st.caption("Checked by the agent after every run. Unverified: the data needed to decide is missing. "
+                   "A Fail is shown, not hidden.")

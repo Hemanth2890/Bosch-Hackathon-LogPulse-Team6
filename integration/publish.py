@@ -95,6 +95,8 @@ def main(argv=None) -> None:
     for ds in args.datasets:
         t0 = time.time()
         m = write(adapter.run(ds), PUBLISHED / ds)
+        from integration.publish_agents import publish_agents   # Day 2 agents; events.parquet was just rewritten
+        m["agents"] = publish_agents(ds)
         sizes = {f.name: f"{f.stat().st_size / 1024:.0f} KB" for f in sorted((PUBLISHED / ds).iterdir())}
         print(f"{ds}: {m['counts']} in {time.time() - t0:.0f} s\n  {sizes}")
 

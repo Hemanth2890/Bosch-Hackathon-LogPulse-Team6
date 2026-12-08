@@ -58,6 +58,18 @@ def test_adapter_writes_schema_predictions_only_after_training(tmp_path):
     f = json.loads(p.sort_values("risk_score").iloc[-1]["top_factors"])
     assert f and {"feature", "value", "contribution"} <= set(f[0])
     assert r["test_metrics"]["pr_auc"] > r["test_baselines"]["chance_pr_auc (= positive rate)"]
+    warned = p["risk_level"].isin(["Medium", "High"])                   # time to failure only where a risk is raised
+    assert p.loc[warned, "time_to_failure_s"].between(0, 1800).all() and p.loc[~warned, "time_to_failure_s"].isna().all()
+    dod = {c["check"]: c["status"] for c in r["definition_of_done"]["checks"]}
+    assert dod["no prediction is written for a time the model trained on"] == "Pass" and dod["beats chance"] == "Pass"
+
+
+def test_seconds_to_next_incident_is_per_component():
+    rows = pd.DataFrame({"component": ["rack:R1", "rack:R1", "rack:R2"],
+                         "window_end": pd.to_datetime(["2005-06-01 10:00", "2005-06-01 11:00", "2005-06-01 10:00"])})
+    inc = pd.DataFrame({"start_time": pd.to_datetime(["2005-06-01 10:20"]), "components": [["rack:R1"]]})
+    got = sa.seconds_to_next_incident(rows, inc)
+    assert got[0] == 1200 and np.isnan(got[1]) and np.isnan(got[2])      # past incidents and other racks don't count
 
 
 def test_no_incidents_means_no_predictions(tmp_path):

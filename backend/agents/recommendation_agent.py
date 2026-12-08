@@ -1,4 +1,4 @@
-"""Recommendation Agent (Day 2, Agent 5: recommendations).
+"""Recommendation Agent (Day 2, Agent 4).
 
     python -m backend.agents.recommendation_agent openstack bgl
 
@@ -18,6 +18,7 @@ Labels are used only as past history (before each recommendation) and in the eva
 `run(state)` makes it a LangGraph node.
 """
 import json
+from pathlib import Path
 import sys
 import time
 
@@ -29,6 +30,8 @@ from backend.recommendation.evaluate import evaluate
 from backend.recommendation.evidence import EventIndex, History, human
 from backend.recommendation.inputs import (events_file, load_anomalies, load_ground_truth, load_predictions, load_rca,
                                            load_topology, settings)
+from backend.done import lines as done_lines, summary as done_summary
+from backend.recommendation.playbook import definition_of_done
 from backend.recommendation.recommendation_table import RECOMMENDATION_COLUMNS, check, ensure_registered
 from backend.recommendation.recommender import Recommender, anomaly_triggers, prediction_triggers, train_end
 
@@ -94,7 +97,7 @@ class RecommendationAgent:
         first = rec[rec["rank"] == 1]
         report = {
             "dataset": dataset, "seconds": round(time.time() - t0, 1),
-            "inputs": {"anomalies": str(a_path), "events": getattr(e_path, "name", str(e_path)),
+            "inputs": {"anomalies": _rel(a_path), "events": getattr(e_path, "name", str(e_path)),
                        "events_coverage": coverage, "topology": s.get("topology"),
                        "ground_truth_incidents": 0 if incidents is None else len(incidents),
                        "predictions": 0 if preds is None else len(preds), "rca_linked_anomalies": len(rca),
@@ -113,6 +116,8 @@ class RecommendationAgent:
             "evaluation": ev_report,
             "top_actions": top_actions(rec),
         }
+        dod = definition_of_done(report, rec)                              # playbooks/recommendation.md
+        report["definition_of_done"] = {"summary": done_summary(dod), "checks": dod}
         (out / "recommendation_report.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
         (out / "recommendation_summary.md").write_text(_markdown(report), encoding="utf-8")
         return report
@@ -127,7 +132,16 @@ class RecommendationAgent:
         return {"recommendation": {**state.get("recommendation", {}), ds: {
             "recommendations": str(OUT / ds / "recommendations.parquet"),
             "report": str(OUT / ds / "recommendation_report.json"), "counts": r["counts"],
-            "evaluation": r["evaluation"], "top_actions": r["top_actions"][:5]}}}
+            "evaluation": r["evaluation"], "top_actions": r["top_actions"][:5],
+            "definition_of_done": r["definition_of_done"]["summary"]}}}
+
+
+def _rel(p) -> str:
+    """Path relative to the repo, so reports never carry a local user folder."""
+    try:
+        return str(Path(p).resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return Path(p).name
 
 
 def _markdown(r: dict) -> str:
@@ -157,7 +171,9 @@ def _markdown(r: dict) -> str:
             f"{k} {v['share_real']:.0%} (n={v['n']})" for k, v in pr.items() if v.get("share_real") is not None)]
     ec = r["evidence_check"]
     lines += [f"- Evidence: {ec['cited']} event_ids cited, {ec['missing_from_events']} missing from the events", "",
-              "## Top actions", ""]
+              "## Definition of done (playbooks/recommendation.md)", ""]
+    lines += [f"- **{d['status']}** {d['check']}: {d['evidence']}" for d in r.get("definition_of_done", {}).get("checks", [])]
+    lines += ["", "## Top actions", ""]
     for a in r["top_actions"][:10]:
         lines += [f"- **[{a['priority']}]** {a['action']} (target `{a['target']}`, confidence {a['confidence']:.2f}, "
                   f"recovery ~{a['expected_recovery']}, {a['sources']} source(s))"
@@ -177,6 +193,8 @@ if __name__ == "__main__":
         print(f"  evidence check: {r['evidence_check']}")
         for k, v in r["evaluation"].items():
             print(f"  {k}: {v}")
+        print("  definition of done:", r["definition_of_done"]["summary"])
+        print(chr(10).join(done_lines(r["definition_of_done"]["checks"])))
         for a in r["top_actions"][:3]:
             print(f"  [{a['priority']} {a['priority_score']:.2f} conf {a['confidence']:.2f}] {a['action']}  "
                   f"(recovery ~{a['expected_recovery']}, {a['sources']} source(s))")

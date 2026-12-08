@@ -25,6 +25,9 @@ LEVEL_MAP = {
 }
 LABEL_SRC = ["line", "instance", "block", "file", "unknown"]
 RISK_LEVELS = ["Low", "Medium", "High"]
+EVIDENCE_STRENGTH = ["errors", "warnings", "phase", "statistical"]
+ACTION_TYPES = ["diagnose", "mitigate", "fix", "prevent", "monitor"]
+SOURCE_KINDS = ["anomaly", "prediction"]
 
 TS = pa.timestamp("ms")
 
@@ -140,6 +143,57 @@ TABLES = {
         ("top_factors", pa.string(), True),   # JSON [{feature, value, contribution}]
         ("evidence_event_ids", pa.string(), False),
     ],
+    # correlation / root cause (Day 2, Agent 2): 1 row per correlated incident
+    "rca": [
+        ("rca_id", pa.string(), True),            # "<DS>-C<n>"
+        ("dataset", pa.string(), True),
+        ("start", TS, True),
+        ("end", TS, True),
+        ("n_anomalies", pa.int64(), True),
+        ("anomaly_ids", pa.string(), True),       # JSON list of anomalies.anomaly_id
+        ("severity", pa.string(), True),          # Low | Medium | High (worst anomaly)
+        ("services", pa.string(), True),          # JSON {service: abnormal lines}
+        ("hosts", pa.string(), False),            # JSON {host: abnormal lines}, top 20
+        ("racks", pa.string(), False),            # JSON {rack: abnormal lines}, top 20
+        ("entity_ids", pa.string(), False),       # JSON list of VMs / blocks in the incident
+        ("timeline", pa.string(), True),          # JSON [{ts, kind, component, where, level, template, event_id}]
+        ("root_causes", pa.string(), True),       # JSON ranked [{component, score, factors, location, evidence_event_ids, explanation}]
+        ("top_cause", pa.string(), True),         # component of rank 1 ("" if none)
+        ("top_cause_location", pa.string(), False),  # e.g. "host R30-M0-N9-C:J16-U01"
+        ("top_score", pa.float64(), True),        # 0..1
+        ("confidence", pa.string(), True),        # Low | Medium | High (score and margin over rank 2)
+        ("evidence_strength", pa.string(), True), # errors | warnings | phase | statistical
+        ("suspected_dependencies", pa.string(), False),  # JSON list: dependencies of the top cause with no abnormal lines
+        ("evidence_event_ids", pa.string(), True),  # JSON list of event_id, from the top 3 causes
+        ("explanation", pa.string(), True),       # one line, human readable
+        ("graph_path", pa.string(), False),       # graphs/<rca_id>.json
+    ],
+    # recommendations (Day 2, Agent 4): 1 row per recommended action
+    "recommendations": [
+        ("rec_id", pa.string(), True),            # "<source_id>-R<rank>"
+        ("dataset", pa.string(), True),
+        ("source_kind", pa.string(), True),       # anomaly | prediction
+        ("source_id", pa.string(), True),         # anomaly_id, or prediction episode id "<DS>-P<n>"
+        ("incident_id", pa.string(), False),      # rca_id of the RCA incident the anomaly belongs to
+        ("scope", pa.string(), True),             # as in the source anomaly / prediction
+        ("scope_value", pa.string(), True),
+        ("as_of", TS, True),                      # when the recommendation can first be made
+        ("rank", pa.int8(), True),                # 1 = do first, within one source
+        ("category", pa.string(), True),          # fault category (playbook)
+        ("action_type", pa.string(), True),       # one of ACTION_TYPES
+        ("action", pa.string(), True),            # what to do, concrete (names the node / rack / service)
+        ("target", pa.string(), True),            # node / midplane / rack / VM / service to act on
+        ("approval_required", pa.bool_(), True),  # changes the system (drain, restart ...): a human decides
+        ("priority", pa.string(), True),          # Low | Medium | High
+        ("priority_score", pa.float64(), True),   # 0..1, urgency x confidence x action weight (for sorting)
+        ("confidence", pa.float64(), True),       # 0..1, how likely the diagnosis is right
+        ("expected_impact", pa.string(), True),   # what this action prevents / restores
+        ("expected_recovery_s", pa.float64(), False),
+        ("recovery_basis", pa.string(), True),    # where expected_recovery_s comes from
+        ("reason", pa.string(), True),            # why: diagnosis + numbers (+ RCA / prediction context)
+        ("invalidated_if", pa.string(), True),    # what would prove the diagnosis wrong
+        ("evidence_event_ids", pa.string(), True),  # JSON list of event_id, never empty
+    ],
 }
 
 ENUMS = {
@@ -147,9 +201,15 @@ ENUMS = {
     ("events", "label_src"): LABEL_SRC,
     ("anomalies", "severity"): RISK_LEVELS,
     ("predictions", "risk_level"): RISK_LEVELS,
+    ("rca", "severity"): RISK_LEVELS,
+    ("rca", "confidence"): RISK_LEVELS,
+    ("rca", "evidence_strength"): EVIDENCE_STRENGTH,
+    ("recommendations", "priority"): RISK_LEVELS,
+    ("recommendations", "action_type"): ACTION_TYPES,
+    ("recommendations", "source_kind"): SOURCE_KINDS,
 }
 UNIQUE = {"events": ["event_id"], "anomalies": ["anomaly_id"], "incidents": ["incident_id"],
-          "entities": ["dataset", "entity_id"]}
+          "entities": ["dataset", "entity_id"], "rca": ["rca_id"], "recommendations": ["rec_id"]}
 
 
 def arrow_schema(table: str) -> pa.Schema:

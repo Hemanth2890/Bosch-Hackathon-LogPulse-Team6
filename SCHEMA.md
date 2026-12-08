@@ -19,6 +19,8 @@ Storage: Parquet for tables, JSON for API/agent outputs. Never rename a column o
 | `incidents` | ground-truth incident from labels | data lead (P5) | evaluation |
 | `anomalies` | detected anomaly with evidence | detection (P4) | correlation, advisor, UI |
 | `predictions` | risk forecast at a point in time | prediction (Day 2) | recommendation, advisor, UI |
+| `rca` | correlated incident with ranked root causes | correlation (Day 2, Agent 2) | recommendation, advisor, UI |
+| `recommendations` | recommended action | recommendation (Day 2, Agent 4) | advisor, UI |
 
 ## events
 
@@ -62,3 +64,18 @@ Rules:
 - `evidence_event_ids` is a JSON list of `event_id`s; every anomaly and prediction must cite real events.
 - `severity` / `risk_level`: Low | Medium | High.
 - `predictions.as_of`: only data up to this time may be used (no leakage).
+- `predictions.time_to_failure_s`: expected seconds until the incident, filled only when the risk is Medium or High (null otherwise).
+
+## rca
+
+- One row per incident built from correlated anomalies; `anomaly_ids` lists every anomaly in it, and every anomaly belongs to exactly one incident.
+- `root_causes` is a JSON ranked list; `top_cause`, `top_cause_location`, `top_score` repeat rank 1.
+- `confidence`: Low | Medium | High. `evidence_strength`: errors | warnings | phase | statistical (no warning or error lines behind it).
+- Labels never go in this table. The agent may add `f_gt_incident_ids` (matched ground-truth ids) for evaluation only; no other agent may read it.
+
+## recommendations
+
+- Up to 3 rows per anomaly or predicted-risk episode, `rank` 1 = do first; `rec_id` = `<source_id>-R<rank>`.
+- `action_type`: diagnose | mitigate | fix | prevent | monitor. `approval_required` is true for actions that change the system (mitigate, fix): a human decides.
+- `priority`: Low | Medium | High; `confidence` and `priority_score` are 0..1.
+- `evidence_event_ids` is never empty; `incident_id` links to `rca.rca_id`.

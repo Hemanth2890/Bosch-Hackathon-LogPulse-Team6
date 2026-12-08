@@ -25,7 +25,9 @@ from backend.correlation import evidence_graph, grouping, root_cause
 from backend.correlation.evaluate import evaluate
 from backend.correlation.inputs import (correlation_settings, load_anomalies, load_entities, load_events,
                                         load_ground_truth, rows_by_id)
+from backend.correlation.playbook import definition_of_done
 from backend.correlation.rca_table import ensure_registered
+from backend.done import lines as done_lines, summary as done_summary
 from backend.correlation.topology import Topology
 
 RANK = {"High": 0, "Medium": 1, "Low": 2}
@@ -107,6 +109,8 @@ class CorrelationAgent:
             "top_incidents": [_brief(i) for i in sorted(incs, key=lambda i: (RANK.get(i["severity"], 9), RANK.get(i["confidence"], 9),
                                                                             -len(i["anomaly_ids"]), -i["n_abnormal_lines"]))[:10]],
         }
+        dod = definition_of_done(report, rca, anoms)                   # playbooks/correlation.md
+        report["definition_of_done"] = {"summary": done_summary(dod), "checks": dod}
         (out / "rca_report.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
         (out / "rca_summary.md").write_text(_markdown(report), encoding="utf-8")
         return report
@@ -121,6 +125,7 @@ class CorrelationAgent:
         return {"correlation": {**state.get("correlation", {}), ds: {
             "rca": str(OUT / ds / "rca.parquet"), "graphs": str(OUT / ds / "graphs"),
             "report": str(OUT / ds / "rca_report.json"), "counts": r["counts"], "evaluation": r["evaluation"],
+            "definition_of_done": r["definition_of_done"]["summary"],
             "top_incidents": r["top_incidents"][:3]}}}
 
 
@@ -144,10 +149,13 @@ def _markdown(r: dict) -> str:
              f"- Evidence check: {r['evidence_check']['cited_event_ids']} cited event_ids, "
              f"{r['evidence_check']['missing_from_events']} missing from the events file", "",
              "## Against the labels (evaluation only)", ""]
+    dod = r.get("definition_of_done", {}).get("checks", [])
     for k in ("coverage", "precision", "precision_by_severity", "by_confidence", "root_cause_service",
               "root_cause_location", "root_cause_entity", "note"):
         if k in e:
             lines.append(f"- **{k}**: {e[k]}")
+    lines += ["", "## Definition of done (playbooks/correlation.md)", ""] + [
+        f"- **{d['status']}** {d['check']}: {d['evidence']}" for d in dod]
     lines += ["", "## Top incidents", ""]
     for i in r["top_incidents"]:
         lines += [f"### {i['rca_id']} ({i['severity']}, confidence {i['confidence']}, evidence: {i['evidence_strength']})",
@@ -166,6 +174,8 @@ if __name__ == "__main__":
         for k in ("coverage", "precision", "by_confidence", "root_cause_service", "root_cause_location", "root_cause_entity"):
             if k in r["evaluation"]:
                 print(f"  {k}: {r['evaluation'][k]}")
+        print("  definition of done:", r["definition_of_done"]["summary"])
+        print("\n".join(done_lines(r["definition_of_done"]["checks"])))
         for i in r["top_incidents"][:3]:
             print(f"  {i['rca_id']} [{i['severity']}/{i['confidence']}] {i['explanation']}")
         print("  wrote:", OUT / ds)

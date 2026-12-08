@@ -13,6 +13,8 @@ Files (all written by integration/publish.py):
     early_warnings.parquet EARLY_WARNING_COLUMNS, optional: labelled incidents an anomaly came before
     entities.parquet     ENTITY_COLUMNS, optional: per-entity lifecycles (OpenStack VMs)
     manifest.json        provenance: adapter, inputs, counts, contract version
+    AGENT_FILES below    optional Day 2 outputs (root causes, risk forecast, actions), written by
+                         integration/publish_agents.py; each page that needs one says so when it is missing
 
 Change this file only together with the dashboard, and bump CONTRACT_VERSION.
 """
@@ -22,7 +24,7 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
-CONTRACT_VERSION = "1.1"
+CONTRACT_VERSION = "1.2"
 SEVERITIES = ("Low", "Medium", "High")
 
 ANOMALY_COLUMNS = {
@@ -79,6 +81,13 @@ SUMMARY_OPTIONAL = {
     "early_warnings": "{horizon, incidents, warned, warned_pct, precursor, precursor_pct, earlier_failure, "
                       "median_lead_min, median_lead_min_precursor, high_severity_precursors, chance_pct, "
                       "precursor_vs_chance, verdict}",
+}
+# Optional Day 2 agent outputs. Tables follow schema.py; label columns (f_*) are never published.
+AGENT_FILES = {
+    "rca.parquet": "schema `rca`: correlated incidents, ranked root causes, timeline (Correlation agent)",
+    "predictions.parquet": "schema `predictions`, Medium and High risk rows only (Prediction agent)",
+    "recommendations.parquet": "schema `recommendations`: ranked actions with evidence (Recommendation agent)",
+    "agents.json": "{correlation|prediction|recommendation: status, evaluation, definition_of_done {summary, checks}}",
 }
 EARLY_WARNING_COLUMNS = ["incident_id", "incident_start", "label_type", "warning_anomaly_id", "warning_start",
                          "lead_min", "type"]   # type: precursor | earlier_failure

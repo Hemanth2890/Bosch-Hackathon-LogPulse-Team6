@@ -1,0 +1,337 @@
+{
+  "correlation": {
+    "inputs": {
+      "anomalies": "data\\processed\\openstack\\anomalies.parquet",
+      "events": "events.parquet",
+      "events_coverage": "full",
+      "topology": "data/metadata/topology/openstack_topology.yaml",
+      "ground_truth_incidents": 4,
+      "rca_table_in_schema_py": true
+    },
+    "counts": {
+      "anomalies": 11,
+      "incidents": 8,
+      "by_severity": {
+        "High": 3,
+        "Medium": 3,
+        "Low": 2
+      },
+      "by_confidence": {
+        "Low": 5,
+        "Medium": 3
+      },
+      "by_evidence_strength": {
+        "errors": 3,
+        "statistical": 3,
+        "phase": 2
+      },
+      "top_causes": {
+        "nova-api": 5,
+        "nova-compute": 3
+      }
+    },
+    "evidence_check": {
+      "cited_event_ids": 13,
+      "missing_from_events": 0,
+      "examples_missing": []
+    },
+    "evaluation": {
+      "incidents": 8,
+      "anomalies": 11,
+      "anomalies_per_incident": 1.38,
+      "coverage": 1.0,
+      "precision": 0.25,
+      "precision_by_severity": {
+        "High": {
+          "incidents": 3,
+          "precision": 0.667
+        },
+        "Medium": {
+          "incidents": 3,
+          "precision": 0.0
+        },
+        "Low": {
+          "incidents": 2,
+          "precision": 0.0
+        }
+      },
+      "root_cause_service": {
+        "scored": 2,
+        "hit_rate": 1.0,
+        "chance": 1.0
+      },
+      "by_confidence": {
+        "Medium": {
+          "incidents": 3,
+          "precision": 0.667
+        },
+        "Low": {
+          "incidents": 5,
+          "precision": 0.0
+        }
+      },
+      "root_cause_entity": {
+        "scored": 2,
+        "hit_rate": 1.0
+      },
+      "note": "Labels are used only here. 'chance' = picking a random affected rack/host/service of the same incident; the agent's choice is useful only where hit_rate clearly beats chance."
+    },
+    "definition_of_done": {
+      "summary": {
+        "Pass": 4,
+        "Fail": 0,
+        "Unverified": 3
+      },
+      "checks": [
+        {
+          "check": "every anomaly is in exactly one incident",
+          "status": "Pass",
+          "evidence": "11 anomalies, 8 incidents, 0 not grouped, 0 grouped twice"
+        },
+        {
+          "check": "every cited event_id exists in the events file",
+          "status": "Pass",
+          "evidence": "13 cited, 0 missing"
+        },
+        {
+          "check": "incidents with abnormal lines cite evidence",
+          "status": "Pass",
+          "evidence": "0 incidents cite no event_id; 3 are statistical-only (no WARN/ERROR lines)"
+        },
+        {
+          "check": "timelines built from the full events file",
+          "status": "Pass",
+          "evidence": "events coverage: full (events.parquet)"
+        },
+        {
+          "check": "root-cause service beats picking a random affected service",
+          "status": "Unverified",
+          "evidence": "every scored incident had one affected service: nothing to beat"
+        },
+        {
+          "check": "root-cause rack beats picking a random affected rack",
+          "status": "Unverified",
+          "evidence": "no rack-level labels"
+        },
+        {
+          "check": "confidence is ordered",
+          "status": "Unverified",
+          "evidence": "a confidence level has no incidents: [None, 0.667, 0.0]"
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "status": "SUCCESS",
+    "horizon_minutes": 30,
+    "incidents": 4,
+    "positive_rate": 0.0185,
+    "threshold": 0.5,
+    "medium_threshold": 0.037,
+    "split": {
+      "train_validation": "2017-05-16 23:55:00+00:00",
+      "validation_test": "2017-05-17 05:45:00+00:00",
+      "embargo_minutes": "30"
+    },
+    "test_metrics": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": null,
+      "roc_auc": null,
+      "brier_score": 0.0,
+      "false_alarms": 0,
+      "false_alarms_per_day": 0.0,
+      "matched_incidents": 0,
+      "mean_lead_time_minutes": null,
+      "median_lead_time_minutes": null
+    },
+    "test_baselines": {
+      "chance_pr_auc (= positive rate)": 0.0,
+      "component_base_rate_pr_auc": null,
+      "now_error_ratio_pr_auc": null,
+      "now_anomaly_pr_auc": null
+    },
+    "time_to_failure": {
+      "n": 0,
+      "note": "no Medium/High test row was followed by an incident"
+    },
+    "predictions_written": 540,
+    "predictions_by_level": {
+      "Low": 516,
+      "Medium": 24
+    },
+    "note": "predictions are written only after the training period; validation rows chose the threshold, test rows are the only ones scored",
+    "definition_of_done": {
+      "summary": {
+        "Pass": 2,
+        "Fail": 0,
+        "Unverified": 5
+      },
+      "checks": [
+        {
+          "check": "split is time-ordered (train < validation < test) with an embargo >= the horizon",
+          "status": "Pass",
+          "evidence": "train ends 2017-05-16 23:55:00+00:00, test starts 2017-05-17 05:45:00+00:00, embargo 30 min"
+        },
+        {
+          "check": "no prediction is written for a time the model trained on",
+          "status": "Pass",
+          "evidence": "first as_of 2017-05-17 00:25:00; training ends 2017-05-16 23:55:00+00:00 + 30 min"
+        },
+        {
+          "check": "test period has incidents to score against",
+          "status": "Unverified",
+          "evidence": "no incident in the test period: skill cannot be measured"
+        },
+        {
+          "check": "beats chance",
+          "status": "Unverified",
+          "evidence": "no incidents in the test period"
+        },
+        {
+          "check": "beats 'this component often fails'",
+          "status": "Unverified",
+          "evidence": "no incidents in the test period"
+        },
+        {
+          "check": "false alarms per day usable",
+          "status": "Unverified",
+          "evidence": "no incidents in the test period"
+        },
+        {
+          "check": "time-to-failure beats guessing half the horizon",
+          "status": "Unverified",
+          "evidence": "no incidents in the test period"
+        }
+      ]
+    }
+  },
+  "recommendation": {
+    "inputs": {
+      "anomalies": "data\\processed\\openstack\\anomalies.parquet",
+      "events": "events.parquet",
+      "events_coverage": "full",
+      "topology": "data/metadata/topology/openstack_topology.yaml",
+      "ground_truth_incidents": 4,
+      "predictions": 0,
+      "rca_linked_anomalies": 11,
+      "recommendations_table_in_schema_py": true,
+      "notes": [
+        "predictions ignored: held-out test period has no incidents: prediction skill cannot be measured"
+      ]
+    },
+    "counts": {
+      "anomalies": 11,
+      "predicted_risk_episodes": 0,
+      "recommendations": 26,
+      "sources_without_evidence": [],
+      "first_action_by_priority": {
+        "High": 5,
+        "Medium": 4,
+        "Low": 2
+      },
+      "by_category": {
+        "slow_vm_spawn": 5,
+        "api_latency": 3,
+        "identity_service_unavailable": 2,
+        "image_cache_manager_error": 1
+      },
+      "needs_approval": 5,
+      "linked_to_rca_incident": 11
+    },
+    "split": {
+      "train_end": "2017-05-16 10:17:09.770000",
+      "note": "diagnosis precision learned before train_end; recovery history is past-only per recommendation"
+    },
+    "evidence_check": {
+      "cited": 54,
+      "missing_from_events": 0,
+      "rows_without_evidence": 0
+    },
+    "evaluation": {
+      "held_out_from": "2017-05-16 10:17:09.770000",
+      "prevention": null,
+      "coverage": {
+        "anomalies": 11,
+        "with_recommendation": 11
+      },
+      "diagnosis": {
+        "anomalies_on_real_incidents": 0,
+        "note": "no labelled incident with a known category in the held-out period: accuracy not claimed"
+      },
+      "confidence": {
+        "mean_on_real_incidents": null,
+        "mean_on_false_alarms": 0.557,
+        "auc_real_vs_false_alarm": null
+      },
+      "priority": {
+        "High": {
+          "n": 1,
+          "share_real": 0.0
+        },
+        "Medium": {
+          "n": 1,
+          "share_real": 0.0
+        },
+        "Low": {
+          "n": 2,
+          "share_real": 0.0
+        },
+        "all": {
+          "n": 4,
+          "share_real": 0.0
+        }
+      }
+    },
+    "definition_of_done": {
+      "summary": {
+        "Pass": 4,
+        "Fail": 0,
+        "Unverified": 4
+      },
+      "checks": [
+        {
+          "check": "every recommendation cites log lines, and all of them exist",
+          "status": "Pass",
+          "evidence": "54 cited, 0 missing, 0 rows without evidence"
+        },
+        {
+          "check": "every anomaly / predicted risk got at least one action",
+          "status": "Pass",
+          "evidence": "0 sources without a recommendation"
+        },
+        {
+          "check": "actions that change the system need human approval",
+          "status": "Pass",
+          "evidence": "5 mitigate/fix actions, 5 marked for approval"
+        },
+        {
+          "check": "predictions are used only when they beat the baselines",
+          "status": "Pass",
+          "evidence": "ignored: held-out test period has no incidents: prediction skill cannot be measured"
+        },
+        {
+          "check": "diagnosis beats always guessing the commonest fault",
+          "status": "Unverified",
+          "evidence": "no labelled incident with a known category in the held-out period: accuracy not claimed"
+        },
+        {
+          "check": "recovery estimate beats the overall median",
+          "status": "Unverified",
+          "evidence": "no labelled incidents with a known category in the held-out period"
+        },
+        {
+          "check": "confidence separates real incidents from false alarms",
+          "status": "Unverified",
+          "evidence": "no real incidents and false alarms to compare"
+        },
+        {
+          "check": "High-priority actions are more often real than average",
+          "status": "Unverified",
+          "evidence": "High 0.0 vs all 0.0 (n=1)"
+        }
+      ]
+    }
+  }
+}

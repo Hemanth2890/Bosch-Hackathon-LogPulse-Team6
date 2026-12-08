@@ -26,6 +26,9 @@ nav = st.navigation([
     st.Page(V / "anomalies.py", title="Anomalies", icon=":material/troubleshoot:", url_path="anomalies"),
     st.Page(V / "incidents.py", title="Incidents", icon=":material/emergency_home:", url_path="incidents"),
     st.Page(V / "investigate.py", title="Investigation", icon=":material/plagiarism:", url_path="investigate"),
+    st.Page(V / "root_cause.py", title="Root causes", icon=":material/account_tree:", url_path="root_cause"),
+    st.Page(V / "risk.py", title="Risk forecast", icon=":material/trending_up:", url_path="risk"),
+    st.Page(V / "actions.py", title="Recommended actions", icon=":material/build:", url_path="actions"),
 ])
 
 with st.sidebar:

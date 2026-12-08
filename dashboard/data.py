@@ -131,6 +131,54 @@ def early_warnings(ds: str) -> pd.DataFrame:
     return pd.read_parquet(p)
 
 
+# ---------------------------------------------------------------- Day 2 agents (integration/publish_agents.py)
+
+def _agent_missing(ds: str, what: str, cmd: str) -> DataUnavailable:
+    return DataUnavailable(f"{what} for {DATASETS.get(ds, {}).get('name', ds)} has not been published. "
+                           f"Run `{cmd}`, then `python -m integration.publish_agents {ds}`.")
+
+
+@st.cache_data(show_spinner=False)
+def agent_reports(ds: str) -> dict:
+    """Status, evaluation and definition-of-done checks per Day 2 agent ({} when not published)."""
+    p = data_dir() / ds / "agents.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+@st.cache_data(show_spinner=False)
+def rca(ds: str) -> pd.DataFrame:
+    p = data_dir() / ds / "rca.parquet"
+    if not p.exists():
+        raise _agent_missing(ds, "Root-cause analysis", f"python -m backend.agents.correlation_agent {ds}")
+    r = pd.read_parquet(p)
+    for c in ("anomaly_ids", "timeline", "root_causes", "evidence_event_ids"):
+        r[c] = r[c].map(json.loads)
+    for c in ("services", "hosts", "racks", "suspected_dependencies", "entity_ids"):
+        r[c] = r[c].map(lambda v: json.loads(v) if isinstance(v, str) and v else ({} if c in ("services", "hosts", "racks") else []))
+    return r.sort_values("start", ascending=False).reset_index(drop=True)
+
+
+@st.cache_data(show_spinner=False)
+def predictions(ds: str) -> pd.DataFrame:
+    p = data_dir() / ds / "predictions.parquet"
+    if not p.exists():
+        raise _agent_missing(ds, "The risk forecast", f"python -m backend.agents.prediction_agent {ds}")
+    r = pd.read_parquet(p)
+    r["top_factors"] = r["top_factors"].map(json.loads)
+    r["evidence_event_ids"] = r["evidence_event_ids"].map(lambda v: json.loads(v) if isinstance(v, str) and v else [])
+    return r.sort_values("as_of").reset_index(drop=True)
+
+
+@st.cache_data(show_spinner=False)
+def recommendations(ds: str) -> pd.DataFrame:
+    p = data_dir() / ds / "recommendations.parquet"
+    if not p.exists():
+        raise _agent_missing(ds, "Recommendations", f"python -m backend.agents.recommendation_agent {ds}")
+    r = pd.read_parquet(p)
+    r["evidence_event_ids"] = r["evidence_event_ids"].map(json.loads)
+    return r.sort_values(["as_of", "source_id", "rank"], ascending=[False, True, True]).reset_index(drop=True)
+
+
 @st.cache_data(show_spinner=False)
 def entities(ds: str) -> pd.DataFrame:
     """Per-entity lifecycles, e.g. OpenStack VMs (optional file; empty when not published)."""

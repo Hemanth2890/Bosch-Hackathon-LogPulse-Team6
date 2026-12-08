@@ -1,0 +1,10 @@
+# Incident Prediction settings (Day 2, Agent 3). Read by backend/prediction/schema_adapter.py.
+# The rules they implement are written out in playbooks/prediction.md.
+defaults:
+  horizon_minutes: 30          # predict "an incident within the next 30 min"; also the embargo between split parts
+  train_fraction: 0.6          # time-ordered: first 60% trains the model
+  validation_fraction: 0.2     # next 20% chooses the alert threshold and the Medium band; last 20% is the only scored part
+  medium_top: 0.10             # Medium = top 10% of validation risk scores below the High (alert) threshold
+  max_evidence: 5              # event_ids cited per prediction (from anomalies covering the window)
+  min_lift: 1.25               # "proven": test PR-AUC must be >= 1.25 x the best baseline (chance, component base rate)
+  max_false_alarms_per_day: 10 # definition of done: more alerts than this per day is not usable

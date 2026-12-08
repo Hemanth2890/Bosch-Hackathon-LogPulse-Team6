@@ -23,9 +23,14 @@ OUT  data/processed/<ds>/predictions.parquet  schema `predictions`, ONLY for win
                               not calibrated: class_weight="balanced" inflates them, so a fixed 0.30 band would
                               mark ~40% of all windows Medium)
                      Low    = otherwise
+         time_to_failure_s = for Medium / High rows only: the median time from alert to incident start among
+                     validation rows of that level that were followed by an incident (null for Low)
          top_factors = the 3 features pushing the risk up most (logistic-regression coefficient x scaled value)
      data/processed/<ds>/prediction_report.json   the agent's metrics on its test period + baselines
      data/processed/<ds>/prediction_model.joblib  the fitted model
+
+Settings: configs/prediction.yaml. Rules and definition of done: playbooks/prediction.md (checked by
+backend/prediction/playbook.py and written into prediction_report.json -> definition_of_done).
 
 Why per-component labelling: the agent's label builder updates one row at a time over the whole table,
 which is hours on BGL's 1M windows; called once per component it gives the same labels in seconds.
@@ -39,16 +44,21 @@ import time
 import numpy as np
 import pandas as pd
 
-from backend.config import OUT, schema
+import yaml
+
+from backend.config import OUT, ROOT, schema
+from backend.done import summary as done_summary
 from backend.prediction.label_builder import build_incident_labels
+from backend.prediction.playbook import definition_of_done
 from backend.prediction.prediction_evaluator import evaluate_predictions
 from backend.prediction.prediction_features import CATEGORICAL_FEATURES, NUMERIC_FEATURES, build_prediction_features
 from backend.prediction.risk_model import RiskModel
 from backend.prediction.temporal_split import temporal_split
 
-HORIZON_MIN = 30
-MEDIUM_TOP = 0.10          # Medium = top 10% of validation scores (below the High threshold)
-MAX_EVIDENCE = 5
+SETTINGS = yaml.safe_load((ROOT / "configs" / "prediction.yaml").read_text(encoding="utf-8"))["defaults"]
+HORIZON_MIN = SETTINGS["horizon_minutes"]
+MEDIUM_TOP = SETTINGS["medium_top"]          # Medium = top 10% of validation scores (below the High threshold)
+MAX_EVIDENCE = SETTINGS["max_evidence"]
 
 
 # ---------------------------------------------------------------- schema -> agent
@@ -128,8 +138,56 @@ def level(score: np.ndarray, threshold: float, medium: float) -> np.ndarray:
     return np.where(score >= threshold, "High", np.where(score >= medium, "Medium", "Low"))
 
 
+def seconds_to_next_incident(rows: pd.DataFrame, incidents: pd.DataFrame) -> np.ndarray:
+    """Seconds from each row's window_end to the next incident start on its component (NaN if none)."""
+    out = np.full(len(rows), np.nan)
+    if incidents is None or not len(incidents):
+        return out
+    starts: dict[str, np.ndarray] = {}
+    for r in incidents.itertuples():
+        for c in r.components:
+            starts.setdefault(c, []).append(pd.Timestamp(r.start_time).tz_localize(None) if pd.Timestamp(r.start_time).tzinfo is None
+                                          else pd.Timestamp(r.start_time).tz_convert(None))
+    t = pd.to_datetime(rows["window_end"])
+    t = (t.dt.tz_convert(None) if t.dt.tz is not None else t).to_numpy()
+    comp = rows["component"].to_numpy()
+    for c, st in starts.items():
+        st = np.sort(np.array(st, dtype="datetime64[ns]"))
+        idx = np.flatnonzero(comp == c)
+        if not len(idx):
+            continue
+        j = np.searchsorted(st, t[idx], side="right")
+        ok = j < len(st)
+        out[idx[ok]] = (st[j[ok]] - t[idx[ok]]) / np.timedelta64(1, "s")
+    return out
+
+
+def ttf_estimates(levels: np.ndarray, target: np.ndarray, ttf: np.ndarray) -> dict:
+    """Median seconds to the incident, per risk level, among rows that WERE followed by an incident."""
+    est = {}
+    for lv in ("High", "Medium"):
+        m = (levels == lv) & (target == 1) & ~np.isnan(ttf)
+        if m.any():
+            est[lv] = float(np.median(ttf[m]))
+    pos = (target == 1) & ~np.isnan(ttf)
+    fallback = float(np.median(ttf[pos])) if pos.any() else HORIZON_MIN * 60 / 2
+    return {lv: est.get(lv, fallback) for lv in ("High", "Medium")}
+
+
+def ttf_check(levels: np.ndarray, target: np.ndarray, ttf: np.ndarray, est: dict) -> dict:
+    """On test rows that were followed by an incident: error of the estimate vs guessing half the horizon."""
+    m = np.isin(levels, ["High", "Medium"]) & (target == 1) & ~np.isnan(ttf)
+    if not m.any():
+        return {"n": 0, "note": "no Medium/High test row was followed by an incident"}
+    guess = np.array([est[lv] for lv in levels[m]])
+    half = HORIZON_MIN * 60 / 2
+    return {"n": int(m.sum()), "median_abs_error_s": round(float(np.median(np.abs(guess - ttf[m]))), 1),
+            "baseline_half_horizon_error_s": round(float(np.median(np.abs(half - ttf[m]))), 1),
+            "actual_median_s": round(float(np.median(ttf[m])), 1), "estimate_s": {k: round(v, 1) for k, v in est.items()}}
+
+
 def to_predictions(rows: pd.DataFrame, model: RiskModel, evidence: dict, ds: str, model_name: str,
-                   medium: float) -> pd.DataFrame:
+                   medium: float, ttf_est: dict | None = None) -> pd.DataFrame:
     scope = rows["component"].str.split(":", n=1)
     ev = [json.dumps(list(dict.fromkeys(evidence.get(int(i), [])))[:MAX_EVIDENCE]) if evidence.get(int(i)) else None
           for i in rows["_sig_row"]]
@@ -137,7 +195,8 @@ def to_predictions(rows: pd.DataFrame, model: RiskModel, evidence: dict, ds: str
         "dataset": ds, "scope": scope.str[0], "scope_value": scope.str[1],
         "as_of": pd.to_datetime(rows["window_end"]).dt.tz_localize(None), "horizon_s": HORIZON_MIN * 60,
         "risk_score": rows["risk_probability"].astype(float), "risk_level": level(rows["risk_probability"].to_numpy(), model.threshold, medium),
-        "time_to_failure_s": np.nan, "model": model_name, "top_factors": top_factors(model, rows),
+        "time_to_failure_s": [(ttf_est or {}).get(lv, np.nan) for lv in level(rows["risk_probability"].to_numpy(), model.threshold, medium)],
+        "model": model_name, "top_factors": top_factors(model, rows),
         "evidence_event_ids": ev})
 
 
@@ -162,10 +221,13 @@ def run(dataset: str, out_dir=None) -> dict:
     report = {"dataset": dataset, "horizon_minutes": HORIZON_MIN, "rows": len(labelled),
               "positive_rate": round(float(labelled["target_incident"].mean()), 4), "incidents": len(incs)}
     try:
-        split = temporal_split(labelled, "window_end", HORIZON_MIN)        # agent code, unchanged
+        split = temporal_split(labelled, "window_end", HORIZON_MIN,         # agent code, unchanged
+                               SETTINGS["train_fraction"], SETTINGS["validation_fraction"])
         model = RiskModel().fit(split["train"], split["validation"])
     except ValueError as e:
         report.update(status="NOT_TRAINED", reason=str(e))
+        dod = definition_of_done(report, SETTINGS)
+        report["definition_of_done"] = {"summary": done_summary(dod), "checks": dod}
         (out / "prediction_report.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
         return report
     test = split["test"]
@@ -182,8 +244,13 @@ def run(dataset: str, out_dir=None) -> dict:
     after["risk_probability"] = model.predict(after)
     name = (f"IncidentPredictionAgent logistic_regression (trained before "
             f"{str(split['boundaries']['train_validation'])[:16]}, alert threshold {model.threshold:.3f})")
-    medium = min(float(np.quantile(model.predict(split["validation"]), 1 - MEDIUM_TOP)), model.threshold)
-    pred = to_predictions(after, model, evidence, dataset, name, medium)
+    val = split["validation"]
+    val_score = model.predict(val)
+    medium = min(float(np.quantile(val_score, 1 - MEDIUM_TOP)), model.threshold)
+    est = ttf_estimates(level(val_score, model.threshold, medium), val["target_incident"].to_numpy(),
+                        seconds_to_next_incident(val, incs))                       # learned on validation only
+    ttf = ttf_check(level(model.predict(test), model.threshold, medium), y, seconds_to_next_incident(test, incs), est)
+    pred = to_predictions(after, model, evidence, dataset, name, medium, est)
     schema.write(pred, "predictions", out / "predictions.parquet")
 
     report.update(status="SUCCESS", seconds=round(time.time() - t0, 1), threshold=round(model.threshold, 4),
@@ -191,10 +258,13 @@ def run(dataset: str, out_dir=None) -> dict:
                   split={k: str(v) for k, v in split["boundaries"].items()},
                   rows_train=len(split["train"]), rows_validation=len(split["validation"]), rows_test=len(test),
                   test_metrics={k: (round(v, 4) if isinstance(v, float) else v) for k, v in metrics.items()},
-                  test_baselines=baselines, predictions_written=len(pred),
+                  test_baselines=baselines, time_to_failure=ttf, predictions_written=len(pred),
+                  first_prediction_as_of=str(pred["as_of"].min()) if len(pred) else None,
                   predictions_by_level=pred["risk_level"].value_counts().to_dict(),
                   note="predictions are written only after the training period; validation rows chose the threshold, "
                        "test rows are the only ones scored")
+    dod = definition_of_done(report, SETTINGS)                                   # playbooks/prediction.md
+    report["definition_of_done"] = {"summary": done_summary(dod), "checks": dod}
     (out / "prediction_report.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     return report
 
@@ -203,6 +273,7 @@ if __name__ == "__main__":
     for ds in sys.argv[1:] or ["openstack"]:
         r = run(ds)
         print(f"\n== {ds}: {r.get('status')} {r.get('reason', '')}")
-        for k in ("rows", "positive_rate", "threshold", "medium_threshold", "test_metrics", "test_baselines", "predictions_written", "predictions_by_level", "seconds"):
+        for k in ("rows", "positive_rate", "threshold", "medium_threshold", "test_metrics", "test_baselines", "time_to_failure",
+                  "predictions_written", "predictions_by_level", "seconds", "definition_of_done"):
             if k in r:
                 print(f"  {k}: {r[k]}")

@@ -85,7 +85,7 @@ with right:
     st.markdown("##### Ground truth")
     if not s["evaluation"]["available"]:
         st.caption("No labels for this dataset.")
-    elif a["gt_incident"]:
+    elif isinstance(a["gt_incident"], str):            # None becomes NaN in a mixed column, and NaN is truthy
         g = gt[gt["incident_id"] == a["gt_incident"]].iloc[0]
         rel = "after" if a["start"] < g["start"] else "before"
         gap = abs((g["start"] - a["start"]).total_seconds())

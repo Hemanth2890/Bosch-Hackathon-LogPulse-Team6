@@ -1,5 +1,5 @@
 {
-  "contract_version": "1.1",
+  "contract_version": "1.2",
   "dataset": "openstack",
   "agent": "Log Analysis Agent (backend.agents.log_analysis_agent)",
   "published_at": "2026-12-07T12:28:31+00:00",
@@ -32,5 +32,16 @@
     "early_warnings": 2,
     "entities": 2069
   },
-  "events_note": "Evidence events plus 10 lines either side. Not the full log."
+  "events_note": "Evidence events plus 10 lines either side. Not the full log.",
+  "agents": {
+    "rca": 8,
+    "predictions_medium_high": 24,
+    "recommendations": 26,
+    "reports": [
+      "correlation",
+      "prediction",
+      "recommendation"
+    ],
+    "evidence_lines_added": 0
+  }
 }

@@ -79,7 +79,7 @@ Every service with abnormal lines in the incident is a candidate. It gets four f
 | `rca_report.json` | inputs used, counts, evidence check, evaluation, top 10 incidents |
 | `rca_summary.md` | the same, readable |
 
-`rca` is not in `schema.py` yet. Until the team adds it (paste `SCHEMA_PY_SNIPPET` from `rca_table.py`), the agent registers the same definition **in memory only**. `schema.write` then conforms and validates it as for every other table; `schema.py` on disk is not changed.
+`rca` is defined in `schema.py` (and described in `SCHEMA.md`) like every other table; `rca_table.py` only re-exports it. `schema.write` conforms and validates it.
 
 LangGraph: `CorrelationAgent().run({"dataset": "bgl"})` returns `{"correlation": {"bgl": {rca, graphs, report, counts, evaluation, top_incidents}}}`. On failure it returns `{"errors": [...]}` and the graph keeps going.
 

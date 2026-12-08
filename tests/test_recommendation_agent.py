@@ -10,10 +10,9 @@ from backend.config import schema
 from backend.recommendation import playbook as pb
 from backend.recommendation.evidence import EventIndex, History
 from backend.recommendation.inputs import load_rca
-from backend.recommendation.recommendation_table import check, ensure_registered
+from backend.recommendation.recommendation_table import check
 from backend.recommendation.recommender import Recommender, Trigger, anomaly_triggers, prediction_triggers
 
-ensure_registered()      # the `recommendations` table, until it is pasted into schema.py
 
 T0 = pd.Timestamp("2005-06-01")
 

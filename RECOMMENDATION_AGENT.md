@@ -1,9 +1,9 @@
-# Recommendation Agent (Day 2, Agent 5: recommendations)
+# Recommendation Agent (Day 2, Agent 4)
 
 ```powershell
 python -m backend.agents.log_analysis_agent openstack bgl      # Agent 1 (anomalies)
 python -m backend.agents.correlation_agent openstack bgl       # Agent 2 (rca)
-python -m backend.prediction.schema_adapter openstack bgl      # prediction, in the schema (optional)
+python -m backend.agents.prediction_agent openstack bgl       # Agent 3 prediction (optional)
 python -m backend.agents.recommendation_agent openstack bgl    # this agent
 python -m pytest -q tests/test_recommendation_agent.py tests/test_prediction_schema_adapter.py
 ```
@@ -94,10 +94,10 @@ Example (BGL):
 - The most common miss is BGL interconnect errors diagnosed as kernel crashes (8 of 229).
 - The playbook covers BGL and OpenStack messages. A new system needs new rules in `playbook.py` (`check()` validates them; the tests run it).
 
-## HOW TO ADD (for the schema owner)
+## Schema, playbook, dashboard
 
-`schema.py` has no `recommendations` (or `rca`) table yet. The agent registers it in memory (`ensure_registered()`), so it runs today. To make it permanent, paste `schema_recommendations_snippet.txt` into `schema.py`; the RCA agent ships its own snippet.
+- The `recommendations` table is defined in `schema.py` and described in `SCHEMA.md`, like every other table.
+- Rules, decisions and definition of done: [playbooks/recommendation.md](playbooks/recommendation.md). The checks run after every run and are written to `recommendation_report.json` → `definition_of_done`.
+- Dashboard: the **Recommended actions** page, published by `python -m integration.publish_agents`.
 
-New files: `backend/recommendation/*`, `backend/agents/recommendation_agent.py`, `backend/prediction/schema_adapter.py`, `configs/recommendation.yaml`, `tests/test_recommendation_agent.py`, `tests/test_prediction_schema_adapter.py`, `schema_recommendations_snippet.txt`, this file.
-
-Changed outside this agent: **one line** in `backend/correlation/topology.py` (`hosts()`). The branch's `bgl_topology.yaml` stores a host *count*, and RCA crashed iterating it. This needs the RCA owner's OK.
+Changed outside this agent: **one line** in `backend/correlation/topology.py` (`hosts()`). The branch's `bgl_topology.yaml` stores a host *count*, and RCA crashed iterating it.

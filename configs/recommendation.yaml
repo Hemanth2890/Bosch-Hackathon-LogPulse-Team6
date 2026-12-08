@@ -1,4 +1,4 @@
-# Recommendation Agent settings (Day 2, Agent 5: recommendations). Fault patterns and actions live in
+# Recommendation Agent settings (Day 2, Agent 4). Fault patterns and actions live in
 # backend/recommendation/playbook.py; numbers that tune how they are scored live here.
 defaults:
   train_fraction: 0.6         # diagnosis precision is learned on anomalies in the first 60% of time; the rest is held out

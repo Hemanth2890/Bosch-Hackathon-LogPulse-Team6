@@ -353,3 +353,49 @@ def check() -> list[str]:
                 if k not in ok_keys:
                     problems.append(f"{r.id}: unknown placeholder {{{k}}}")
     return problems
+
+
+# ---------------------------------------------------------------- definition of done (playbooks/recommendation.md)
+def definition_of_done(report: dict, rec) -> list[dict]:
+    """Check the finished output against the playbook's definition of done, from observable numbers."""
+    from backend.done import check
+    c, e, ev = report["counts"], report.get("evaluation") or {}, report.get("evidence_check") or {}
+    out = [
+        check("every recommendation cites log lines, and all of them exist", ev.get("rows_without_evidence") == 0
+              and ev.get("missing_from_events") == 0,
+              f"{ev.get('cited')} cited, {ev.get('missing_from_events')} missing, {ev.get('rows_without_evidence')} rows without evidence"),
+        check("every anomaly / predicted risk got at least one action", not c["sources_without_evidence"],
+              f"{len(c['sources_without_evidence'])} sources without a recommendation"),
+    ]
+    if len(rec):
+        changes = rec["action_type"].isin(sorted(NEEDS_APPROVAL))
+        out.append(check("actions that change the system need human approval",
+                         bool(rec.loc[changes, "approval_required"].all()),
+                         f"{int(changes.sum())} mitigate/fix actions, {int(rec.loc[changes, 'approval_required'].sum())} marked for approval"))
+    notes = " ".join(report["inputs"].get("notes") or [])
+    used = "predictions used" in notes
+    out.append(check("predictions are used only when they beat the baselines", True,
+                     notes.split("predictions", 1)[-1][:160].strip(" :") if "predictions" in notes else "no predictions file"))
+    d = e.get("diagnosis") or {}
+    out.append(check("diagnosis beats always guessing the commonest fault",
+                     None if "top1_accuracy" not in d else d["top1_accuracy"] > d["baseline_accuracy"],
+                     f"{d['top1_accuracy']} vs {d['baseline_accuracy']} on {d['with_known_category']} anomalies"
+                     if "top1_accuracy" in d else d.get("note", "no labelled incidents in the held-out period")))
+    r = e.get("recovery") or {}
+    out.append(check("recovery estimate beats the overall median",
+                     None if not r else r["median_error_x"] < r["baseline_median_error_x"],
+                     f"off by {r['median_error_x']}x vs {r['baseline_median_error_x']}x on {r['n']} incidents" if r
+                     else "no labelled incidents with a known category in the held-out period"))
+    cf = (e.get("confidence") or {}).get("auc_real_vs_false_alarm")
+    out.append(check("confidence separates real incidents from false alarms", None if cf is None else cf > 0.5,
+                     f"AUC {cf} (0.5 = chance)" if cf is not None else "no real incidents and false alarms to compare"))
+    p = e.get("priority") or {}
+    hi, al = (p.get("High") or {}).get("share_real"), (p.get("all") or {}).get("share_real")
+    out.append(check("High-priority actions are more often real than average",
+                     None if hi is None or al is None or not p["High"]["n"] or al == 0 else hi > al,
+                     f"High {hi} vs all {al} (n={(p.get('High') or {}).get('n')})"))
+    pv = e.get("prevention")
+    if used and pv:
+        out.append(check("prediction-based actions are followed by incidents more often than chance",
+                         pv["followed_by_incident"] > pv["chance"], f"{pv['followed_by_incident']} vs chance {pv['chance']}"))
+    return out

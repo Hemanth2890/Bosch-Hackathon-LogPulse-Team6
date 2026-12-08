@@ -18,7 +18,8 @@ from integration.contract import ANOMALY_COLUMNS, AgentRun, ContractError, valid
 
 PUBLISHED = ROOT / "data" / "published"
 # page file -> its title, so a page that silently falls back to the Overview fails the test
-TITLES = {"logs": "Log explorer", "anomalies": "Anomalies", "incidents": "Incidents", "investigate": "Investigation"}
+TITLES = {"logs": "Log explorer", "anomalies": "Anomalies", "incidents": "Incidents", "investigate": "Investigation",
+          "root_cause": "Root causes", "risk": "Risk forecast", "actions": "Recommended actions"}
 DATASETS = [d for d in ("bgl", "openstack") if (PUBLISHED / d / "manifest.json").exists()]
 
 
@@ -74,7 +75,7 @@ def test_another_agent_drives_the_dashboard_without_dashboard_changes(tmp_path, 
     import streamlit as st
     from streamlit.testing.v1 import AppTest
     st.cache_data.clear()  # the data dir differs between tests; production sets it once
-    for page in ("overview", "anomalies", "investigate", "incidents", "logs"):
+    for page in ("overview", "anomalies", "investigate", "incidents", "logs", "root_cause", "risk", "actions"):
         at = AppTest.from_file(str(ROOT / "dashboard" / "streamlit_app.py"), default_timeout=60)
         at.switch_page(f"views/{page}.py")
         at.run()
@@ -116,7 +117,7 @@ def test_every_page_renders_on_published_data(ds, monkeypatch):
     import streamlit as st
     from streamlit.testing.v1 import AppTest
     st.cache_data.clear()  # the data dir differs between tests; production sets it once
-    for page in ("overview", "logs", "anomalies", "incidents", "investigate"):
+    for page in ("overview", "logs", "anomalies", "incidents", "investigate", "root_cause", "risk", "actions"):
         at = AppTest.from_file(str(ROOT / "dashboard" / "streamlit_app.py"), default_timeout=120)
         at.session_state["ds"] = ds
         at.switch_page(f"views/{page}.py")
@@ -137,3 +138,17 @@ def test_early_warnings_match_agent_summary(ds):
     a = pd.read_parquet(PUBLISHED / ds / "anomalies.parquet", columns=["anomaly_id"])
     assert set(w["warning_anomaly_id"]) <= set(a["anomaly_id"])
     assert len(w) == s["warned"] and int((w["type"] == "precursor").sum()) == s["precursor"]
+
+
+@pytest.mark.parametrize("ds", DATASETS)
+def test_agent_outputs_cite_only_published_lines(ds):
+    """Root causes, risks and actions on the dashboard may only cite log lines that can be opened there."""
+    from integration.publish_agents import cited_ids
+    tables = {n: pd.read_parquet(PUBLISHED / ds / n) if (PUBLISHED / ds / n).exists() else None
+              for n in ("rca.parquet", "recommendations.parquet", "predictions.parquet")}
+    if all(t is None for t in tables.values()):
+        pytest.skip("agent outputs not published")
+    ev = set(pd.read_parquet(PUBLISHED / ds / "events.parquet", columns=["event_id"])["event_id"])
+    assert cited_ids(*tables.values()) <= ev
+    for t in tables.values():
+        assert t is None or not [c for c in t.columns if c.startswith("f_")], "label columns must not be published"

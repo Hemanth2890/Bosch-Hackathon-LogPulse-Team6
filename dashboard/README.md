@@ -11,10 +11,12 @@ backend, no database and no copy of the full logs.
 | Anomalies | Every anomaly with its statistics, which labelled incident it came before (if any), the baseline it broke (median of the previous windows, or the Agent's own mean and mean + 3 std when it publishes them), severity points and evidence lines |
 | Incidents | Labelled incidents (ground truth): caught early, on time or missed, against the chance rate; the Agent's early warnings (precursor or earlier failure) and what tends to come before failures |
 | Investigation | One anomaly worked through: evidence, signals, what came before, severity, blast radius, ground truth, export to Markdown |
+| Root causes | The Correlation agent's incidents: ranked causes with their four factors, timeline, evidence lines, accuracy against chance, and its definition-of-done checks |
+| Risk forecast | The Prediction agent's Medium and High risk windows, its test score against chance and the component base rate, and whether Recommendation uses it |
+| Recommended actions | The Recommendation agent's ranked actions with target, confidence, recovery time, approval, reason and evidence; accuracy against baselines |
 
-Nothing on these pages is mock data. Where a stage has not produced output (correlation, a
-conversational Agent), the page says that instead of filling the space. Prediction has no page
-yet; it is added once the prediction stage exists.
+Nothing on these pages is mock data. Where a stage has not produced output (a conversational Agent,
+or an agent that has not been run), the page says that instead of filling the space.
 
 ## Run locally
 
@@ -35,6 +37,13 @@ pipeline from the raw logs, not committed). Then:
 
 ```powershell
 python -m integration.publish
+```
+
+`integration.publish` also publishes the Day 2 agents' outputs (root causes, risk forecast, actions) when they
+exist in `data/processed/`. After rerunning only those agents, this is enough (seconds, no Agent 1 rerun):
+
+```powershell
+python -m integration.publish_agents
 ```
 
 ```powershell
