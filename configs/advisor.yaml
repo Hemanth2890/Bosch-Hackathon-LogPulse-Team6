@@ -1,0 +1,6 @@
+# Advisor Agent (backend/advisor). Gemini API, free tier: create a key at https://aistudio.google.com/apikey
+# and put it in .env as GEMINI_API_KEY=... (never commit .env). GEMINI_MODEL in .env overrides `model`.
+model: gemini-2.5-flash                 # fast, free tier, good at JSON
+fallback_model: gemini-flash-lite-latest  # used when the main model is rate-limited (HTTP 429) or overloaded
+temperature: 0.2
+timeout_s: 25                           # per Gemini call; then the fallback model, then the rule/template path

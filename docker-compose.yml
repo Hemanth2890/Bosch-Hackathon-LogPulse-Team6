@@ -17,6 +17,10 @@
 # How the parts connect: agents write data/processed/<ds>/; `integration.reports` turns that into
 # data/published/ (index.json, <ds>/agents/*.json); the web container serves that folder read-only.
 # Refresh the browser after a republish. No database and no network calls between the parts.
+#
+# Live demo + Advisor: the `api` service (backend/service.py). The web container proxies /api/ to it.
+#   Optional free Gemini key in .env at the repo root: GEMINI_API_KEY=...  (https://aistudio.google.com/apikey;
+#   .env is git-ignored). Without it the Advisor still answers, with rules and templates.
 
 services:
   web:
@@ -27,6 +31,20 @@ services:
       - "8080:80"
     volumes:
       - ./data/published:/usr/share/nginx/data:ro
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      target: api
+    image: logpulse-api
+    env_file:
+      - path: .env                  # GEMINI_API_KEY (optional: without it the Advisor uses rules + templates)
+        required: false
+    volumes:
+      - .:/app                      # events*.parquet, data/processed (trained model), writes data/live/
+    ports:
+      - "8000:8000"                 # API docs at http://localhost:8000/docs
     restart: unless-stopped
 
   pipeline:

@@ -37,7 +37,9 @@ RANK = {"High": 0, "Medium": 1, "Low": 2}
 class CorrelationAgent:
     name = "correlation"
 
-    def analyze(self, dataset: str) -> dict:
+    def analyze(self, dataset: str, history_seed: list[dict] | None = None) -> dict:
+        """history_seed: earlier incidents ({start, end, root_causes}) to count as history before this run's
+        first incident. A live replay passes the full run's incidents from before its slice (all in the past)."""
         t0, s = time.time(), correlation_settings(dataset)
         out = OUT / dataset
         (out / "graphs").mkdir(parents=True, exist_ok=True)
@@ -55,6 +57,8 @@ class CorrelationAgent:
         # 2-4. enrich, timeline, root causes
         # in start order, so `history` only ever sees failures confirmed before each incident (history.py)
         hist, incs = History(gt, s), []
+        for old in sorted(history_seed or [], key=lambda i: i["start"]):
+            hist.add(old)
         for g in sorted(groups, key=lambda g: anoms.iloc[g]["start"].min()):
             cl = anoms.iloc[g]
             inc = root_cause.build(cl, ev, coverage, topo, s, ents, hist.prior(cl["start"].min()))

@@ -38,6 +38,7 @@ which is hours on BGL's 1M windows; called once per component it gives the same 
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import sys
 import time
 
@@ -317,6 +318,44 @@ def run(dataset: str, out_dir=None) -> dict:
                        "test rows are the only ones scored")
     dod = definition_of_done(report, SETTINGS)                                   # playbooks/prediction.md
     report["definition_of_done"] = {"summary": done_summary(dod), "checks": dod}
+    (out / "prediction_report.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
+    return report
+
+
+def score(dataset: str, out_dir, model_dir, since=None) -> dict:
+    """Scoring mode for a live replay: apply the model the full run trained (never retrained here) to the
+    windows in `out_dir`, writing predictions for windows ending at or after `since`. The held-out test
+    results and definition of done are the full run's: they describe this same model."""
+    t0 = time.time()
+    out, md = Path(out_dir), Path(model_dir)
+    full = json.loads((md / "prediction_report.json").read_text(encoding="utf-8"))
+    if full.get("status") != "SUCCESS" or not (md / "prediction_model.joblib").exists():
+        report = {"dataset": dataset, "status": "SKIPPED", "mode": "scoring",
+                  "reason": "the full run has no trained prediction model"}
+        (out / "prediction_report.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
+        return report
+    model = RiskModel.load(str(md / "prediction_model.joblib"))
+    windows = pd.read_parquet(out / "windows.parquet")
+    anoms = pd.read_parquet(out / "anomalies.parquet") if (out / "anomalies.parquet").exists() else None
+    sig, evidence = to_signals(windows, anoms)
+    sig["_sig_row"] = np.arange(len(sig))
+    rows = build_prediction_features(sig)
+    if "log_hours_since_incident" in model.numeric:
+        incs = (to_incidents(pd.read_parquet(out / "incidents.parquet"), set(sig["component"]))
+                if (out / "incidents.parquet").exists() else pd.DataFrame(columns=["start_time", "components"]))
+        rows = add_history_features(rows, incs)                  # past failures only (strictly before each window)
+    if since is not None:
+        rows = rows[pd.to_datetime(rows["window_end"]).dt.tz_localize(None) >= pd.Timestamp(since)]
+    rows = rows.copy()
+    rows["risk_probability"] = model.predict(rows) if len(rows) else []
+    name = f"IncidentPredictionAgent logistic_regression (trained in the full run, alert threshold {model.threshold:.3f})"
+    pred = to_predictions(rows, model, evidence, dataset, name, float(full["medium_threshold"]), None)
+    schema.write(pred, "predictions", out / "predictions.parquet")
+    report = {k: full.get(k) for k in ("horizon_minutes", "threshold", "medium_threshold", "split", "test_metrics",
+                                       "test_baselines", "time_to_failure", "definition_of_done")}
+    report.update(dataset=dataset, status="SUCCESS", mode="scoring", seconds=round(time.time() - t0, 1),
+                  predictions_written=len(pred), predictions_by_level=pred["risk_level"].value_counts().to_dict(),
+                  note="scored with the model trained in the full run; test metrics are that model's held-out results")
     (out / "prediction_report.json").write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
     return report
 

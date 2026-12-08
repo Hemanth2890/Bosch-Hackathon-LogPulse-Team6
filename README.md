@@ -16,6 +16,19 @@ This repository is **Day 1, Milestone 2: Anomaly Detection**:
 `docker compose up --build -d` and open http://localhost:8080. After changing an agent, run
 `python -m integration.reports --tests` and refresh. See [`web/README.md`](web/README.md).
 
+**Dashboard (Day 3):** the same command also starts the LogPulse API (port 8000). The web UI then has:
+- **How it works**: each agent, how it is measured, and its result vs its baseline.
+- **Live demo**: replays a real log window, runs the real agents through the orchestrator step by step, and shows
+  the incident, root cause, risk, actions, the log lines behind them and explanation heatmaps.
+- **Ask**: the Advisor. Gemini only turns the question into a query and words the answer; the orchestrator
+  (`backend/orchestration/evidence.py`) collects the evidence. Answers citing ids not in the evidence are replaced.
+  Put a free key from https://aistudio.google.com/apikey in a `.env` file at the repository root:
+  `GEMINI_API_KEY=...` (never commit it). Without a key, rules and templates answer from the same evidence.
+
+The live demo reuses the full run's trained prediction model and history from `data/processed/` (not in git).
+On a fresh clone, run the full pipeline once (about 10 minutes):
+`docker compose run --rm pipeline python -m backend.orchestration.orchestrator openstack bgl`.
+
 ---
 
 ## Results at a glance

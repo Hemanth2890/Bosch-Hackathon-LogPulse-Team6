@@ -23,6 +23,7 @@ export function Layout() {
   });
   const switchTo = (id: string) => nav(loc.pathname.replace(/^\/[^/]+/, `/${id}`));
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "active" : "");
+  const inReport = /^\/[^/]+\/(report|agents|validation)/.test(loc.pathname);
 
   return (
     <>
@@ -30,8 +31,24 @@ export function Layout() {
         <div className="wrap">
           <NavLink to={`/${ds}`} className="brand" aria-label="LogPulse home"><Logo /><b>LogPulse</b></NavLink>
           <nav className="nav" aria-label="Main">
-            <NavLink to={`/${ds}`} end className={cls}>Overview</NavLink>
+            <NavLink to={`/${ds}`} end className={cls}>How it works</NavLink>
+            <NavLink to={`/${ds}/live`} className={cls}>Live demo</NavLink>
+            <NavLink to={`/${ds}/ask`} className={cls}>Ask</NavLink>
             <span className="sep" />
+            <NavLink to={`/${ds}/report`} className={() => (inReport ? "active" : "")}>Full report</NavLink>
+          </nav>
+          {datasets.length > 1 && (
+            <div className="seg" role="group" aria-label="Dataset">
+              {datasets.map((d) => (
+                <button key={d.id} className={d.id === ds ? "on" : ""} onClick={() => switchTo(d.id)} aria-pressed={d.id === ds}>{d.name}</button>
+              ))}
+            </div>
+          )}
+        </div>
+        {inReport && (
+          <div className="subbar"><div className="wrap">
+            <span className="eyebrow">Full report</span>
+            <NavLink to={`/${ds}/report`} end className={cls}>Overview</NavLink>
             {agents.map((a) => {
               const s = datasets.find((d) => d.id === ds)?.agents[a.id];
               const judged = s ? s.pass + s.weak + s.fail : 0;
@@ -42,17 +59,9 @@ export function Layout() {
                 </NavLink>
               );
             })}
-            <span className="sep" />
             <NavLink to={`/${ds}/validation`} className={cls}>Test results</NavLink>
-          </nav>
-          {datasets.length > 1 && (
-            <div className="seg" role="group" aria-label="Dataset">
-              {datasets.map((d) => (
-                <button key={d.id} className={d.id === ds ? "on" : ""} onClick={() => switchTo(d.id)} aria-pressed={d.id === ds}>{d.name}</button>
-              ))}
-            </div>
-          )}
-        </div>
+          </div></div>
+        )}
       </header>
       <main>
         <div className="wrap">

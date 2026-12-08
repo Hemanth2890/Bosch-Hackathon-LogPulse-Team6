@@ -58,7 +58,9 @@ def top_actions(rec: pd.DataFrame, k: int = 15) -> list[dict]:
 class RecommendationAgent:
     name = "recommendation"
 
-    def analyze(self, dataset: str, out_dir=None, events=None) -> dict:
+    def analyze(self, dataset: str, out_dir=None, events=None, prior_precision: dict | None = None) -> dict:
+        """prior_precision: rule precision learned earlier (a live replay passes the full run's), used instead
+        of learning it from this run's own early anomalies."""
         t0, s = time.time(), settings(dataset)
         problems = pb.check()
         if problems:
@@ -82,7 +84,10 @@ class RecommendationAgent:
         rcm = Recommender(ix, dataset, History(incidents, dataset, s["min_history"]), preds,
                           load_topology(s.get("topology")), s)
         triggers = anomaly_triggers(anoms, rca) + prediction_triggers(preds, dataset, s["prediction_lookback"])
-        rcm.learn(triggers, incidents, cut)                  # precision of each diagnosis, before `cut` only
+        if prior_precision is not None:
+            rcm.precision = prior_precision
+        else:
+            rcm.learn(triggers, incidents, cut)              # precision of each diagnosis, before `cut` only
         rows, skipped = [], []
         for t in triggers:
             r = rcm.recommend(t)

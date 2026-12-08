@@ -14,6 +14,9 @@ import { api, useData } from "./api";
 import { Layout } from "./components/Layout";
 import { Empty, Loading } from "./components/bits";
 import { AgentPage } from "./pages/AgentPage";
+import { Ask } from "./pages/Ask";
+import { Home as HowItWorks } from "./pages/Home";
+import { Live } from "./pages/Live";
 import { Overview } from "./pages/Overview";
 import { Validation } from "./pages/Validation";
 
@@ -31,7 +34,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/:ds" element={<Layout />}>
-          <Route index element={<Overview />} />
+          <Route index element={<HowItWorks />} />
+          <Route path="live" element={<Live />} />
+          <Route path="ask" element={<Ask />} />
+          <Route path="report" element={<Overview />} />
           <Route path="agents/:agent" element={<AgentPage />} />
           <Route path="validation" element={<Validation />} />
         </Route>

@@ -1,6 +1,7 @@
 # LogPulse images. One Dockerfile, two targets:
 #
 #   dashboard  Streamlit UI over data/published/ (light: streamlit, pandas, pyarrow, altair)
+#   api        the web dashboard's backend: live replay through the orchestrator + the Advisor (FastAPI)
 #   pipeline   the agents (Drain3, scikit-learn, ...): runs the Log Analysis Agent and
 #              `integration.publish`, which writes data/published/ for the dashboard
 #
@@ -43,3 +44,15 @@ COPY backend backend
 COPY integration integration
 COPY data/metadata data/metadata
 CMD ["python", "-m", "integration.publish"]
+
+
+# ---------------------------------------------------------------- api
+# Built on the pipeline image: the live replay runs the real agents, with the same scikit-learn the
+# prediction model was trained with. docker-compose mounts the repository at /app (events, models, outputs).
+FROM pipeline AS api
+COPY backend/advisor/requirements.txt backend/advisor/requirements.txt
+RUN pip install -r backend/advisor/requirements.txt
+COPY playbooks playbooks
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')" || exit 1
+CMD ["uvicorn", "backend.service:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -29,6 +29,6 @@ function publishedData(): Plugin {
 
 export default defineConfig({
   plugins: [react(), publishedData()],
-  server: { port: 5173 },
+  server: { port: 5173, proxy: { "/api": "http://localhost:8000" } },   // LogPulse API in dev
   build: { chunkSizeWarningLimit: 900 },
 });
