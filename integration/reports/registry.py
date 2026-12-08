@@ -11,8 +11,9 @@ index.json and renders whatever is listed, so it never needs a change for either
 
 AGENTS = [
     {"id": "orchestrator", "order": 0, "name": "Orchestrator", "short": "Orchestrator",
-     "role": "Runs the agents in order and passes each one's outputs to the next.",
-     "adapter": None, "tests": []},
+     "role": "Runs the agents in order, checks every hand-off, retries transient errors and keeps an audit trail.",
+     "adapter": "integration.reports.agents.orchestrator", "tests": ["tests/test_orchestrator.py"],
+     "playbook": ("playbooks/orchestrator.md", "orchestrator_run.json")},
     {"id": "log_analysis", "order": 1, "name": "Log Analysis Agent", "short": "Log Analysis",
      "role": "Finds abnormal 5-minute windows and slow VM lifecycles; scores severity; cites log lines.",
      "adapter": "integration.reports.agents.log_analysis", "tests": ["tests/test_log_analysis_agent.py", "tests/test_agent_fixes.py"],

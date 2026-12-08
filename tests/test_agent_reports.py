@@ -35,7 +35,7 @@ def test_missing_outputs_publish_as_not_run(tmp_path):
     ds = "no_such_dataset"
     reports = publish_dataset(ds, {}, tmp_path)
     by = {r["id"]: r["status"] for r in reports}
-    assert by["log_analysis"] == "not_run" and by["orchestrator"] == "planned"
+    assert by["log_analysis"] == "not_run" and by["orchestrator"] == "not_run" and by["advisor"] == "planned"
     idx = json.loads((tmp_path / ds / "agents" / "log_analysis.json").read_text())
     assert contract.validate(idx) == []
 

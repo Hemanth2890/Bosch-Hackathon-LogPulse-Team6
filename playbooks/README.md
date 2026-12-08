@@ -6,6 +6,7 @@ The definition of done is not just text. Each agent runs its checks after every 
 
 | Agent | Playbook | Checks in code | Report |
 |---|---|---|---|
+| 0 Orchestrator | [orchestrator.md](orchestrator.md) | `backend/orchestration/orchestrator.py` (`definition_of_done`) | `orchestrator_run.json` |
 | 1 Log analysis | [log_analysis.md](log_analysis.md) | `backend/detection/playbook.py` | `summary.json` |
 | 2 Correlation / root cause | [correlation.md](correlation.md) | `backend/correlation/playbook.py` | `rca_report.json` |
 | 3 Incident prediction | [prediction.md](prediction.md) | `backend/prediction/playbook.py` | `prediction_report.json` |

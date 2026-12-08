@@ -58,7 +58,13 @@ If the `.parquet` files are tiny text files (LFS pointers), fetch the real data:
 git lfs pull
 ```
 
-Run the agent from the repository root:
+Run the whole pipeline with the orchestrator. It runs the 4 agents in order, checks each hand-off, publishes for the dashboard and web UI, and writes `llm_context.json` / `.md` (everything an LLM needs, in one file). See [`playbooks/orchestrator.md`](playbooks/orchestrator.md).
+
+```powershell
+python -m backend.orchestration.orchestrator openstack bgl
+```
+
+Or run one agent from the repository root:
 
 ```powershell
 python -m backend.agents.log_analysis_agent openstack
