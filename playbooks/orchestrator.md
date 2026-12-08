@@ -36,7 +36,7 @@ python -m backend.orchestration.orchestrator bgl --from recommendation
    - every `anomaly_id` in `rca.anomaly_ids` exists in `anomalies`;
    - every anomaly a recommendation answers exists in `anomalies`;
    - every `incident_id` it links exists in `rca`.
-6. Copy each agent's own definition-of-done summary into the step's record.
+6. Copy each agent's own definition-of-done summary into the step's record. If Correlation, Prediction or Recommendation passed, save its part of the LLM context to `data/processed/<ds>/last_good/<agent>.json`: its report summary, top findings, and the event and anomaly ids they cite.
 7. **LLM context** (`backend/orchestration/llm_context.py`). Write `llm_context.json` (data) and `llm_context.md` (prompt-ready) to `data/processed/<ds>/`, and to `data/published/<ds>/` when the run published. The final graph state carries the same context under `results["context"]`. The file contains:
    - instructions for the model: answer only from the context, cite ids, and treat causes and risks as candidates;
    - the dataset;
@@ -44,7 +44,8 @@ python -m backend.orchestration.orchestrator bgl --from recommendation
    - how the ids link;
    - per agent: its role, headline numbers, held-out tests against baselines, checks and definition-of-done items that did not pass, and caveats;
    - the top 12 anomalies, incidents with root-cause candidates, High risks and actions;
-   - the log lines they cite.
+   - the log lines they cite;
+   - `fallbacks`: which agents did not succeed in this run, and whether their findings come from their last good run.
 8. Write `data/processed/<ds>/orchestrator_run.json` after every step, so a crash still leaves the trail. At the end, add the orchestrator's own definition of done and append one line to `data/processed/orchestrator_runs.jsonl`.
 
 ## Decisions
@@ -56,7 +57,11 @@ python -m backend.orchestration.orchestrator bgl --from recommendation
 - If an output is missing, stale, fails the schema or cites ids its upstream does not have, then the step is **failed**, even though the agent itself finished.
 - If an agent's own definition of done has a Fail, then it is a **warning** in the trail, and the pipeline goes on. The playbooks say a Fail is reported, never hidden, and it is not a crash.
 - If Prediction has no incidents to learn from (`SKIPPED`) or cannot train, then it is still `ok`. Recommendation's own gate ignores its predictions.
-- If an agent did not succeed in this run, then its findings and test results are left out of the LLM context. Its status still shows. This way the model never reads an older run's files as if they were current.
+- If Correlation, Prediction or Recommendation did not succeed in this run, then the LLM context never reads the files this run left for it: they may be missing, half-written or older. Instead:
+  - if it passed in an earlier run, its findings and test results come from `last_good/<agent>.json`, labelled with that run's id and time (`FROM AN EARLIER RUN` in the markdown), and with how many of the anomaly ids they cite still exist in this run's anomalies;
+  - if it never passed, its findings are left out.
+  Its status this run always shows, and the `context` step lists each fallback as a warning. The pipeline itself never uses the saved output: a downstream agent is still skipped.
+- If saving the last good output fails, then the agent stays `ok` with a warning. Only a later fallback is lost.
 - The LLM context leaves out label columns (`f_*`), as the dashboard does. Whether alerts were real is only in each agent's test results.
 - If Log Analysis fails, then the run is `failed`. If any other step fails or is skipped, then it is `partial`. Otherwise it is `ok`.
 
@@ -72,11 +77,12 @@ Checked by `definition_of_done()` in `backend/orchestration/orchestrator.py`. Re
 | retried only transient errors, at most 2 attempts | retries per step and their error types |
 | every failure is recorded with its error and recovery decision | failed steps |
 | every agent wrote its definition-of-done checks | missing reports; the agents' Fail counts |
-| wrote the LLM context | `context` status and its size in tokens |
+| wrote the LLM context | `context` status, its size in tokens, and which agents came from their last good run or were left out |
 | published for the dashboard and the web UI | `publish` and `reports` status (Unverified with `--no-publish`) |
 
 ## Edge cases
 - **BGL memory**: each agent loads about 3 GB, so Correlation and Prediction run one after the other, not in parallel.
 - **Zero anomalies**: Log Analysis does not rewrite `anomalies.parquet` when it finds none. An older file is then stale, and the step fails the contract instead of passing on old anomalies.
 - **`reports` step**: it builds the orchestrator's own web page, so that page shows the run while `reports` is still running. The run's final status is in `orchestrator_runs.jsonl`.
+- **Fallback after Log Analysis changed**: the saved findings cite the anomaly ids of their own run. If this run's anomalies differ (new data or new settings), `anomaly_ids_still_present` shows it, for example `0 of 12`, and the model should treat those findings as out of date.
 - **`--from` after Log Analysis**: `publish` republishes the Day 2 agents only, because rerunning Log Analysis just to publish it would take about 2 minutes on BGL.

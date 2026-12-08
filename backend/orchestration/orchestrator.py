@@ -24,6 +24,9 @@ For every step:
    `schema.validate`. Ids an agent cites from an upstream agent must exist there (the hand-off check).
 5. Definition of done. The agent's own playbook checks are copied into the audit trail. A Fail is
    reported as a warning; it does not stop the pipeline.
+6. Last good output. When Correlation, Prediction or Recommendation passes, its part of the LLM context is
+   saved to data/processed/<ds>/last_good/<agent>.json. If it fails in a later run, the context uses that
+   saved part, labelled with the run it came from, instead of leaving the agent out.
 
 Writes:
 - data/processed/<ds>/orchestrator_run.json: the audit trail, rewritten after every step, with the
@@ -87,10 +90,11 @@ STEPS: tuple[Step, ...] = (
     Step("publish", "Publish for the dashboard", ("log_analysis",)),
     Step("reports", "Web reports", ("publish",)),
     # Last, so it can describe the whole run. Needs only Log Analysis: with a later agent failed, the context
-    # still says so, and leaves out that agent's findings instead of showing stale ones.
+    # still says so, and uses that agent's last good findings, labelled as older, instead of this run's files.
     Step("context", "LLM context", ("log_analysis",)),
 )
 AGENT_STEPS = ("log_analysis", "correlation", "prediction", "recommendation")
+LAST_GOOD_AGENTS = ("correlation", "prediction", "recommendation")   # = llm_context.FALLBACK_AGENTS
 PUBLISH_STEPS = ("publish", "reports")
 
 
@@ -164,21 +168,13 @@ def run_reports(ds: str, mem: dict) -> dict:
 
 def run_context(ds: str, mem: dict) -> dict:
     from backend.orchestration import llm_context
+    # An agent that did not succeed in this run is described from its last good run, labelled, never from
+    # the files this run left behind (llm_context.build).
     ctx = llm_context.build(ds, mem["audit"], mem["out_dir"])
-    # Leave out the findings of any agent that did not succeed in this run, so stale files are never described.
-    done = {s["id"]: s["status"] for s in mem["audit"]["steps"]}
-    stale = {"correlation": ("incidents_total", "incidents_by_confidence", "top_incidents"),
-             "prediction": ("predictions_by_level", "top_risks"),
-             "recommendation": ("actions_total", "actions_by_priority", "top_actions")}
-    for agent, keys in stale.items():
-        if done.get(agent) not in OK:
-            for k in keys:
-                ctx["findings"].pop(k, None)
-            ctx["agents"].get(agent, {}).pop("headline", None)
-            ctx["agents"].get(agent, {}).pop("tests", None)
     mem["context"] = ctx
     paths = write_context(ds, ctx, mem)
-    return {"files": paths, "approx_tokens": ctx["size"]["approx_tokens"], "context": ctx}
+    return {"files": paths, "approx_tokens": ctx["size"]["approx_tokens"], "fallbacks": ctx["fallbacks"],
+            "context": ctx}
 
 
 def write_context(ds: str, ctx: dict, mem: dict) -> list[str]:
@@ -351,6 +347,14 @@ class Orchestrator:
                     if step.id == "context":
                         rec["approx_tokens"] = result.get("approx_tokens")
                         rec["files"] = result.get("files")
+                        for agent, fb in (result.get("fallbacks") or {}).items():
+                            rec.setdefault("fallbacks", {})[agent] = fb.get("from_run") if fb["used"] else None
+                            rec["warnings"].append(
+                                f"{agent} {fb['status_this_run']}: used its last good output from run {fb['from_run']}"
+                                f" ({fb['anomaly_ids_still_present']} cited anomaly ids still present)" if fb["used"]
+                                else f"{agent} {fb['status_this_run']}: no good run saved yet, findings left out")
+                    if rec["status"] == "ok" and step.id in LAST_GOOD_AGENTS:
+                        self._save_last_good(step.id, ds, audit["run_id"], rec)
                     if problems:
                         rec["note"] = "the agent finished but its outputs break the contract"
                 else:
@@ -367,6 +371,14 @@ class Orchestrator:
             print(self._line(rec), flush=True)
             return {"steps": {step.id: rec}, "results": {step.id: result}}
         return node
+
+    def _save_last_good(self, agent: str, ds: str, run_id: str, rec: dict) -> None:
+        from backend.orchestration.llm_context import save_last_good
+        try:
+            save_last_good(ds, self.out_dir / ds, agent, run_id)
+            rec["last_good_saved"] = True
+        except Exception as e:      # the agent still passed; only a later fallback is lost
+            rec["warnings"].append(f"could not save its last good output: {_clean_text(f'{type(e).__name__}: {e}')[:200]}")
 
     def _attempt(self, step: Step, ds: str, mem: dict, rec: dict) -> tuple[dict, str | None]:
         """Run with bounded retries. Returns (result, None) or ({}, error)."""
@@ -500,7 +512,9 @@ def definition_of_done(audit: dict, steps: list[Step]) -> list[dict]:
     checks.append(done_check("No agent ran after its upstream failed", not bad,
                              f"skipped: {', '.join(skipped) or 'none'}" + (f"; ran anyway: {bad}" if bad else "")))
 
-    agents = [s for s in audit["steps"] if s["id"] in AGENT_STEPS and s["status"] != "skipped"]
+    # Agents whose outputs were checked: not skipped, and not stopped by an error before writing anything.
+    agents = [s for s in audit["steps"] if s["id"] in AGENT_STEPS and s["status"] != "skipped"
+              and not (s["status"] == "failed" and s["errors"] and not s["problems"])]
     broken = {s["id"]: s["problems"] for s in agents if s["problems"]}
     checks.append(done_check("Every agent's outputs are fresh and pass schema.validate",
                              None if not agents else not broken,
@@ -535,9 +549,12 @@ def definition_of_done(audit: dict, steps: list[Step]) -> list[dict]:
                                 if fails else "no Fails")))
 
     c = recs.get("context")
+    fb = (c or {}).get("fallbacks") or {}
     checks.append(done_check("Wrote the LLM context (llm_context.json / .md)", None if not c else c["status"] == "ok",
                              "not in this run" if not c else
-                             f"{c['status']}" + (f", about {c.get('approx_tokens'):,} tokens" if c.get("approx_tokens") else "")))
+                             f"{c['status']}" + (f", about {c.get('approx_tokens'):,} tokens" if c.get("approx_tokens") else "")
+                             + "".join(f"; {a} from last good run {r}" if r else f"; {a} left out (no good run saved)"
+                                       for a, r in fb.items())))
 
     if audit.get("publish"):
         pub = [recs.get(s) for s in PUBLISH_STEPS]

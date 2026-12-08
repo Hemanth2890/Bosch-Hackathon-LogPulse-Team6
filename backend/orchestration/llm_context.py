@@ -12,6 +12,11 @@ An LLM given this file can answer from it without opening any other file. It con
 - the top findings of each agent, with the real log lines they cite;
 - how the ids link up.
 
+If Correlation, Prediction or Recommendation did not succeed in this run, its findings come from its last good
+run instead, saved by `save_last_good()` after every run it passed. They are labelled with that run's id and time,
+and with how many of the anomaly ids they cite still exist in this run's anomalies, so an LLM can say they are
+older. With no good run saved yet, that agent's findings are left out. `fallbacks` in the context lists both cases.
+
 Label columns (`f_*`) are left out of the findings, as on the dashboard. Whether an alert was a real failure is
 only in the agents' held-out test results. Every list is capped (TOP rows, LINES_PER_FINDING log lines each),
 so the file stays at a size a model can take whole; `size.approx_tokens` says how big it is.
@@ -41,11 +46,22 @@ ID_GUIDE = {
               "the rca_id, and source_id to the anomaly (or prediction episode) that triggered it.",
     "ground truth": "Labelled failures (incident ids like BGL-GT-0001) are used only to score the agents, never by them.",
 }
+OK = ("ok", "reused")
+FALLBACK_AGENTS = ("correlation", "prediction", "recommendation")
+FINDING_KEYS = {
+    "log_analysis": ("anomalies_total", "anomalies_by_severity", "top_anomalies"),
+    "correlation": ("incidents_total", "incidents_by_confidence", "top_incidents"),
+    "prediction": ("predictions_by_level", "top_risks"),
+    "recommendation": ("actions_total", "actions_by_priority", "top_actions"),
+}
+LAST_GOOD_DIR = "last_good"
 INSTRUCTIONS = ("You are given the outputs of LogPulse, a multi-agent log analysis pipeline. Answer only from this "
                 "context. Cite the ids (anomaly_id, rca_id, rec_id, event_id) behind every claim. Say plainly when the "
                 "context does not contain the answer. Treat root causes as candidates and predictions as risks, not facts. "
                 "An agent's 'tests' compare its held-out results with a baseline: 'pass' means it clearly beats the baseline, "
-                "'weak' means only slightly, and 'fail', 'info' or 'missing' mean it is not proven.")
+                "'weak' means only slightly, and 'fail', 'info' or 'missing' mean it is not proven. "
+                "If 'fallbacks' says an agent's findings come from an earlier run, say so whenever you use them: that "
+                "agent failed in this run, and its findings may not match this run's anomalies.")
 
 
 def _list(v) -> list:
@@ -124,52 +140,54 @@ def run_section(audit: dict) -> dict:
                       for s in audit.get("steps", [])]}
 
 
-def agents_section(ds: str, d: Path, audit: dict) -> dict:
-    """Each agent as the web UI sees it (its report adapter), cut down to what a model needs."""
+def agent_entry(ds: str, d: Path, a: dict) -> dict:
+    """One agent as the web UI sees it (its report adapter), cut down to what a model needs."""
     from integration.reports.common import Ctx
+    entry: dict[str, Any] = {"name": a["name"], "role": a["role"]}
+    if a["adapter"] is None:
+        return entry
+    mod = importlib.import_module(a["adapter"])
+    ctx = Ctx(ds, d)
+    if not ctx.has(*getattr(mod, "OUTPUTS", ())):
+        entry["report"] = "no outputs"
+        return entry
+    try:
+        body = mod.build(ctx)
+    except Exception as e:   # one broken adapter must not lose the rest of the context
+        entry["report"] = f"unavailable: {type(e).__name__}: {e}"
+        return entry
+    entry["headline"] = {k["label"]: int(k["value"]) if isinstance(k["value"], float) and k["value"].is_integer()
+                         else k["value"] for k in body.get("kpis", []) if k.get("value") is not None}
+    entry["tests"] = [{"name": t["name"], "question": t["question"], "value": _num(t["value"], 4),
+                       "baseline": _num(t["baseline"], 4), "baseline_name": t.get("baseline_name"),
+                       "verdict": t["verdict"], **({"n": t["n"]} if t.get("n") is not None else {}),
+                       **({"note": t["note"]} if t.get("note") else {})} for t in body.get("tests", [])]
+    entry["checks_not_passed"] = [f"{c['name']}: {c['detail']}" for c in body.get("checks", []) if c["status"] != "pass"]
+    rep = _json(d, a["playbook"][1]) if a.get("playbook") else {}
+    dod = rep.get("definition_of_done") or {}
+    if dod:
+        entry["definition_of_done"] = {"summary": dod.get("summary"),
+                                       "not_passed": [f"[{c['status']}] {c['check']}: {c['evidence']}"
+                                                      for c in dod.get("checks", []) if c.get("status") != "Pass"]}
+    if body.get("notes"):
+        entry["caveats"] = body["notes"]
+    return entry
+
+
+def agents_section(ds: str, d: Path, audit: dict) -> dict:
     from integration.reports.registry import AGENTS
     status = {s["id"]: s["status"] for s in audit.get("steps", [])}
     out = {}
     for a in AGENTS:
         if a["id"] == "orchestrator":
             continue
-        entry: dict[str, Any] = {"name": a["name"], "role": a["role"], "status_this_run": status.get(a["id"], "not in pipeline")}
-        if a["adapter"] is None:
-            entry["status_this_run"] = "planned (not built yet)"
-            out[a["id"]] = entry
-            continue
-        mod = importlib.import_module(a["adapter"])
-        ctx = Ctx(ds, d)
-        if not ctx.has(*getattr(mod, "OUTPUTS", ())):
-            entry["report"] = "no outputs"
-            out[a["id"]] = entry
-            continue
-        try:
-            body = mod.build(ctx)
-        except Exception as e:   # one broken adapter must not lose the rest of the context
-            entry["report"] = f"unavailable: {type(e).__name__}: {e}"
-            out[a["id"]] = entry
-            continue
-        entry["headline"] = {k["label"]: int(k["value"]) if isinstance(k["value"], float) and k["value"].is_integer()
-                             else k["value"] for k in body.get("kpis", []) if k.get("value") is not None}
-        entry["tests"] = [{"name": t["name"], "question": t["question"], "value": _num(t["value"], 4),
-                           "baseline": _num(t["baseline"], 4), "baseline_name": t.get("baseline_name"),
-                           "verdict": t["verdict"], **({"n": t["n"]} if t.get("n") is not None else {}),
-                           **({"note": t["note"]} if t.get("note") else {})} for t in body.get("tests", [])]
-        entry["checks_not_passed"] = [f"{c['name']}: {c['detail']}" for c in body.get("checks", []) if c["status"] != "pass"]
-        rep = _json(d, a["playbook"][1]) if a.get("playbook") else {}
-        dod = rep.get("definition_of_done") or {}
-        if dod:
-            entry["definition_of_done"] = {"summary": dod.get("summary"),
-                                           "not_passed": [f"[{c['status']}] {c['check']}: {c['evidence']}"
-                                                          for c in dod.get("checks", []) if c.get("status") != "Pass"]}
-        if body.get("notes"):
-            entry["caveats"] = body["notes"]
-        out[a["id"]] = entry
+        status_this_run = "planned (not built yet)" if a["adapter"] is None else status.get(a["id"], "not in pipeline")
+        out[a["id"]] = {**agent_entry(ds, d, a), "status_this_run": status_this_run}
     return out
 
 
-def findings_section(d: Path) -> tuple[dict, set[str]]:
+def findings_section(d: Path, agents=tuple(FINDING_KEYS)) -> tuple[dict, set[str]]:
+    """Top findings of the given agents, read from their files in d, and the event ids they cite."""
     cited: set[str] = set()
 
     def ev(v) -> list[str]:
@@ -180,7 +198,7 @@ def findings_section(d: Path) -> tuple[dict, set[str]]:
     sev = {"High": 0, "Medium": 1, "Low": 2}
     out: dict[str, Any] = {}
 
-    a = _read(d, "anomalies.parquet")
+    a = _read(d, "anomalies.parquet") if "log_analysis" in agents else None
     if a is not None and len(a):
         out["anomalies_total"] = int(len(a))
         out["anomalies_by_severity"] = a["severity"].value_counts().to_dict()
@@ -201,7 +219,7 @@ def findings_section(d: Path) -> tuple[dict, set[str]]:
             x["evidence"] = ev(r["evidence_event_ids"])
             out["top_anomalies"].append(x)
 
-    rca = _read(d, "rca.parquet")
+    rca = _read(d, "rca.parquet") if "correlation" in agents else None
     if rca is not None and len(rca):
         out["incidents_total"] = int(len(rca))
         out["incidents_by_confidence"] = rca["confidence"].value_counts().to_dict()
@@ -217,7 +235,7 @@ def findings_section(d: Path) -> tuple[dict, set[str]]:
             "suspected_dependencies": _list(r.suspected_dependencies), "explanation": r.explanation,
             "evidence": ev(r.evidence_event_ids)} for r in top.itertuples()]
 
-    p = _read(d, "predictions.parquet", ["scope", "scope_value", "as_of", "horizon_s", "risk_score", "risk_level",
+    p = None if "prediction" not in agents else _read(d, "predictions.parquet", ["scope", "scope_value", "as_of", "horizon_s", "risk_score", "risk_level",
                                          "time_to_failure_s", "top_factors", "evidence_event_ids"])
     if p is not None and len(p):
         out["predictions_by_level"] = p["risk_level"].value_counts().to_dict()
@@ -230,7 +248,7 @@ def findings_section(d: Path) -> tuple[dict, set[str]]:
             "top_factors": [f"{f.get('feature')} (contribution {f.get('contribution')})" for f in (_jload(r.top_factors, []) or [])[:3]],
             "evidence": ev(r.evidence_event_ids)} for r in hi.itertuples()]
 
-    rec = _read(d, "recommendations.parquet")
+    rec = _read(d, "recommendations.parquet") if "recommendation" in agents else None
     if rec is not None and len(rec):
         out["actions_total"] = int(len(rec))
         out["actions_by_priority"] = rec["priority"].value_counts().to_dict()
@@ -263,14 +281,78 @@ def evidence_lines(ds: str, ids: set[str]) -> dict[str, str]:
     return out
 
 
+# ------------------------------------------------------------------ last good output of each agent
+def _cited_anomalies(agent: str, findings: dict) -> list[str]:
+    if agent == "correlation":
+        return sorted({str(a) for x in findings.get("top_incidents", []) for a in x["anomaly_ids"]})
+    if agent == "recommendation":
+        return sorted({x["triggered_by"].split(" ", 1)[1] for x in findings.get("top_actions", [])
+                       if x["triggered_by"].startswith("anomaly ")})
+    return []
+
+
+def save_last_good(ds: str, d: Path, agent: str, run_id: str) -> Path:
+    """After `agent` passed every check in run `run_id`, keep the part of the context it gives (report summary,
+    top findings, cited ids), so a later run where it fails can still describe it, labelled as older."""
+    from integration.reports.registry import AGENTS
+    a = next(x for x in AGENTS if x["id"] == agent)
+    findings, cited = findings_section(d, (agent,))
+    part = {"contract": "last-good/1", "agent": agent, "run_id": run_id,
+            "saved_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"),
+            "entry": {k: v for k, v in agent_entry(ds, d, a).items() if k not in ("name", "role")},
+            "findings": findings, "cited_events": sorted(cited), "cited_anomalies": _cited_anomalies(agent, findings)}
+    out = d / LAST_GOOD_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = out / f"{agent}.json.tmp"
+    tmp.write_text(json.dumps(part, indent=1, default=str), encoding="utf-8")
+    tmp.replace(out / f"{agent}.json")
+    return out / f"{agent}.json"
+
+
+def load_last_good(d: Path, agent: str) -> dict | None:
+    part = _json(d / LAST_GOOD_DIR, f"{agent}.json")
+    return part if part.get("contract") == "last-good/1" and part.get("agent") == agent else None
+
+
 def build(ds: str, audit: dict, out_dir: Path) -> dict:
     d = out_dir / ds
     findings, cited = findings_section(d)
+    agents = agents_section(ds, d, audit)
+    status = {s["id"]: s["status"] for s in audit.get("steps", [])}
+    anomaly_ids = None
+    fallbacks = {}
+    for agent in FALLBACK_AGENTS:
+        if agent not in status or status[agent] in OK:
+            continue
+        # This run's files for the agent are missing, half-written or from an older run: never describe them.
+        for k in FINDING_KEYS[agent]:
+            findings.pop(k, None)
+        entry = {k: agents[agent][k] for k in ("name", "role", "status_this_run")}
+        part = load_last_good(d, agent)
+        if part is None:
+            fallbacks[agent] = {"status_this_run": status[agent], "used": False,
+                                "note": "no good run saved yet, so its findings are left out"}
+        else:
+            if anomaly_ids is None:
+                a = _read(d, "anomalies.parquet", ["anomaly_id"])
+                anomaly_ids = set() if a is None else set(a["anomaly_id"].astype(str))
+            refs = part.get("cited_anomalies", [])
+            still = sum(r in anomaly_ids for r in refs)
+            fallbacks[agent] = {"status_this_run": status[agent], "used": True, "from_run": part["run_id"],
+                                "saved_at": part["saved_at"],
+                                "anomaly_ids_still_present": f"{still} of {len(refs)}" if refs else "n/a",
+                                "note": f"findings below are from run {part['run_id']} ({part['saved_at']}), the last "
+                                        f"run this agent passed; it {status[agent]} in this run"}
+            entry.update(part["entry"])
+            findings.update({k: v for k, v in part["findings"].items() if k in FINDING_KEYS[agent]})
+            cited.update(part.get("cited_events", []))
+        entry["fallback"] = fallbacks[agent]
+        agents[agent] = entry
     lines = evidence_lines(ds, cited)
     ctx = {"contract": "llm-context/1", "instructions": INSTRUCTIONS, "dataset": dataset_section(ds, d),
            "run": run_section(audit), "pipeline": "log_analysis -> correlation (root causes) and prediction (risk) "
            "-> recommendation (actions); the advisor agent is planned", "id_guide": ID_GUIDE,
-           "agents": agents_section(ds, d, audit), "findings": findings, "evidence_lines": lines,
+           "fallbacks": fallbacks, "agents": agents, "findings": findings, "evidence_lines": lines,
            "evidence_lines_missing": sorted(cited - lines.keys())[:20]}
     text = json.dumps(ctx, default=str)
     ctx["size"] = {"chars": len(text), "approx_tokens": len(text) // 4}
@@ -288,9 +370,14 @@ def to_markdown(ctx: dict) -> str:
           f"## This run ({r['run_id']}: {r['status']})"]
     md += [f"- {s['id']}: {s['status']}" + (f" ({'; '.join(s.get('problems', []) + s.get('warnings', []))})"
                                             if s.get("problems") or s.get("warnings") else "") for s in r["steps"]]
+    for agent, fb in (ctx.get("fallbacks") or {}).items():
+        md.append(f"- **{agent} fallback**: " + (f"{fb['note']}; anomaly ids they cite that still exist in this run: "
+                                                  f"{fb['anomaly_ids_still_present']}" if fb["used"] else fb["note"]))
     md += ["", "## How ids link", *[f"- **{k}**: {v}" for k, v in ctx["id_guide"].items()], "", "## Agents"]
     for aid, a in ctx["agents"].items():
         md += [f"### {a['name']} ({a['status_this_run']})", a["role"]]
+        if (a.get("fallback") or {}).get("used"):
+            md.append(f"Report from its last good run {a['fallback']['from_run']} ({a['fallback']['saved_at']}).")
         if a.get("headline"):
             md.append("Headline: " + "; ".join(f"{k} {v}" for k, v in a["headline"].items()))
         for t in a.get("tests", []):
@@ -301,23 +388,28 @@ def to_markdown(ctx: dict) -> str:
         md += [f"- caveat: {c}" for c in a.get("caveats", [])]
         md.append("")
     f = ctx["findings"]
+
+    def older(agent: str) -> str:
+        fb = (ctx.get("fallbacks") or {}).get(agent) or {}
+        return f" (FROM AN EARLIER RUN: {fb['from_run']}, {fb['saved_at']})" if fb.get("used") else ""
+
     if f.get("top_anomalies"):
         md += [f"## Top anomalies ({f['anomalies_total']} total, {f['anomalies_by_severity']})"]
         md += [f"- {x['anomaly_id']} [{x['severity']}] {x['start']} {x['where']}: {x['explanation']}. Evidence {x['evidence']}"
                for x in f["top_anomalies"]]
         md.append("")
     if f.get("top_incidents"):
-        md += [f"## Top incidents and root-cause candidates ({f['incidents_total']} total)"]
+        md += [f"## Top incidents and root-cause candidates ({f['incidents_total']} total){older('correlation')}"]
         md += [f"- {x['rca_id']} [{x['severity']}, {x['confidence']} confidence] {x['start']}: {x['explanation']} "
                f"Anomalies {x['anomaly_ids']}. Evidence {x['evidence']}" for x in f["top_incidents"]]
         md.append("")
     if f.get("top_risks"):
-        md += [f"## Highest predicted risks ({f['predictions_by_level']})"]
+        md += [f"## Highest predicted risks ({f['predictions_by_level']}){older('prediction')}"]
         md += [f"- {x['component']} at {x['as_of']}: {x['risk_level']} ({x['risk_score']}) within {x['horizon_min']} min; "
                f"factors {x['top_factors']}" for x in f["top_risks"]]
         md.append("")
     if f.get("top_actions"):
-        md += [f"## Top recommended actions ({f['actions_total']} total, {f['actions_by_priority']})"]
+        md += [f"## Top recommended actions ({f['actions_total']} total, {f['actions_by_priority']}){older('recommendation')}"]
         md += [f"- {x['rec_id']} [{x['priority']}, confidence {x['confidence']}{', needs approval' if x['needs_approval'] else ''}] "
                f"{x['action']} Target {x['target']}. Why: {x['why']} Wrong if: {x['wrong_if']}" for x in f["top_actions"]]
         md.append("")

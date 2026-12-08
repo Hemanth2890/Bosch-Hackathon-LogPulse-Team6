@@ -274,16 +274,72 @@ def test_llm_context_is_self_contained_and_follows_the_run(tmp_path):
     assert r["results"]["context"]["context"]["findings"]["top_actions"]          # also in the graph's final state
 
 
-def test_llm_context_leaves_out_findings_of_agents_that_failed(tmp_path):
-    make(tmp_path, [], publish=False).run(DS)                                    # an earlier run leaves rca.parquet
+def broken(ds, mem):
+    raise ValueError("bad grouping")
 
-    def broken(ds, mem):
-        raise ValueError("bad grouping")
 
-    make(tmp_path, [], runners={"correlation": broken}, publish=False).run(DS)
+def test_each_agent_that_passes_saves_its_last_good_output(tmp_path):
+    r = make(tmp_path, [], publish=False).run(DS)
+    steps = {s["id"]: s for s in r["steps"]}
+    for agent in orch.LAST_GOOD_AGENTS:
+        part = json.loads((tmp_path / DS / "last_good" / f"{agent}.json").read_text())
+        assert part["run_id"] == r["run_id"] and steps[agent]["last_good_saved"]
+    assert json.loads((tmp_path / DS / "last_good" / "correlation.json").read_text())["cited_anomalies"] == ["A1"]
+
+
+def test_llm_context_uses_the_last_good_output_of_an_agent_that_failed(tmp_path):
+    first = make(tmp_path, [], publish=False).run(DS)
+    r = make(tmp_path, [], runners={"correlation": broken}, publish=False).run(DS)
+    ctx = json.loads((tmp_path / DS / "llm_context.json").read_text())
+    f, fb = ctx["findings"], ctx["fallbacks"]
+    assert f["top_incidents"][0]["rca_id"] == "C1" and f["top_actions"][0]["rec_id"] == "A1-R1"
+    assert fb["correlation"]["used"] and fb["correlation"]["from_run"] == first["run_id"] != r["run_id"]
+    assert fb["correlation"]["status_this_run"] == "failed" and fb["recommendation"]["status_this_run"] == "skipped"
+    assert fb["correlation"]["anomaly_ids_still_present"] == "1 of 1"
+    checks = {c["check"]: c["evidence"] for c in r["definition_of_done"]["checks"]}
+    assert "correlation" not in checks["Every agent's outputs are fresh and pass schema.validate"]   # it crashed: nothing checked
+    assert "prediction" not in fb                                                # it passed: this run's output
+    assert ctx["agents"]["correlation"]["fallback"]["from_run"] == first["run_id"]
+    assert ctx["agents"]["correlation"]["status_this_run"] == "failed"
+    md = (tmp_path / DS / "llm_context.md").read_text()
+    assert f"FROM AN EARLIER RUN: {first['run_id']}" in md
+    c = {s["id"]: s for s in r["steps"]}["context"]
+    assert c["fallbacks"] == {"correlation": first["run_id"], "recommendation": first["run_id"]}
+    assert any("last good output" in w for w in c["warnings"])
+    assert not (tmp_path / "published" / DS).exists()                            # --no-publish: nothing published
+
+
+def test_last_good_output_says_when_its_anomalies_are_gone(tmp_path):
+    make(tmp_path, [], publish=False).run(DS)
+
+    def la_new_ids(ds, mem):                                                     # this run finds different anomalies
+        d = tmp_path / DS
+        fake("windows").to_parquet(d / "windows.parquet")
+        fake("anomalies", anomaly_id="A2").to_parquet(d / "anomalies.parquet")
+        (d / "summary.json").write_text(json.dumps(dod()))
+        return {}
+
+    make(tmp_path, [], runners={"log_analysis": la_new_ids, "correlation": broken}, publish=False).run(DS)
+    ctx = json.loads((tmp_path / DS / "llm_context.json").read_text())
+    assert ctx["fallbacks"]["correlation"]["anomaly_ids_still_present"] == "0 of 1"
+
+
+def test_llm_context_leaves_out_an_agent_that_never_passed(tmp_path):
+    r = make(tmp_path, [], runners={"correlation": broken}, publish=False).run(DS)
     ctx = json.loads((tmp_path / DS / "llm_context.json").read_text())
     assert "top_incidents" not in ctx["findings"] and "top_actions" not in ctx["findings"]
     assert "top_anomalies" in ctx["findings"]
-    steps = {s["id"]: s["status"] for s in ctx["run"]["steps"]}
-    assert steps["correlation"] == "failed" and steps["recommendation"] == "skipped"
-    assert not (tmp_path / "published" / DS).exists()                            # --no-publish: nothing published
+    assert ctx["fallbacks"]["correlation"]["used"] is False and ctx["fallbacks"]["recommendation"]["used"] is False
+    assert {s["id"]: s for s in r["steps"]}["context"]["fallbacks"] == {"correlation": None, "recommendation": None}
+
+
+def test_failing_to_save_the_last_good_output_does_not_fail_the_agent(tmp_path, monkeypatch):
+    from backend.orchestration import llm_context
+
+    def full_disk(*a, **k):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(llm_context, "save_last_good", full_disk)
+    r = make(tmp_path, [], publish=False).run(DS)
+    corr = {s["id"]: s for s in r["steps"]}["correlation"]
+    assert corr["status"] == "ok" and any("could not save its last good output" in w for w in corr["warnings"])
