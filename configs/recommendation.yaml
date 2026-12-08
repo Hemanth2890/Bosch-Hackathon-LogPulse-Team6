@@ -1,0 +1,23 @@
+# Recommendation Agent settings (Day 2, Agent 5: recommendations). Fault patterns and actions live in
+# backend/recommendation/playbook.py; numbers that tune how they are scored live here.
+defaults:
+  train_fraction: 0.6         # diagnosis precision is learned on anomalies in the first 60% of time; the rest is held out
+  prior_k: 10                 # past cases needed before history outweighs a rule's prior
+  max_confidence: 0.95        # never claim certainty
+  max_actions: 3              # actions per anomaly / predicted risk
+  evidence_per_action: 5      # event_ids cited per recommendation
+  min_history: 3              # past incidents of a category needed before their median recovery time is used
+  severity_weight: {High: 1.0, Medium: 0.6, Low: 0.3}   # urgency of an anomaly / predicted risk level
+  prediction_discount: 0.8    # a predicted risk is less urgent than a failure happening now
+  prediction_lookback: 30min  # log lines read before a predicted-risk alert to diagnose it
+  priority_levels: {High: 0.45, Medium: 0.2}           # priority_score = urgency x confidence x action weight
+  benign_factor: 0.2          # routine output ("no action") is pushed to the bottom
+  signal_rule_share: 0.5      # a signal rule (slow VM, latency) wins unless a message rule explains >= 50% of fault lines
+  use_predictions: proven     # proven = only if prediction_report.json shows they beat chance AND the per-component
+                              # base rate by prediction_min_lift on held-out data; always | never
+  prediction_min_lift: 1.25
+datasets:
+  bgl:
+    topology: data/metadata/topology/bgl_topology.yaml
+  openstack:
+    topology: data/metadata/topology/openstack_topology.yaml
